@@ -1,0 +1,617 @@
+/**
+ * bck-mcp - page "Backups" (backup, upload, download, delete, weeks that fold open), key and
+ * schedule on the page "Settings", test decryption and the interrupted-step test on the page
+ * "Diagnostics".
+ *
+ * @package BCK_MCP
+ */
+(function () {
+	'use strict';
+
+	var __ = wp.i18n.__, _x = wp.i18n._x, sprintf = wp.i18n.sprintf;
+	var data = window.bckBackup || {};
+	var polling = false;
+
+	function $(id) {
+		return document.getElementById(id);
+	}
+
+	function esc(str) {
+		var d = document.createElement('div');
+		d.textContent = String(str == null ? '' : str);
+		return d.innerHTML;
+	}
+
+	function post(action, fields) {
+		var body = new URLSearchParams();
+		body.append('action', 'bck_mcp_' + action);
+		body.append('_ajax_nonce', data.nonce);
+		Object.keys(fields || {}).forEach(function (k) {
+			body.append(k, fields[k]);
+		});
+		return fetch(data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+			.then(function (r) {
+				return r.json().catch(function () {
+					// translators: %s: HTTP status code, e.g. 500
+					throw new Error(sprintf(__('The server answered with HTTP %s and no usable data.', 'bck-mcp'), r.status));
+				});
+			})
+			.then(function (j) {
+				if (!j || !j.success) {
+					throw new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+				}
+				return j.data;
+			});
+	}
+
+	function fail(title) {
+		return function (e) {
+			window.bckAlert({ title: title, message: e.message, type: 'error' });
+		};
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Key                                                               */
+	/* ---------------------------------------------------------------- */
+
+	/* Copy via the clipboard API, otherwise by selecting the shown line (execCommand). */
+	function copyText(text, button, source) {
+		var label = button.textContent;
+		var done = function () {
+			button.textContent = __('Copied', 'bck-mcp');
+			setTimeout(function () { button.textContent = label; }, 1500);
+		};
+		var fallback = function () {
+			var ok = false;
+			try {
+				var range = document.createRange();
+				range.selectNodeContents(source);
+				var sel = window.getSelection();
+				sel.removeAllRanges();
+				sel.addRange(range);
+				ok = document.execCommand('copy');
+				sel.removeAllRanges();
+			} catch (e) {
+				ok = false;
+			}
+			if (ok) {
+				done();
+			} else {
+				window.bckAlert({ title: __('Copying is not possible', 'bck-mcp'), message: __('Please select the line in the dialog and copy it with Cmd+C.', 'bck-mcp'), type: 'info' });
+			}
+		};
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done).catch(fallback);
+		} else {
+			fallback();
+		}
+	}
+
+	/*
+	 * The line is shown only here. The dialog does not close on a click beside it or on ESC;
+	 * Cancel and × discard the new key (it was never used), the previous key stays active.
+	 */
+	function showKey(k) {
+		var html =
+			'<p>' + esc(__('This is your private key. It is shown only this once. Save it now, for example in your encrypted file, and keep a second copy in another place. Without it no backup can be opened.', 'bck-mcp')) + '</p>' +
+			'<div class="bck-keyline">' + esc(k.line) + '</div>' +
+			// translators: 1: key ID, e.g. MRM2-QBWM, 2: date, 3: name of the site
+			'<p class="bck-dialog-meta">' + esc(sprintf(__('Key ID %1$s · created %2$s · %3$s', 'bck-mcp'), k.fingerprint, k.created, data.site)) + '</p>' +
+			'<label class="bck-dialog-check"><input type="checkbox" id="bck-key-saved"> ' + esc(__('I have saved the key.', 'bck-mcp')) + '</label>' +
+			'<p class="bck-dialog-meta" style="margin:12px 0 0">' + esc(__('Cancel discards this new key. A key that was active so far stays active.', 'bck-mcp')) + '</p>';
+		var discarding = false;
+		var d = window.bckDialog({
+			title: __('New backup key', 'bck-mcp'),
+			html: html,
+			wide: true,
+			sticky: true,
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: __('Copy key', 'bck-mcp'), kind: 'secondary', onClick: function (dlg, btn) { copyText(k.line, btn, dlg.overlay.querySelector('.bck-keyline')); } },
+				{ text: __('Continue to the check', 'bck-mcp'), kind: 'primary', disabled: true, onClick: function (dlg) { dlg.close(); verifyDialog(true); } }
+			],
+			onClose: function () {
+				if (discarding) { return; }
+				discarding = true;
+				post('key_discard', { fp: k.fingerprint })
+					.then(function () { location.reload(); })
+					.catch(function (e) {
+						window.bckAlert({ title: __('Key not discarded', 'bck-mcp'), message: e.message, type: 'error', onClose: function () { location.reload(); } });
+					});
+			}
+		});
+		var box = d.overlay.querySelector('#bck-key-saved');
+		box.addEventListener('change', function () {
+			d.button(2).disabled = !box.checked;
+		});
+		d.button(1).focus();
+	}
+
+	function verifyDialog(afterCreate) {
+		var html =
+			'<p>' + esc(afterCreate
+				? __('Paste the line you just saved here, preferably from your file, not from the clipboard. That way you know it was saved completely. The plugin checks whether it is complete and matches the public key, and forgets it right away.', 'bck-mcp')
+				: __('Paste your saved key line. The plugin checks whether it is complete and matches the public key, and forgets it right away.', 'bck-mcp')) +
+			'</p>' +
+			'<input type="password" class="bck-dialog-input" id="bck-key-input" autocomplete="off" spellcheck="false" placeholder="bck_priv_…">' +
+			'<div class="bck-dialog-error" id="bck-key-error"></div>';
+		var d = window.bckDialog({
+			title: __('Check key', 'bck-mcp'),
+			html: html,
+			wide: true,
+			sticky: true,
+			focus: '#bck-key-input',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: _x('Check', 'button', 'bck-mcp'), kind: 'primary', onClick: check }
+			],
+			onClose: afterCreate ? function () { location.reload(); } : null
+		});
+		var input = d.overlay.querySelector('#bck-key-input');
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				check(d, d.button(1));
+			}
+		});
+		function check(dlg, btn) {
+			var err = dlg.overlay.querySelector('#bck-key-error');
+			err.textContent = '';
+			btn.disabled = true;
+			post('key_verify', { line: input.value })
+				.then(function (r) {
+					input.value = '';
+					dlg.close();
+					window.bckAlert({ title: __('Key checked', 'bck-mcp'), message: r.message, type: 'success', onClose: function () { location.reload(); } });
+				})
+				.catch(function (e) {
+					btn.disabled = false;
+					err.textContent = e.message;
+					input.focus();
+				});
+		}
+	}
+
+	function generate(button) {
+		var go = function () {
+			button.disabled = true;
+			post('key_generate')
+				.then(function (k) { button.disabled = false; showKey(k); })
+				.catch(function (e) { button.disabled = false; fail(__('Key not created', 'bck-mcp'))(e); });
+		};
+		if (button.getAttribute('data-has-active') === '1') {
+			window.bckConfirm({
+				title: __('Change key', 'bck-mcp'),
+				message: __('A new key is created. It becomes active as soon as you have checked its line; until then the previous key stays active.', 'bck-mcp') +
+					'\n\n' + __('Keep the previous line: it opens all backups that were locked with the old key.', 'bck-mcp'),
+				confirmText: __('Create new key', 'bck-mcp'),
+				onConfirm: go
+			});
+		} else {
+			go();
+		}
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Progress                                                          */
+	/* ---------------------------------------------------------------- */
+
+	function poll() {
+		if (polling) {
+			return;
+		}
+		var progress = $('bck-job-progress');
+		if (!progress) {
+			return; // This page shows no progress (Settings).
+		}
+		polling = true;
+		var cancel = $('bck-job-cancel');
+		progress.hidden = false;
+		if (cancel) { cancel.hidden = false; }
+		Array.prototype.forEach.call(document.querySelectorAll('[data-backup], [data-download], [data-delete], #bck-verify-open, #bck-upload-start'), function (b) { b.disabled = true; });
+		var kill = $('bck-test-kill');
+		if (kill) { kill.disabled = false; }
+
+		function tick() {
+			post('job_status')
+				.then(function (s) {
+					if (s.status === 'running') {
+						// translators: 1: progress of the job, 2: number of the current step
+						progress.textContent = sprintf(__('%1$s (step %2$s)', 'bck-mcp'), s.text, s.steps + 1);
+						setTimeout(tick, 2000);
+						return;
+					}
+					polling = false;
+					if (s.status === 'done') {
+						// After a backup the upload starts right away; give it a moment.
+						progress.textContent = s.type === 'backup' ? __('Backup done, the upload to Google Drive starts …', 'bck-mcp') : __('Done.', 'bck-mcp');
+						setTimeout(function () { location.reload(); }, s.type === 'backup' ? 2500 : 300);
+					} else if (s.status === 'failed') {
+						window.bckAlert({ title: __('Job failed', 'bck-mcp'), message: s.error || __('Unknown error.', 'bck-mcp'), type: 'error', onClose: function () { location.reload(); } });
+					} else {
+						location.reload();
+					}
+				})
+				.catch(function () {
+					setTimeout(tick, 4000);
+				});
+		}
+		tick();
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Download                                                          */
+	/* ---------------------------------------------------------------- */
+
+	/*
+	 * Ask for the key line, let the server check it, then start the download. The server
+	 * decrypts while sending; the browser shows the transfer, this page shows the outcome.
+	 * The dialog does not close on a click beside it or on ESC, so a pasted line is not lost.
+	 */
+	function downloadDialog(button) {
+		var id = button.getAttribute('data-download');
+		var name = button.getAttribute('data-name') || id;
+		var daily = button.getAttribute('data-kind') === 'daily';
+		var html =
+			'<p>' + (daily
+				// translators: 1: id of the daily backup, 2: id of its full backup
+				? sprintf(esc(__('You get the complete state of the daily backup %1$s: the full backup %2$s with all changes up to that day and the database of that day.', 'bck-mcp')), '<strong>' + esc(name) + '</strong>', esc(button.getAttribute('data-base-id')))
+				// translators: %s: id of the full backup
+				: sprintf(esc(__('You get the full backup %s: all files and the database.', 'bck-mcp')), '<strong>' + esc(name) + '</strong>')) +
+			'</p>' +
+			'<p>' + esc(__('Your browser downloads a TAR file with database.sql and the folder files. The server decrypts on the fly, no decrypted file is created on the server. The key line is not stored.', 'bck-mcp')) + '</p>' +
+			'<input type="password" class="bck-dialog-input" id="bck-download-line" autocomplete="off" spellcheck="false" placeholder="bck_priv_…">' +
+			'<div class="bck-dialog-error" id="bck-download-error"></div>';
+		var d = window.bckDialog({
+			title: __('Download backup', 'bck-mcp'),
+			html: html,
+			wide: true,
+			sticky: true,
+			focus: '#bck-download-line',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: __('Download', 'bck-mcp'), kind: 'primary', onClick: start }
+			]
+		});
+		var input = d.overlay.querySelector('#bck-download-line');
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				start(d, d.button(1));
+			}
+		});
+		function start(dlg, btn) {
+			var err = dlg.overlay.querySelector('#bck-download-error');
+			err.textContent = '';
+			if (!input.value.trim()) {
+				err.textContent = __('Please paste the key line.', 'bck-mcp');
+				input.focus();
+				return;
+			}
+			btn.disabled = true;
+			post('download_prepare', { id: id, line: input.value })
+				.then(function (r) {
+					submitDownload({ action: 'bck_mcp_download', _wpnonce: data.dlNonce, id: id, ticket: r.ticket, line: input.value });
+					input.value = '';
+					dlg.close();
+					// translators: 1: file name, 2: size, e.g. 1.2 GB
+					showDownload('waiting', sprintf(__('Download starts: %1$s (%2$s) …', 'bck-mcp'), r.name, r.size));
+					pollDownload(r.ticket);
+				})
+				.catch(function (e) {
+					btn.disabled = false;
+					err.textContent = e.message;
+					input.focus();
+				});
+		}
+	}
+
+	/* Post the request into a hidden frame: the answer is a file, so this page stays. */
+	function submitDownload(fields) {
+		var frame = $('bck-download-frame');
+		if (!frame) {
+			frame = document.createElement('iframe');
+			frame.id = 'bck-download-frame';
+			frame.name = 'bck-download-frame';
+			frame.style.display = 'none';
+			document.body.appendChild(frame);
+		}
+		var form = document.createElement('form');
+		form.method = 'post';
+		form.action = data.postUrl;
+		form.target = frame.name;
+		form.style.display = 'none';
+		Object.keys(fields).forEach(function (k) {
+			var i = document.createElement('input');
+			i.type = 'hidden';
+			i.name = k;
+			i.value = fields[k];
+			form.appendChild(i);
+		});
+		document.body.appendChild(form);
+		form.submit();
+		setTimeout(function () { form.parentNode.removeChild(form); }, 1000);
+	}
+
+	function showDownload(state, text) {
+		var box = $('bck-download-status');
+		box.hidden = false;
+		var cls = { done: 'bck-ready', waiting: 'bck-progress', running: 'bck-progress', cancelled: 'bck-alert' };
+		box.className = cls[state] || 'bck-error';
+		box.textContent = text;
+	}
+
+	function pollDownload(ticket) {
+		var lock = document.querySelectorAll('[data-download], [data-delete]');
+		Array.prototype.forEach.call(lock, function (b) { b.disabled = true; });
+		function tick() {
+			post('download_status', { ticket: ticket })
+				.then(function (s) {
+					showDownload(s.state, s.text);
+					if (s.state === 'waiting' || s.state === 'running') {
+						setTimeout(tick, 2000);
+						return;
+					}
+					Array.prototype.forEach.call(lock, function (b) { b.disabled = false; });
+				})
+				.catch(function () {
+					setTimeout(tick, 4000);
+				});
+		}
+		setTimeout(tick, 1500);
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Schedule and Drive                                                */
+	/* ---------------------------------------------------------------- */
+
+	/* The switch saves at once, "Save" takes over the time and the address. */
+	function saveSchedule(control) {
+		var toggle = $('bck-schedule-toggle');
+		control.disabled = true;
+		post('schedule_save', { enabled: toggle && toggle.checked ? '1' : '0', time: $('bck-schedule-time').value, mail: $('bck-schedule-mail').value })
+			.then(function () { location.reload(); })
+			.catch(function (e) {
+				control.disabled = false;
+				if (control === toggle) { toggle.checked = !toggle.checked; }
+				fail(__('Not saved', 'bck-mcp'))(e);
+			});
+	}
+
+	/* Test decryption: the form from the template in a dialog. */
+	function verifyStartDialog() {
+		var tpl = $('bck-verify-template');
+		if (!tpl) {
+			window.bckAlert({ title: __('No full backup', 'bck-mcp'), message: __('The test needs a full backup on the server.', 'bck-mcp'), type: 'info' });
+			return;
+		}
+		var d = window.bckDialog({
+			title: __('Test decryption', 'bck-mcp'),
+			html: tpl.innerHTML,
+			wide: true,
+			sticky: true,
+			focus: '#bck-verify-line',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: _x('Start test', 'test decryption', 'bck-mcp'), kind: 'primary', onClick: start }
+			]
+		});
+		var full = d.overlay.querySelector('#bck-verify-full');
+		var daily = d.overlay.querySelector('#bck-verify-daily');
+		var line = d.overlay.querySelector('#bck-verify-line');
+		function filterDays() {
+			var first = '';
+			Array.prototype.forEach.call(daily.options, function (o) {
+				if (!o.value) { return; }
+				var match = o.getAttribute('data-base-id') === full.value;
+				o.hidden = !match;
+				o.disabled = !match;
+				if (match && !first) { first = o.value; }
+			});
+			daily.value = first;
+		}
+		full.addEventListener('change', filterDays);
+		filterDays();
+		line.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				start(d, d.button(1));
+			}
+		});
+		function start(dlg, btn) {
+			var err = dlg.overlay.querySelector('#bck-verify-error');
+			err.textContent = '';
+			if (!line.value.trim()) {
+				err.textContent = __('Please paste the key line.', 'bck-mcp');
+				line.focus();
+				return;
+			}
+			btn.disabled = true;
+			post('verify_start', { full_id: full.value, daily_id: daily.value, line: line.value })
+				.then(function (s) {
+					line.value = '';
+					dlg.close();
+					var p = $('bck-job-progress');
+					if (p) { p.textContent = s.text || __('Started …', 'bck-mcp'); }
+					poll();
+				})
+				.catch(function (e) {
+					btn.disabled = false;
+					err.textContent = e.message;
+					line.focus();
+				});
+		}
+	}
+
+	/* Fold the weeks in the table open and shut. */
+	function toggleGroup(button) {
+		var body = button.closest('tbody');
+		var open = button.getAttribute('aria-expanded') !== 'true';
+		button.setAttribute('aria-expanded', open ? 'true' : 'false');
+		if (open) {
+			body.removeAttribute('data-closed');
+		} else {
+			body.setAttribute('data-closed', '1');
+		}
+		var icon = button.querySelector('.dashicons');
+		if (icon) {
+			icon.className = 'dashicons dashicons-arrow-' + (open ? 'down' : 'right') + '-alt2';
+		}
+	}
+
+	/*
+	 * Location "Server": the folder on the server has no address in the browser, so the
+	 * link opens its path and the files in it.
+	 */
+	function filesDialog(button) {
+		var files = [];
+		try { files = JSON.parse(button.getAttribute('data-files') || '[]'); } catch (err) { files = []; }
+		var rows = files.map(function (f) {
+			return '<tr><td><code>' + esc(f[0]) + '</code></td><td class="bck-dialog-size">' + esc(f[1]) + '</td></tr>';
+		}).join('');
+		window.bckDialog({
+			title: __('On the server', 'bck-mcp'),
+			wide: true,
+			html:
+				'<p>' + esc(__('The backup is in the folder', 'bck-mcp')) + '</p>' +
+				'<p><code class="bck-dialog-path">' + esc(button.getAttribute('data-path') || '').replace(/\//g, '/<wbr>') + '</code></p>' +
+				'<table class="bck-dialog-files"><thead><tr><th>' + esc(_x('File', 'column', 'bck-mcp')) + '</th><th class="bck-dialog-size">' + esc(_x('Size', 'column', 'bck-mcp')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+				'<p class="bck-dialog-note">' + esc(__('The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with "Download"; you need your key line for that.', 'bck-mcp')) + '</p>',
+			buttons: [{ text: __('Close', 'bck-mcp'), kind: 'primary' }]
+		});
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Clicks                                                            */
+	/* ---------------------------------------------------------------- */
+
+	document.addEventListener('click', function (e) {
+		var t = e.target;
+		if (t.id === 'bck-key-generate') {
+			generate(t);
+			return;
+		}
+		if (t.id === 'bck-key-verify') {
+			verifyDialog(false);
+			return;
+		}
+		if (t.hasAttribute('data-backup')) {
+			t.disabled = true;
+			post('backup_start', { kind: t.getAttribute('data-backup') })
+				.then(function (s) {
+					$('bck-job-progress').textContent = s.text || __('Started …', 'bck-mcp');
+					poll();
+				})
+				.catch(function (err) { t.disabled = false; fail(_x('Backup not started', 'dialog title', 'bck-mcp'))(err); });
+			return;
+		}
+		if (t.id === 'bck-job-cancel') {
+			window.bckConfirm({
+				title: __('Cancel job', 'bck-mcp'),
+				message: __('The running job ends at its next step. An unfinished backup is deleted. An upload that has started continues next time where it stopped.', 'bck-mcp'),
+				confirmText: _x('Cancel job', 'button', 'bck-mcp'),
+				cancelText: __('Keep running', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					post('job_cancel').catch(fail(__('Cancelling is not possible', 'bck-mcp')));
+				}
+			});
+			return;
+		}
+		var dl = t.closest('[data-download]');
+		if (dl) {
+			downloadDialog(dl);
+			return;
+		}
+		var place = t.closest('[data-files]');
+		if (place) {
+			filesDialog(place);
+			return;
+		}
+		var del = t.closest('[data-delete]');
+		if (del) {
+			t = del;
+			var id = t.getAttribute('data-delete');
+			window.bckConfirm({
+				title: __('Delete backup', 'bck-mcp'),
+				message: t.getAttribute('data-drive') === '1'
+					// translators: %s: backup id
+					? sprintf(__('The backup %s is deleted on the server. It stays in Google Drive.', 'bck-mcp'), t.getAttribute('data-name') || id)
+					// translators: %s: backup id
+					: sprintf(__('The backup %s is deleted on the server. It is not in Google Drive and cannot be restored afterwards.', 'bck-mcp'), t.getAttribute('data-name') || id),
+				confirmText: __('Delete', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					post('backup_delete', { id: id })
+						.then(function () { location.reload(); })
+						.catch(fail(__('Not deleted', 'bck-mcp')));
+				}
+			});
+			return;
+		}
+		if (t.id === 'bck-schedule-save') {
+			saveSchedule(t);
+			return;
+		}
+		if (t.id === 'bck-verify-open') {
+			verifyStartDialog();
+			return;
+		}
+		var groupButton = t.closest('.bck-group-toggle');
+		if (groupButton) {
+			toggleGroup(groupButton);
+			return;
+		}
+		if (t.id === 'bck-mail-test') {
+			t.disabled = true;
+			post('mail_test')
+				.then(function (r) { t.disabled = false; window.bckAlert({ title: __('Test mail', 'bck-mcp'), message: r.message, type: 'success' }); })
+				.catch(function (e) { t.disabled = false; fail(__('Test mail not sent', 'bck-mcp'))(e); });
+			return;
+		}
+		if (t.id === 'bck-drive-check') {
+			t.disabled = true;
+			t.textContent = _x('Checking …', 'Google Drive check', 'bck-mcp');
+			post('drive_check')
+				.then(function (r) {
+					window.bckAlert({ title: __('Google Drive checked', 'bck-mcp'), message: r.message, type: r.ok === false ? 'error' : 'success', onClose: function () { location.reload(); } });
+				})
+				.catch(function (e) { fail(__('Check not possible', 'bck-mcp'))(e); })
+				.then(function () { t.disabled = false; t.textContent = __('Check Google Drive', 'bck-mcp'); });
+			return;
+		}
+		if (t.id === 'bck-upload-start') {
+			t.disabled = true;
+			post('upload_start')
+				.then(function (s) {
+					$('bck-job-progress').textContent = s.text || __('Upload starts …', 'bck-mcp');
+					poll();
+				})
+				.catch(function (err) { t.disabled = false; fail(__('Upload not started', 'bck-mcp'))(err); });
+			return;
+		}
+		if (t.id === 'bck-test-kill') {
+			window.bckConfirm({
+				title: __('Test an interruption', 'bck-mcp'),
+				message: __('The next step of the running job ends without saving, as if the host stopped a process. The job should then continue on its own.', 'bck-mcp'),
+				confirmText: __('Interrupt the next step', 'bck-mcp'),
+				onConfirm: function () {
+					post('test_kill')
+						.then(function (r) { window.bckAlert({ title: __('Interruption set', 'bck-mcp'), message: r.message, type: 'info' }); })
+						.catch(fail(__('Test not possible', 'bck-mcp')));
+				}
+			});
+			return;
+		}
+	});
+
+	/* The schedule switch saves at once. */
+	var scheduleToggle = $('bck-schedule-toggle');
+	if (scheduleToggle) {
+		scheduleToggle.addEventListener('change', function () { saveSchedule(scheduleToggle); });
+	}
+
+	if (data.running) {
+		poll();
+	}
+})();

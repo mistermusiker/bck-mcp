@@ -1,0 +1,534 @@
+<?php
+/**
+ * The cron job in the crontab of the web space: one line that calls the tick address of this
+ * website every 5 minutes, so the nightly run starts on time even when nobody visits the site.
+ *
+ * The list can belong to several websites of one hosting package. The plugin only ever adds or
+ * removes the lines that call the tick address of this website; every other line stays as it is.
+ * It reads the list before writing and again after; if anything but its own line changed, it
+ * writes the old list back. The content of the list is never stored or shown.
+ *
+ * @package BCK_MCP
+ */
+
+namespace BCK_MCP;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The server refused to take the list; carries the answer of the server.
+ */
+class Crontab_Error extends \RuntimeException {
+
+	/**
+	 * Answer of the server (max 160 characters).
+	 *
+	 * @var string
+	 */
+	public $answer = '';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string $message Message for the page.
+	 * @param string $answer  Answer of the server.
+	 */
+	public function __construct( $message, $answer = '' ) {
+		parent::__construct( $message );
+		$this->answer = (string) $answer;
+	}
+}
+
+/**
+ * Own line in the crontab.
+ */
+class Crontab {
+
+	const OPTION = 'bck_mcp_crontab';
+	const MARK   = '# bck-mcp';
+	const EVERY  = 5; // Minutes between two calls.
+	const DENIED = 30 * DAY_IN_SECONDS; // How long a refusal to write counts before trying again.
+
+	/* ------------------------------------------------------------------ */
+	/* Stored state                                                        */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * What the plugin did: enabled (its line is in the list), since, tool, paused (removed on
+	 * deactivation, comes back on activation), error (last failure, for the page), denied (time
+	 * the server refused to write the list; some hosts let a website read it only) and its answer.
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		$s = get_option( self::OPTION, array() );
+		return array_merge(
+			array(
+				'enabled' => 0,
+				'since'   => 0,
+				'tool'    => '',
+				'paused'  => 0,
+				'error'   => '',
+				'denied'  => 0,
+				'answer'  => '',
+			),
+			is_array( $s ) ? $s : array()
+		);
+	}
+
+	/**
+	 * Change the stored state.
+	 *
+	 * @param array $changes Fields.
+	 */
+	private static function save( $changes ) {
+		update_option( self::OPTION, array_merge( self::settings(), $changes ), false );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Commands                                                            */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Run a fixed command (never anything from outside) and return exit code and output lines.
+	 *
+	 * @param string $cmd Command.
+	 * @return array array( int code, string[] lines ).
+	 */
+	public static function shell( $cmd ) {
+		$out  = array();
+		$code = -1;
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a blocked exec must not print a warning.
+		@exec( $cmd . ' 2>&1', $out, $code );
+		return array( (int) $code, array_values( array_map( 'trim', (array) $out ) ) );
+	}
+
+	/**
+	 * May PHP run commands at all?
+	 *
+	 * @param string $fn Function name.
+	 * @return bool
+	 */
+	public static function allowed( $fn = 'exec' ) {
+		if ( 'Windows' === PHP_OS_FAMILY || ! function_exists( $fn ) ) {
+			return false;
+		}
+		$disabled = array_map( 'trim', explode( ',', (string) ini_get( 'disable_functions' ) ) );
+		return ! in_array( $fn, $disabled, true );
+	}
+
+	/**
+	 * Path of a program, '' when missing.
+	 *
+	 * @param string $program Fixed program name (crontab, curl, wget, php).
+	 * @return string
+	 */
+	public static function which( $program ) {
+		list( $code, $out ) = self::shell( 'command -v ' . $program );
+		$path               = ( 0 === $code && isset( $out[0] ) ) ? $out[0] : '';
+		return preg_match( '#^/[A-Za-z0-9._/-]+$#', $path ) ? $path : '';
+	}
+
+	/**
+	 * Read the list. A missing list ("no crontab for …") is an empty one. Header lines that some
+	 * cron versions add on reading are left out, because they come back by themselves.
+	 *
+	 * @return array ok (bool), lines (string[]), message (answer of the server when not ok).
+	 */
+	public static function read() {
+		list( $code, $out ) = self::shell( 'crontab -l' );
+		if ( 0 !== $code ) {
+			if ( false !== stripos( implode( ' ', $out ), 'no crontab' ) ) {
+				return array(
+					'ok'      => true,
+					'lines'   => array(),
+					'message' => '',
+				);
+			}
+			$say = sanitize_text_field( implode( ' ', array_slice( $out, 0, 2 ) ) );
+			return array(
+				'ok'      => false,
+				'lines'   => array(),
+				'message' => substr( $say, 0, 160 ),
+			);
+		}
+		$lines = array();
+		foreach ( $out as $line ) {
+			if ( preg_match( '/^# (DO NOT EDIT THIS FILE|\(\S+ installed on |\(Cron version )/', $line ) ) {
+				continue;
+			}
+			$lines[] = $line;
+		}
+		return array(
+			'ok'      => true,
+			'lines'   => $lines,
+			'message' => '',
+		);
+	}
+
+	/**
+	 * Is a line an entry (not empty, no comment, no setting such as MAILTO=)?
+	 *
+	 * @param string $line Line.
+	 * @return bool
+	 */
+	public static function is_entry( $line ) {
+		return '' !== $line && '#' !== $line[0] && ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*\s*=/', $line );
+	}
+
+	/**
+	 * Tick addresses of this site without scheme, in every form a line may use (pretty
+	 * permalinks or not).
+	 *
+	 * @return string[]
+	 */
+	public static function own_targets() {
+		$t = array(
+			rest_url( 'bck-mcp/v1/tick' ),
+			home_url( '/wp-json/bck-mcp/v1/tick' ),
+			home_url( '/?rest_route=/bck-mcp/v1/tick' ),
+		);
+		$t = array_map(
+			function ( $u ) {
+				return (string) preg_replace( '#^https?://#', '', $u );
+			},
+			$t
+		);
+		return array_values( array_unique( $t ) );
+	}
+
+	/**
+	 * Does a line call the tick address of this site?
+	 *
+	 * @param string $line Line.
+	 * @return bool
+	 */
+	public static function is_own( $line ) {
+		if ( ! self::is_entry( $line ) ) {
+			return false;
+		}
+		foreach ( self::own_targets() as $o ) {
+			if ( false !== strpos( $line, $o ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Probe                                                               */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Can the plugin enter its line here, and is a line for this site already there?
+	 *
+	 * @return array ok (bool), why (text when not), answer (server answer), present (bool),
+	 *               entries (int), tool and path (program for the call), lines (the list).
+	 */
+	public static function probe() {
+		$r = array(
+			'ok'      => false,
+			'why'     => '',
+			'answer'  => '',
+			'present' => false,
+			'entries' => 0,
+			'tool'    => '',
+			'path'    => '',
+			'lines'   => array(),
+		);
+		if ( ! self::allowed() ) {
+			$r['why'] = __( 'PHP may not run commands on this server.', 'bck-mcp' );
+			return $r;
+		}
+		list( $code, $out ) = self::shell( 'echo bck' );
+		if ( 0 !== $code || ! isset( $out[0] ) || 'bck' !== $out[0] ) {
+			$r['why'] = __( 'Commands do not run on this server.', 'bck-mcp' );
+			return $r;
+		}
+		if ( '' === self::which( 'crontab' ) ) {
+			$r['why'] = __( 'The program crontab is not available to this site on the server.', 'bck-mcp' );
+			return $r;
+		}
+		$list = self::read();
+		if ( ! $list['ok'] ) {
+			$r['why']    = __( 'The server does not allow this site its own cron job list.', 'bck-mcp' );
+			$r['answer'] = $list['message'];
+			return $r;
+		}
+		$r['lines'] = $list['lines'];
+		$c          = self::settings();
+		if ( $c['denied'] && time() - (int) $c['denied'] < self::DENIED ) {
+			$r['why']    = __( 'The server lets this site read its cron job list, but not change it.', 'bck-mcp' );
+			$r['answer'] = (string) $c['answer'];
+		}
+		foreach ( $list['lines'] as $line ) {
+			if ( self::is_entry( $line ) ) {
+				++$r['entries'];
+				$r['present'] = $r['present'] || self::is_own( $line );
+			}
+		}
+		foreach ( array( 'curl', 'wget', 'php' ) as $p ) {
+			$path = self::which( $p );
+			if ( '' !== $path ) {
+				$r['tool'] = $p;
+				$r['path'] = $path;
+				break;
+			}
+		}
+		if ( '' === $r['tool'] ) {
+			$r['why'] = __( 'A program that calls the address is missing (curl, wget or php).', 'bck-mcp' );
+			return $r;
+		}
+		$r['ok'] = '' === $r['why'];
+		return $r;
+	}
+
+	/**
+	 * The line: every 5 minutes call the tick address quietly, marked as bck-mcp. Cron turns "%"
+	 * into a line break, so an address with "%" (or quotes) is refused.
+	 *
+	 * @param string $tool curl | wget | php.
+	 * @param string $path Path of the program.
+	 * @return string
+	 * @throws \RuntimeException When the address does not fit into a line.
+	 */
+	public static function line( $tool, $path ) {
+		$url = Probes::tick_url();
+		if ( ! preg_match( '#^https?://[^\s\'"%\\\\`$]+$#', $url ) ) {
+			/* translators: %s: tick address of the site */
+			throw new \RuntimeException( sprintf( __( 'The tick address contains characters that cannot be used in a cron job line: %s', 'bck-mcp' ), $url ) );
+		}
+		if ( 'curl' === $tool ) {
+			$cmd = $path . " -s -m 50 -o /dev/null '" . $url . "'";
+		} elseif ( 'wget' === $tool ) {
+			$cmd = $path . " -q -T 50 -O /dev/null '" . $url . "'";
+		} else {
+			$cmd = $path . " -r 'file_get_contents(\"" . $url . "\");'";
+		}
+		$label = (string) preg_replace( '/[^A-Za-z0-9.\/_-]/', '', Hub_Link::label() );
+		return '*/' . self::EVERY . ' * * * * ' . $cmd . ' >/dev/null 2>&1 ' . self::MARK . ' ' . $label;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Enter and remove                                                    */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Enter the line (an older line of this site is replaced).
+	 *
+	 * @return string Message for the page.
+	 * @throws \RuntimeException When it is not possible or the server did not keep the list.
+	 */
+	public static function install() {
+		$p = self::probe();
+		if ( ! $p['ok'] ) {
+			/* translators: %s: answer of the server */
+			throw new \RuntimeException( $p['why'] . ( '' !== $p['answer'] ? ' ' . sprintf( __( 'Answer from the server: %s', 'bck-mcp' ), $p['answer'] ) : '' ) );
+		}
+		$line = self::line( $p['tool'], $p['path'] );
+		$keep = self::others( $p['lines'] );
+		try {
+			self::replace( $p['lines'], array_merge( $keep, array( $line ) ), $keep, $line );
+		} catch ( Crontab_Error $e ) {
+			if ( preg_match( '/permission denied|not allowed|mkstemp|operation not permitted/i', $e->answer ) ) {
+				self::save(
+					array(
+						'denied' => time(),
+						'answer' => $e->answer,
+						'error'  => '',
+					)
+				);
+				/* translators: %s: answer of the server */
+				throw new \RuntimeException( sprintf( __( 'The server lets this site read its cron job list, but not change it (answer: %s).', 'bck-mcp' ), rtrim( $e->answer, '. )' ) ) );
+			}
+			throw $e;
+		}
+		self::save(
+			array(
+				'enabled' => 1,
+				'since'   => time(),
+				'tool'    => $p['tool'],
+				'paused'  => 0,
+				'error'   => '',
+				'denied'  => 0,
+				'answer'  => '',
+			)
+		);
+		return sprintf(
+			/* translators: 1: minutes between two calls, 2: program that makes the call (curl, wget or php) */
+			_n(
+				'The cron job is set up. It calls the tick address of this site every %1$s minute (with %2$s). The first call comes within the next %1$s minute. Other entries in the cron job list are unchanged.',
+				'The cron job is set up. It calls the tick address of this site every %1$s minutes (with %2$s). The first call comes within the next %1$s minutes. Other entries in the cron job list are unchanged.',
+				self::EVERY,
+				'bck-mcp'
+			),
+			number_format_i18n( self::EVERY ),
+			$p['tool']
+		);
+	}
+
+	/**
+	 * Remove the lines of this site.
+	 *
+	 * @return string Message for the page.
+	 * @throws \RuntimeException When the list cannot be read or written.
+	 */
+	public static function remove() {
+		if ( ! self::allowed() ) {
+			throw new \RuntimeException( __( 'PHP may not run commands on this server.', 'bck-mcp' ) );
+		}
+		$list = self::read();
+		if ( ! $list['ok'] ) {
+			/* translators: %s: answer of the server */
+			throw new \RuntimeException( __( 'The cron job list cannot be read.', 'bck-mcp' ) . ( '' !== $list['message'] ? ' ' . sprintf( __( 'Answer from the server: %s', 'bck-mcp' ), $list['message'] ) : '' ) );
+		}
+		$keep = self::others( $list['lines'] );
+		if ( count( $keep ) !== count( $list['lines'] ) ) {
+			self::replace( $list['lines'], $keep, $keep, '' );
+		}
+		self::save(
+			array(
+				'enabled' => 0,
+				'since'   => 0,
+				'error'   => '',
+			)
+		);
+		return __( 'The cron job of this site has been removed from the cron job list. Other entries are unchanged.', 'bck-mcp' );
+	}
+
+	/**
+	 * Deactivation: take the line out, remember to bring it back on activation.
+	 */
+	public static function pause() {
+		if ( ! self::settings()['enabled'] ) {
+			return;
+		}
+		try {
+			self::remove();
+			self::save( array( 'paused' => 1 ) );
+		} catch ( \Throwable $e ) {
+			/* translators: %s: error message */
+			self::save( array( 'error' => sprintf( __( 'The cron job could not be removed on deactivation: %s', 'bck-mcp' ), $e->getMessage() ) ) );
+		}
+	}
+
+	/**
+	 * Activation: put a line back that deactivation took out.
+	 */
+	public static function resume() {
+		if ( ! self::settings()['paused'] ) {
+			return;
+		}
+		try {
+			self::install();
+		} catch ( \Throwable $e ) {
+			self::save(
+				array(
+					'paused' => 0,
+					/* translators: %s: error message */
+					'error'  => sprintf( __( 'The cron job could not be set up again on activation: %s', 'bck-mcp' ), $e->getMessage() ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * Lines of the list that do not belong to this site.
+	 *
+	 * @param string[] $lines Lines.
+	 * @return string[]
+	 */
+	private static function others( $lines ) {
+		$keep = array();
+		foreach ( $lines as $line ) {
+			if ( ! self::is_own( $line ) ) {
+				$keep[] = $line;
+			}
+		}
+		return $keep;
+	}
+
+	/**
+	 * Write the new list, read it back and compare. If the other lines changed or the own line
+	 * is not as expected, write the old list back and stop.
+	 *
+	 * @param string[] $before Old list.
+	 * @param string[] $after  New list.
+	 * @param string[] $keep   Lines of others, must come back unchanged.
+	 * @param string   $line   Own line that must be there, '' when it must be gone.
+	 * @throws \RuntimeException When the server did not keep the list as written.
+	 */
+	private static function replace( $before, $after, $keep, $line ) {
+		self::write( $after );
+		$check = self::read();
+		$own   = array_values( array_diff( $check['lines'], self::others( $check['lines'] ) ) );
+		$good  = $check['ok'] && self::others( $check['lines'] ) === $keep && ( '' === $line ? array() === $own : array( $line ) === $own );
+		if ( $good ) {
+			return;
+		}
+		try {
+			self::write( $before );
+		} catch ( \Throwable $e ) {
+			// The message below already says what went wrong; the old list could not come back.
+			unset( $e );
+		}
+		$text = __( 'The server did not save the cron job list as expected. The plugin wrote the old list back.', 'bck-mcp' );
+		self::save( array( 'error' => $text ) );
+		throw new \RuntimeException( $text );
+	}
+
+	/**
+	 * Hand the list to crontab: over a pipe if PHP may open one, otherwise through a file in the
+	 * protected working folder that is deleted right after. An empty list removes the crontab.
+	 *
+	 * @param string[] $lines Lines.
+	 * @throws Crontab_Error When crontab refuses (with the answer of the server).
+	 * @throws \RuntimeException When the list cannot be handed over.
+	 */
+	private static function write( $lines ) {
+		if ( ! $lines ) {
+			list( $code, $out ) = self::shell( 'crontab -r' );
+			if ( 0 !== $code && false === stripos( implode( ' ', $out ), 'no crontab' ) ) {
+				$answer = substr( sanitize_text_field( implode( ' ', $out ) ), 0, 160 );
+				/* translators: %s: answer of the server */
+				throw new Crontab_Error( sprintf( __( 'The server did not delete the cron job list: %s', 'bck-mcp' ), $answer ), $answer );
+			}
+			return;
+		}
+		$content = implode( "\n", $lines ) . "\n";
+		if ( self::allowed( 'proc_open' ) ) {
+			$pipes = array();
+			$proc  = proc_open( 'crontab -', array( 0 => array( 'pipe', 'r' ), 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes );
+			if ( is_resource( $proc ) ) {
+				fwrite( $pipes[0], $content ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+				fclose( $pipes[0] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				$said = stream_get_contents( $pipes[1] ) . ' ' . stream_get_contents( $pipes[2] );
+				fclose( $pipes[1] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				fclose( $pipes[2] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+				if ( 0 !== proc_close( $proc ) ) {
+					$answer = substr( sanitize_text_field( $said ), 0, 160 );
+					/* translators: %s: answer of the server */
+					throw new Crontab_Error( sprintf( __( 'The server did not save the cron job list. Answer: %s', 'bck-mcp' ), $answer ), $answer );
+				}
+				return;
+			}
+		}
+		$dir = Workdir::sub( 'diagnostics' );
+		if ( '' === $dir ) {
+			throw new \RuntimeException( __( 'The working folder cannot be created.', 'bck-mcp' ) );
+		}
+		$file = $dir . '/crontab-' . wp_generate_password( 12, false ) . '.txt';
+		if ( false === file_put_contents( $file, $content ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			throw new \RuntimeException( __( 'The cron job list could not be saved temporarily.', 'bck-mcp' ) );
+		}
+		list( $code, $out ) = self::shell( 'crontab ' . escapeshellarg( $file ) );
+		wp_delete_file( $file );
+		if ( 0 !== $code ) {
+			$answer = substr( sanitize_text_field( implode( ' ', $out ) ), 0, 160 );
+			/* translators: %s: answer of the server */
+			throw new Crontab_Error( sprintf( __( 'The server did not save the cron job list. Answer: %s', 'bck-mcp' ), $answer ), $answer );
+		}
+	}
+}
