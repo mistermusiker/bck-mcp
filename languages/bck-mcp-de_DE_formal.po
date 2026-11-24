@@ -82,7 +82,7 @@ msgstr "Die letzte Aufgabe wurde abgebrochen (%s Uhr)."
 msgid "Upload (%s)"
 msgstr "Hochladen (%s)"
 
-#: admin/class-admin-backup.php:203 assets/backup.js:580 includes/class-mcp.php:726
+#: admin/class-admin-backup.php:203 assets/backup.js:590 includes/class-mcp.php:726
 msgid "Check Google Drive"
 msgstr "Google Drive prüfen"
 
@@ -659,40 +659,40 @@ msgstr "Die Zeile passt zu Schlüssel %s. Er ist jetzt aktiv, neue Backups werde
 msgid "The line matches key %s."
 msgstr "Die Zeile passt zu Schlüssel %s."
 
-#: admin/class-admin-backup.php:1138 assets/backup.js:568
+#: admin/class-admin-backup.php:1150 assets/backup.js:578
 msgid "Test mail"
 msgstr "Testmail"
 
-#: admin/class-admin-backup.php:1138
+#: admin/class-admin-backup.php:1150
 msgid "This is a test mail from bck-mcp. If you can read it, notifications about problems will reach you too."
 msgstr "Das ist eine Testmail von bck-mcp. Wenn Sie diese Mail lesen, kommen auch die Meldungen bei Problemen an."
 
 #. translators: %s: mail address
-#: admin/class-admin-backup.php:1140
+#: admin/class-admin-backup.php:1152
 msgid "WordPress could not send the mail to %s."
 msgstr "WordPress konnte die Mail an %s nicht abschicken."
 
 #. translators: %s: mail address
-#: admin/class-admin-backup.php:1143
+#: admin/class-admin-backup.php:1155
 msgid "The test mail to %s is on its way. If it does not arrive, please also look in the spam folder."
 msgstr "Die Testmail an %s ist unterwegs. Falls sie nicht ankommt, bitte auch im Spam-Ordner nachsehen."
 
-#: admin/class-admin-backup.php:1168
+#: admin/class-admin-backup.php:1180
 msgid "In the last 14 days the plugin has not uploaded any backup to Google Drive. There was nothing to check."
 msgstr "In den letzten 14 Tagen hat das Plugin kein Backup nach Google Drive hochgeladen. Es gab nichts zu prüfen."
 
 #. translators: 1: number of checked backups, 2: number of complete backups
-#: admin/class-admin-backup.php:1172
+#: admin/class-admin-backup.php:1184
 msgid "Checked: %1$s backup of the last 14 days. %2$s complete and unchanged."
 msgid_plural "Checked: %1$s backups of the last 14 days. %2$s complete and unchanged."
 msgstr[0] "Geprüft: %1$s Backup der letzten 14 Tage. %2$s vollständig und unverändert."
 msgstr[1] "Geprüft: %1$s Backups der letzten 14 Tage. %2$s vollständig und unverändert."
 
-#: admin/class-admin-backup.php:1193
+#: admin/class-admin-backup.php:1205
 msgid "No job is running right now. Start the test during a backup or an upload."
 msgstr "Es läuft gerade keine Aufgabe. Den Test während einer Sicherung oder eines Uploads starten."
 
-#: admin/class-admin-backup.php:1196
+#: admin/class-admin-backup.php:1208
 msgid "The next step ends without saving. The job should then continue on its own. With the page open this takes about three minutes."
 msgstr "Der nächste Schritt endet ohne zu speichern. Die Aufgabe sollte danach von selbst weiterlaufen. Bei geöffneter Seite dauert das etwa drei Minuten."
 
@@ -1255,7 +1255,7 @@ msgstr "Wochenübersicht und Meldungen. Leer lassen für die Adresse aus den Wor
 msgid "Open All sites"
 msgstr "Alle Websites öffnen"
 
-#: admin/class-admin-hub.php:350 admin/class-admin-settings.php:305 assets/hub.js:707
+#: admin/class-admin-hub.php:350 admin/class-admin-settings.php:305 admin/class-admin-settings.php:416 assets/hub.js:707
 msgid "Save"
 msgstr "Speichern"
 
@@ -1425,7 +1425,8 @@ msgid "Access token from %s"
 msgstr "Zugang vom %s"
 
 #. translators: %s: date and time
-#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-admin-settings.php:290 admin/class-ui.php:58 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036
+#. translators: 1: version, e.g. 0.7.6, 2: date and time
+#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-admin-settings.php:290 admin/class-ui.php:58 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036 includes/class-updater.php:390
 msgctxt "date and time format"
 msgid "Y-m-d H:i"
 msgstr "d.m.Y H:i"
@@ -2109,7 +2110,8 @@ msgid_plural "Then set up the cron job in the customer area of your host (often 
 msgstr[0] "Legen Sie den Cronjob dann im Kundenbereich Ihres Hosters an (oft unter „Cronjobs“, falls Ihr Paket sie anbietet) oder über einen Dienst wie cron-job.org: jede %s Minute diese Adresse aufrufen."
 msgstr[1] "Legen Sie den Cronjob dann im Kundenbereich Ihres Hosters an (oft unter „Cronjobs“, falls Ihr Paket sie anbietet) oder über einen Dienst wie cron-job.org: alle %s Minuten diese Adresse aufrufen."
 
-#: admin/class-admin-settings.php:347
+#. translators: %s: link "Plugins page"
+#: admin/class-admin-settings.php:347 admin/class-admin-settings.php:407
 msgid "by hand"
 msgstr "von Hand"
 
@@ -2118,13 +2120,111 @@ msgstr "von Hand"
 msgid "Start of the last nightly runs (planned %1$s): %2$s."
 msgstr "Start der letzten Nachtläufe (geplant %1$s Uhr): %2$s."
 
-#: admin/class-admin-settings.php:381 admin/class-admin-setup.php:493 admin/class-admin.php:111
+#: admin/class-admin-settings.php:381
+msgid "Plugins page"
+msgstr "Plugin-Seite"
+
+#: admin/class-admin-settings.php:382
+msgid "Updates"
+msgstr "Updates"
+
+#: admin/class-admin-settings.php:383
+msgid "New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible."
+msgstr "Neue Versionen von bck-mcp kommen signiert von GitHub. WordPress installiert sie selbst, wenn auf der Plugin-Seite die automatische Aktualisierung für bck-mcp eingeschaltet ist. Hier legen Sie fest, wie lange diese Website vorher wartet. Von Hand aktualisieren können Sie auf der Plugin-Seite jederzeit."
+
+#: admin/class-admin-settings.php:385
+msgctxt "update state"
+msgid "up to date"
+msgstr "aktuell"
+
+#: admin/class-admin-settings.php:385
+msgctxt "update state"
+msgid "unknown"
+msgstr "unbekannt"
+
+#. translators: %s: version, e.g. 0.7.5
+#: admin/class-admin-settings.php:387
+msgid "Version %s is installed, the newest one."
+msgstr "Version %s ist installiert, die neueste."
+
+#. translators: %s: version, e.g. 0.7.5
+#: admin/class-admin-settings.php:387
+msgid "Version %s is installed. GitHub could not be asked for newer versions just now."
+msgstr "Version %s ist installiert. GitHub ließ sich gerade nicht nach neueren Versionen fragen."
+
+#: admin/class-admin-settings.php:389
+msgctxt "update state"
+msgid "available"
+msgstr "verfügbar"
+
+#. translators: 1: newest version, 2: installed version
+#: admin/class-admin-settings.php:391
+msgid "Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page."
+msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Die automatische Aktualisierung ist aus, die neue Version wartet also, bis Sie auf der Plugin-Seite aktualisieren."
+
+#: admin/class-admin-settings.php:393
+msgctxt "update state"
+msgid "waiting"
+msgstr "wartet"
+
+#. translators: 1: newest version, 2: installed version, 3: date and time
+#: admin/class-admin-settings.php:395
+msgid "Version %1$s is available, installed is %2$s. It is installed automatically from %3$s."
+msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Sie wird ab %3$s automatisch installiert."
+
+#: admin/class-admin-settings.php:397
+msgctxt "update state"
+msgid "due"
+msgstr "fällig"
+
+#. translators: 1: newest version, 2: installed version
+#: admin/class-admin-settings.php:399
+msgid "Version %1$s is available, installed is %2$s. WordPress installs it at its next update check; it checks twice a day."
+msgstr "Version %1$s ist verfügbar, installiert ist %2$s. WordPress installiert sie bei der nächsten Update-Prüfung; es prüft zweimal am Tag."
+
+#. translators: %s: link "Plugins page"
+#: admin/class-admin-settings.php:404
+msgctxt "update state"
+msgid "automatic"
+msgstr "automatisch"
+
+#. translators: %s: link "Plugins page"
+#: admin/class-admin-settings.php:404
+msgid "Automatic updates are switched on for bck-mcp on the %s."
+msgstr "Die automatische Aktualisierung für bck-mcp ist auf der %s eingeschaltet."
+
+#. translators: %s: link "Plugins page"
+#: admin/class-admin-settings.php:407
+msgid "Automatic updates are off for bck-mcp. You can switch them on on the %s; the waiting time below then applies."
+msgstr "Die automatische Aktualisierung für bck-mcp ist aus. Sie können sie auf der %s einschalten; dann gilt die Wartezeit unten."
+
+#: admin/class-admin-settings.php:409
+msgid "Waiting time for automatic updates"
+msgstr "Wartezeit für automatische Updates"
+
+#. translators: %s: number of days
+#: admin/class-admin-settings.php:412
+msgid "none, at once"
+msgstr "keine, sofort"
+
+#. translators: %s: number of days
+#: admin/class-admin-settings.php:412
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s Tag"
+msgstr[1] "%s Tage"
+
+#: admin/class-admin-settings.php:415
+msgid "Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update."
+msgstr "Gezählt ab dem Zeitpunkt, an dem diese Website eine neue Version zum ersten Mal sieht. Erscheint in der Zwischenzeit eine noch neuere Version, beginnt die Wartezeit von vorn. Eine gute Wahl: keine Wartezeit auf einer Test-Website, 3 Tage auf allen anderen. Ein Fehler zeigt sich dann zuerst auf der Test-Website und kann behoben werden, bevor die anderen Websites aktualisieren."
+
+#: admin/class-admin-settings.php:431 admin/class-admin-setup.php:493 admin/class-admin.php:111
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: admin/class-admin-settings.php:381
-msgid "What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, and, if you like, the hub for several sites."
-msgstr "Was einmal eingerichtet wird: Ihr Schlüssel, die Verbindung zu Google Drive, der Zeitplan mit Meldungen, wenn das Hosting es anbietet ein Cronjob für den pünktlichen Start, und auf Wunsch die Zentrale für mehrere Websites."
+#: admin/class-admin-settings.php:431
+msgid "What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, if you like the hub for several sites, and how long automatic updates wait."
+msgstr "Was einmal eingerichtet wird: Ihr Schlüssel, die Verbindung zu Google Drive, der Zeitplan mit Benachrichtigungen, ein Cronjob für einen pünktlichen Start, wenn Ihr Hoster das anbietet, auf Wunsch die Zentrale für mehrere Websites und wie lange automatische Updates warten."
 
 #: admin/class-admin-setup.php:43 admin/class-admin-setup.php:190
 msgid "Check server"
@@ -3031,7 +3131,7 @@ msgstr "Bitte die Schlüsselzeile einfügen."
 msgid "Download starts: %1$s (%2$s) …"
 msgstr "Download startet: %1$s (%2$s) …"
 
-#: assets/backup.js:377
+#: assets/backup.js:377 assets/backup.js:562
 msgid "Not saved"
 msgstr "Nicht gespeichert"
 
@@ -3122,48 +3222,48 @@ msgstr "Das Backup %s wird auf dem Server gelöscht. Es liegt nicht in Google Dr
 msgid "Not deleted"
 msgstr "Nicht gelöscht"
 
-#: assets/backup.js:569
+#: assets/backup.js:579
 msgid "Test mail not sent"
 msgstr "Testmail nicht verschickt"
 
-#: assets/backup.js:574
+#: assets/backup.js:584
 msgctxt "Google Drive check"
 msgid "Checking …"
 msgstr "Prüfe …"
 
-#: assets/backup.js:577
+#: assets/backup.js:587
 msgid "Google Drive checked"
 msgstr "Google Drive geprüft"
 
-#: assets/backup.js:579
+#: assets/backup.js:589
 msgid "Check not possible"
 msgstr "Prüfung nicht möglich"
 
-#: assets/backup.js:587
+#: assets/backup.js:597
 msgid "Upload starts …"
 msgstr "Hochladen beginnt …"
 
-#: assets/backup.js:590
+#: assets/backup.js:600
 msgid "Upload not started"
 msgstr "Hochladen nicht gestartet"
 
-#: assets/backup.js:595
+#: assets/backup.js:605
 msgid "Test an interruption"
 msgstr "Abbruch testen"
 
-#: assets/backup.js:596
+#: assets/backup.js:606
 msgid "The next step of the running job ends without saving, as if the host stopped a process. The job should then continue on its own."
 msgstr "Der nächste Schritt der laufenden Aufgabe endet ohne zu speichern, so wie wenn der Hoster einen Prozess abbricht. Die Aufgabe sollte danach von selbst weiterlaufen."
 
-#: assets/backup.js:597
+#: assets/backup.js:607
 msgid "Interrupt the next step"
 msgstr "Nächsten Schritt abbrechen"
 
-#: assets/backup.js:600
+#: assets/backup.js:610
 msgid "Interruption set"
 msgstr "Abbruch vorgemerkt"
 
-#: assets/backup.js:601
+#: assets/backup.js:611
 msgid "Test not possible"
 msgstr "Test nicht möglich"
 
@@ -6416,29 +6516,49 @@ msgstr "nicht möglich"
 msgid "The TAR stream is damaged (the checksum of a header does not match)."
 msgstr "Der TAR-Strom ist beschädigt (Prüfsumme eines Kopfes stimmt nicht)."
 
-#: includes/class-updater.php:179
+#: includes/class-updater.php:187
 msgid "Encrypted backups to Google Drive: every night on their own, with a check of every uploaded file, an error mail and a read-only MCP server. One installation can be the hub for several sites."
 msgstr "Verschlüsselte Backups nach Google Drive: jede Nacht von selbst, mit Prüfung jeder hochgeladenen Datei, Fehlermail und einem nur lesenden MCP-Server. Eine Installation kann die Zentrale für mehrere Websites sein."
 
-#: includes/class-updater.php:180
+#: includes/class-updater.php:188
 msgid "Updates come from the releases on GitHub and are installed only when their signature is valid."
 msgstr "Updates kommen aus den Releases auf GitHub und werden nur installiert, wenn ihre Signatur stimmt."
 
-#: includes/class-updater.php:217
+#: includes/class-updater.php:225
 msgid "CHANGELOG.md on GitHub"
 msgstr "CHANGELOG.md auf GitHub"
 
-#: includes/class-updater.php:235
+#: includes/class-updater.php:243
 msgid "bck-mcp is working on a backup, an upload or a check right now. Please start the update when the job is done."
 msgstr "bck-mcp arbeitet gerade an einem Backup, einem Upload oder einer Prüfung. Bitte das Update starten, wenn die Aufgabe fertig ist."
 
-#: includes/class-updater.php:239
+#: includes/class-updater.php:247
 msgid "There is no valid signature for this package. The update is not installed."
 msgstr "Zu diesem Paket gibt es keine gültige Signatur. Das Update wird nicht installiert."
 
-#: includes/class-updater.php:251
+#: includes/class-updater.php:259
 msgid "The downloaded package does not match the signature. The update is not installed."
 msgstr "Das heruntergeladene Paket passt nicht zur Signatur. Das Update wird nicht installiert."
+
+#: includes/class-updater.php:291
+msgid "Please choose one of the offered waiting times."
+msgstr "Bitte wählen Sie eine der angebotenen Wartezeiten."
+
+#. translators: 1: version, e.g. 0.7.6, 2: date and time
+#: includes/class-updater.php:390
+msgid "Version %1$s is installed automatically from %2$s."
+msgstr "Version %1$s wird ab %2$s automatisch installiert."
+
+#. translators: %s: number of days
+#: includes/class-updater.php:393
+msgid "New versions of bck-mcp are installed automatically after %s day."
+msgid_plural "New versions of bck-mcp are installed automatically after %s days."
+msgstr[0] "Neue Versionen von bck-mcp werden nach %s Tag automatisch installiert."
+msgstr[1] "Neue Versionen von bck-mcp werden nach %s Tagen automatisch installiert."
+
+#: includes/class-updater.php:397
+msgid "Change"
+msgstr "Ändern"
 
 #: includes/class-upload-job.php:75
 msgid "All backups on the server are already in Google Drive."

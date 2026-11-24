@@ -26,7 +26,7 @@ class Admin_Backup {
 	 * Hooks (the page itself is registered by Admin::menu).
 	 */
 	public static function init() {
-		foreach ( array( 'key_generate', 'key_discard', 'key_verify', 'backup_start', 'job_status', 'job_cancel', 'backup_delete', 'verify_start', 'download_prepare', 'download_status', 'schedule_save', 'mail_test', 'upload_start', 'drive_check', 'test_kill' ) as $a ) {
+		foreach ( array( 'key_generate', 'key_discard', 'key_verify', 'backup_start', 'job_status', 'job_cancel', 'backup_delete', 'verify_start', 'download_prepare', 'download_status', 'schedule_save', 'updates_save', 'mail_test', 'upload_start', 'drive_check', 'test_kill' ) as $a ) {
 			add_action( 'wp_ajax_bck_mcp_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
 		add_action( 'admin_post_bck_mcp_download', array( __CLASS__, 'download' ) );
@@ -1124,6 +1124,18 @@ class Admin_Backup {
 			function () {
 				$s = Schedule::save_settings( '1' === self::post( 'enabled' ), self::post( 'time' ), self::post( 'mail' ) );
 				return array( 'enabled' => (int) $s['enabled'] );
+			}
+		);
+	}
+
+	/**
+	 * Save how many days automatic updates wait.
+	 */
+	public static function ajax_updates_save() {
+		self::answer(
+			function () {
+				$s = Updater::save_delay( self::post( 'delay' ) );
+				return array( 'delay' => $s['delay'] );
 			}
 		);
 	}

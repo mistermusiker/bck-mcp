@@ -2,6 +2,13 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.7.5 - 2026-11-24
+
+- Settings, Updates: automatic updates of bck-mcp wait none, 3 or 7 days (3 by default), counted from when the site first sees the new version. An even newer version starts the waiting again. Updating by hand on the Plugins page is always possible. A good choice is no waiting on a test site and 3 days on all others.
+- The section shows the installed and the newest version, whether automatic updates are on for bck-mcp, and from when the new version is installed. The Plugins page says the same below the switch for automatic updates.
+- When GitHub cannot be asked, automatic updates wait as well.
+- The switch for automatic updates on the Plugins page no longer turns into "Auto-updates disabled" while a backup runs.
+
 ## 0.7.4 - 2026-11-24
 
 - Updates from GitHub: WordPress now offers new bck-mcp versions on the Plugins page, including automatic updates.

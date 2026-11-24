@@ -13,6 +13,9 @@
  * Before the package is installed, its SHA-256 must match the signed one. While a backup, upload
  * or check is running, the update waits; WordPress tries again at its next check.
  *
+ * Automatic updates also wait the number of days set under Settings, Updates, counted from when
+ * this site first sees the new version. Updates by hand are not held back.
+ *
  * @package BCK_MCP
  */
 
@@ -33,6 +36,9 @@ class Updater {
 	const PUBLIC_KEY = 'FgESHmH/Wsu/SUbTAYfdyteH2MCKNVaS9rTLttbwHHc=';
 	const SLUG       = 'bck-mcp';
 	const CACHE      = 'bck_mcp_update';
+	const OPTION     = 'bck_mcp_updates';
+	const DELAYS     = array( 0, 3, 7 );
+	const DELAY      = 3;
 
 	/**
 	 * Hooks.
@@ -42,6 +48,7 @@ class Updater {
 		add_filter( 'plugins_api', array( __CLASS__, 'details' ), 10, 3 );
 		add_filter( 'upgrader_pre_download', array( __CLASS__, 'download' ), 10, 3 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto' ), 10, 2 );
+		add_filter( 'plugin_auto_update_setting_html', array( __CLASS__, 'auto_note' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'forget' ) );
 	}
 
@@ -150,6 +157,7 @@ class Updater {
 		if ( ! $info ) {
 			return $update;
 		}
+		self::seen( $info['version'] );
 		return array(
 			'id'           => self::REPO,
 			'slug'         => self::SLUG,
@@ -254,17 +262,139 @@ class Updater {
 	}
 
 	/**
-	 * Automatic updates skip bck-mcp while a job runs.
+	 * Settings of the automatic updates: the days to wait, and which newer version this site
+	 * has seen since when.
+	 *
+	 * @return array delay (days), seen (version or ''), since (timestamp or 0).
+	 */
+	public static function settings() {
+		$s     = get_option( self::OPTION, array() );
+		$s     = is_array( $s ) ? $s : array();
+		$delay = isset( $s['delay'] ) ? (int) $s['delay'] : self::DELAY;
+		return array(
+			'delay' => in_array( $delay, self::DELAYS, true ) ? $delay : self::DELAY,
+			'seen'  => isset( $s['seen'] ) ? (string) $s['seen'] : '',
+			'since' => isset( $s['since'] ) ? (int) $s['since'] : 0,
+		);
+	}
+
+	/**
+	 * Save the days an automatic update waits.
+	 *
+	 * @param int|string $days One of DELAYS.
+	 * @return array Settings.
+	 * @throws \RuntimeException When the value is not offered.
+	 */
+	public static function save_delay( $days ) {
+		$days = (int) $days;
+		if ( ! in_array( $days, self::DELAYS, true ) ) {
+			throw new \RuntimeException( esc_html__( 'Please choose one of the offered waiting times.', 'bck-mcp' ) );
+		}
+		$s          = self::settings();
+		$s['delay'] = $days;
+		update_option( self::OPTION, $s, false );
+		return $s;
+	}
+
+	/**
+	 * Note when this site first sees a version newer than its own. The waiting time counts from
+	 * then; an even newer version starts it again.
+	 *
+	 * @param string $version Newest version.
+	 * @return int Timestamp of the first sight, 0 when the version is not newer.
+	 */
+	private static function seen( $version ) {
+		if ( ! is_string( $version ) || ! version_compare( $version, VERSION, '>' ) ) {
+			return 0;
+		}
+		$s = self::settings();
+		if ( $s['seen'] !== $version || ! $s['since'] ) {
+			$s['seen']  = $version;
+			$s['since'] = time();
+			update_option( self::OPTION, $s, false );
+		}
+		return $s['since'];
+	}
+
+	/**
+	 * The newer version on GitHub and from when WordPress may install it by itself.
+	 *
+	 * @return array|null version, since, from (timestamps); null when there is nothing newer.
+	 */
+	public static function pending() {
+		$info  = self::info();
+		$since = $info ? self::seen( $info['version'] ) : 0;
+		if ( ! $since ) {
+			return null;
+		}
+		return array(
+			'version' => $info['version'],
+			'since'   => $since,
+			'from'    => $since + self::settings()['delay'] * DAY_IN_SECONDS,
+		);
+	}
+
+	/**
+	 * Are automatic updates switched on for bck-mcp on the Plugins page?
+	 *
+	 * @return bool
+	 */
+	public static function auto_enabled() {
+		if ( function_exists( 'wp_is_auto_update_enabled_for_type' ) && ! wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+			return false;
+		}
+		return in_array( self::basename(), (array) get_site_option( 'auto_update_plugins', array() ), true );
+	}
+
+	/**
+	 * Automatic updates of bck-mcp: not while a job runs, and only after the waiting time. When
+	 * GitHub cannot be asked, the update waits too. WordPress also asks with $update = null to
+	 * draw the switch on the Plugins page; that question stays unanswered, so the switch stays.
 	 *
 	 * @param bool|null $update Update automatically.
-	 * @param object    $item   Plugin.
+	 * @param object    $item   Plugin, with the offered version in new_version.
 	 * @return bool|null
 	 */
 	public static function auto( $update, $item ) {
-		if ( is_object( $item ) && isset( $item->plugin ) && self::basename() === $item->plugin && Engine::running() ) {
+		if ( ! $update || ! is_object( $item ) || ! isset( $item->plugin ) || self::basename() !== $item->plugin ) {
+			return $update;
+		}
+		if ( Engine::running() ) {
+			return false;
+		}
+		if ( 0 === self::settings()['delay'] ) {
+			return $update;
+		}
+		$p = self::pending();
+		if ( ! $p || ! isset( $item->new_version ) || (string) $item->new_version !== $p['version'] || time() < $p['from'] ) {
 			return false;
 		}
 		return $update;
+	}
+
+	/**
+	 * Note below the switch for automatic updates on the Plugins page: how long bck-mcp waits.
+	 *
+	 * @param string $html        HTML of the column.
+	 * @param string $plugin_file Plugin file.
+	 * @return string
+	 */
+	public static function auto_note( $html, $plugin_file ) {
+		if ( self::basename() !== $plugin_file || ! self::auto_enabled() ) {
+			return $html;
+		}
+		$delay = self::settings()['delay'];
+		$p     = $delay ? self::pending() : null;
+		if ( $p && time() < $p['from'] ) {
+			/* translators: 1: version, e.g. 0.7.6, 2: date and time */
+			$text = sprintf( __( 'Version %1$s is installed automatically from %2$s.', 'bck-mcp' ), $p['version'], wp_date( _x( 'Y-m-d H:i', 'date and time format', 'bck-mcp' ), $p['from'] ) );
+		} elseif ( ! $p && $delay ) {
+			/* translators: %s: number of days */
+			$text = sprintf( _n( 'New versions of bck-mcp are installed automatically after %s day.', 'New versions of bck-mcp are installed automatically after %s days.', $delay, 'bck-mcp' ), number_format_i18n( $delay ) );
+		} else {
+			return $html;
+		}
+		return $html . '<p>' . esc_html( $text ) . ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-updates' ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</a></p>';
 	}
 
 	/**

@@ -1,6 +1,6 @@
 /**
- * bck-mcp - page "Backups" (backup, upload, download, delete, weeks that fold open), key and
- * schedule on the page "Settings", test decryption and the interrupted-step test on the page
+ * bck-mcp - page "Backups" (backup, upload, download, delete, weeks that fold open), key,
+ * schedule and the waiting time of updates on the page "Settings", test decryption and the interrupted-step test on the page
  * "Diagnostics".
  *
  * @package BCK_MCP
@@ -551,6 +551,16 @@
 		}
 		if (t.id === 'bck-schedule-save') {
 			saveSchedule(t);
+			return;
+		}
+		if (t.id === 'bck-updates-save') {
+			t.disabled = true;
+			post('updates_save', { delay: $('bck-update-delay').value })
+				.then(function () { location.reload(); })
+				.catch(function (e) {
+					t.disabled = false;
+					fail(__('Not saved', 'bck-mcp'))(e);
+				});
 			return;
 		}
 		if (t.id === 'bck-verify-open') {

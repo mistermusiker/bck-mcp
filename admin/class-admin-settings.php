@@ -1,8 +1,8 @@
 <?php
 /**
  * Page "Settings": what is set up once, in the order of the setup. Key, Google Drive, schedule
- * with notifications, the external cron job for an on-time start, and the hub (this site as the
- * hub, or its link to one).
+ * with notifications, the external cron job for an on-time start, the hub (this site as the
+ * hub, or its link to one), and how long automatic updates wait.
  *
  * @package BCK_MCP
  */
@@ -368,6 +368,56 @@ class Admin_Settings {
 	}
 
 	/**
+	 * Section "Updates": the installed and the newest version, whether WordPress installs
+	 * updates of bck-mcp by itself, and how many days it waits first.
+	 *
+	 * @return string HTML.
+	 */
+	private static function updates_section() {
+		$s       = Updater::settings();
+		$info    = Updater::info();
+		$p       = Updater::pending();
+		$auto    = Updater::auto_enabled();
+		$plugins = '<a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Plugins page', 'bck-mcp' ) . '</a>';
+		$h       = Ui::open( 'bck-updates', __( 'Updates', 'bck-mcp' ) )
+			. Ui::lead( __( 'New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible.', 'bck-mcp' ) );
+		if ( ! $p ) {
+			$chip = Ui::chip( $info ? 'ok' : 'info', $info ? _x( 'up to date', 'update state', 'bck-mcp' ) : _x( 'unknown', 'update state', 'bck-mcp' ) );
+			/* translators: %s: version, e.g. 0.7.5 */
+			$text = $info ? sprintf( __( 'Version %s is installed, the newest one.', 'bck-mcp' ), VERSION ) : sprintf( __( 'Version %s is installed. GitHub could not be asked for newer versions just now.', 'bck-mcp' ), VERSION );
+		} elseif ( ! $auto ) {
+			$chip = Ui::chip( 'info', _x( 'available', 'update state', 'bck-mcp' ) );
+			/* translators: 1: newest version, 2: installed version */
+			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page.', 'bck-mcp' ), $p['version'], VERSION );
+		} elseif ( time() < $p['from'] ) {
+			$chip = Ui::chip( 'info', _x( 'waiting', 'update state', 'bck-mcp' ) );
+			/* translators: 1: newest version, 2: installed version, 3: date and time */
+			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. It is installed automatically from %3$s.', 'bck-mcp' ), $p['version'], VERSION, self::when( $p['from'] ) );
+		} else {
+			$chip = Ui::chip( 'info', _x( 'due', 'update state', 'bck-mcp' ) );
+			/* translators: 1: newest version, 2: installed version */
+			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. WordPress installs it at its next update check; it checks twice a day.', 'bck-mcp' ), $p['version'], VERSION );
+		}
+		$h .= '<ul class="bck-status">' . Ui::status_item( $chip, esc_html( $text ) );
+		if ( $auto ) {
+			/* translators: %s: link "Plugins page" */
+			$h .= Ui::status_item( Ui::chip( 'ok', _x( 'automatic', 'update state', 'bck-mcp' ) ), sprintf( esc_html__( 'Automatic updates are switched on for bck-mcp on the %s.', 'bck-mcp' ), $plugins ) );
+		} else {
+			/* translators: %s: link "Plugins page" */
+			$h .= Ui::status_item( Ui::chip( 'info', __( 'by hand', 'bck-mcp' ) ), sprintf( esc_html__( 'Automatic updates are off for bck-mcp. You can switch them on on the %s; the waiting time below then applies.', 'bck-mcp' ), $plugins ) );
+		}
+		$h .= '</ul><div class="bck-form"><table class="bck-fields"><tr><th><label for="bck-update-delay">' . esc_html__( 'Waiting time for automatic updates', 'bck-mcp' ) . '</label></th><td><select id="bck-update-delay">';
+		foreach ( Updater::DELAYS as $d ) {
+			/* translators: %s: number of days */
+			$label = 0 === $d ? __( 'none, at once', 'bck-mcp' ) : sprintf( _n( '%s day', '%s days', $d, 'bck-mcp' ), number_format_i18n( $d ) );
+			$h    .= '<option value="' . (int) $d . '"' . selected( $s['delay'], $d, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		$h .= '</select><p class="bck-hint">' . esc_html__( 'Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update.', 'bck-mcp' ) . '</p></td></tr></table></div>'
+			. '<div class="bck-actions"><button type="button" class="button button-primary" id="bck-updates-save">' . esc_html__( 'Save', 'bck-mcp' ) . '</button></div>';
+		return $h . Ui::close();
+	}
+
+	/**
 	 * The page.
 	 */
 	public static function render() {
@@ -378,7 +428,7 @@ class Admin_Settings {
 		<div class="wrap bck-wrap">
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-			echo Ui::title( __( 'Settings', 'bck-mcp' ), __( 'What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, and, if you like, the hub for several sites.', 'bck-mcp' ) );
+			echo Ui::title( __( 'Settings', 'bck-mcp' ), __( 'What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, if you like the hub for several sites, and how long automatic updates wait.', 'bck-mcp' ) );
 			echo Admin::notices();
 			echo Admin_Google::notice( Google::settings() );
 			echo Ui::stats( self::cards() );
@@ -387,6 +437,7 @@ class Admin_Settings {
 			echo self::schedule_section();
 			echo self::cron_section();
 			echo Admin_Hub::settings_section();
+			echo self::updates_section();
 			// phpcs:enable
 			?>
 		</div>
