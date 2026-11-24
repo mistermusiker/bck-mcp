@@ -275,7 +275,7 @@ class Admin_Setup {
 				? sprintf( esc_html__( 'Key %1$s, checked on %2$s.', 'bck-mcp' ), $fp, esc_html( wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $k['verified'] ) ) )
 				/* translators: %s: key ID, e.g. MRM2-QBWM */
 				: sprintf( esc_html__( 'Key %s.', 'bck-mcp' ), $fp );
-			if ( $link ) {
+			if ( $link && '' !== $k['from'] ) {
 				/* translators: %s: name of the hub site */
 				$text .= ' ' . esc_html( sprintf( __( 'This site belongs to the hub %s and uses its key.', 'bck-mcp' ), (string) $link['hub_label'] ) );
 			}
@@ -290,6 +290,16 @@ class Admin_Setup {
 				. '<div class="bck-actions"><button type="button" class="button" id="bck-key-generate" data-has-active="0">' . esc_html__( 'Create new key', 'bck-mcp' ) . '</button>'
 				. '<button type="button" class="button button-primary" id="bck-key-verify">' . esc_html__( 'Check key', 'bck-mcp' ) . '</button></div>';
 			return $h . Ui::close();
+		}
+		$link = Hub_Link::get();
+		if ( $link ) {
+			// The site already belongs to a hub: its key comes from there, never from here.
+			$box = Admin_Hub::offer_box();
+			if ( '' === $box ) {
+				/* translators: %s: name of the hub site */
+				$box = '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'bad', __( 'no key', 'bck-mcp' ) ), esc_html( sprintf( __( 'This site belongs to the hub %s and gets its key from there. As soon as the hub sends it, you accept it here.', 'bck-mcp' ), (string) $link['hub_label'] ) ) ) . '</ul>';
+			}
+			return $h . $box . Ui::close();
 		}
 		$own = '<button type="button" class="button button-primary" id="bck-key-generate" data-has-active="0">' . esc_html__( 'Create key', 'bck-mcp' ) . '</button>';
 		if ( Hub::enabled() ) {
@@ -464,8 +474,8 @@ class Admin_Setup {
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 			echo Ui::title( __( 'Setup', 'bck-mcp' ), __( 'Four steps to nightly backups. What is done is ticked off.', 'bck-mcp' ) );
-			echo Admin_Google::notice( Google::settings() );
 			echo Admin::notices( true );
+			echo Admin_Google::notice( Google::settings() );
 			echo self::summary( $steps );
 			echo '<div class="bck-setup-steps">';
 			echo self::step_server( $steps['server'], 'server' === $current );

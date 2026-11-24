@@ -45,6 +45,8 @@ class Admin_Settings {
 		$cards   = array();
 		$active  = Keys::active();
 		$pending = Keys::pending();
+		$link    = Hub_Link::get();
+		$offer   = $link && is_array( $link['offer'] ) ? (string) $link['offer']['fp'] : '';
 		if ( '' !== $pending ) {
 			$cards[] = array(
 				'state' => 'warn',
@@ -55,13 +57,33 @@ class Admin_Settings {
 				'text'  => $active ? sprintf( __( 'Key %s is waiting, the current one stays active', 'bck-mcp' ), $pending ) : sprintf( __( 'Key %s is waiting', 'bck-mcp' ), $pending ),
 			);
 		} elseif ( $active ) {
+			if ( '' !== $offer ) {
+				/* translators: %s: key ID, e.g. MRM2-QBWM */
+				$text = sprintf( __( 'New key %s of the hub is waiting', 'bck-mcp' ), $offer );
+			} elseif ( '' !== $active['from'] ) {
+				/* translators: %s: key ID, e.g. MRM2-QBWM */
+				$text = sprintf( __( '%s, from the hub', 'bck-mcp' ), $active['fp'] );
+			} elseif ( $active['verified'] ) {
+				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: short date of the last check */
+				$text = sprintf( __( '%1$s, verified %2$s', 'bck-mcp' ), $active['fp'], wp_date( _x( 'm/d', 'short date format', 'bck-mcp' ), (int) $active['verified'] ) );
+			} else {
+				$text = $active['fp'];
+			}
 			$cards[] = array(
-				'state' => 'ok',
+				'state' => '' !== $offer ? 'warn' : 'ok',
 				'icon'  => 'admin-network',
 				'label' => __( 'Key', 'bck-mcp' ),
 				'value' => _x( 'Active', 'key state', 'bck-mcp' ),
-				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: short date of the last check */
-				'text'  => $active['verified'] ? sprintf( __( '%1$s, verified %2$s', 'bck-mcp' ), $active['fp'], wp_date( _x( 'm/d', 'short date format', 'bck-mcp' ), (int) $active['verified'] ) ) : $active['fp'],
+				'text'  => $text,
+			);
+		} elseif ( '' !== $offer ) {
+			$cards[] = array(
+				'state' => 'bad',
+				'icon'  => 'admin-network',
+				'label' => __( 'Key', 'bck-mcp' ),
+				'value' => __( 'No key', 'bck-mcp' ),
+				/* translators: %s: key ID, e.g. MRM2-QBWM */
+				'text'  => sprintf( __( 'Key %s of the hub is waiting, accept it below', 'bck-mcp' ), $offer ),
 			);
 		} else {
 			$cards[] = array(
@@ -153,6 +175,9 @@ class Admin_Settings {
 	 * @return string HTML.
 	 */
 	private static function key_section() {
+		if ( Hub_Link::get() ) {
+			return self::hub_key_section();
+		}
 		$active  = Keys::active();
 		$pending = Keys::pending();
 		$keys    = Keys::all();
@@ -187,6 +212,58 @@ class Admin_Settings {
 		}
 		$h .= '<button type="button" class="button' . ( ( ! $active && '' === $pending ) ? ' button-primary' : '' ) . '" id="bck-key-generate" data-has-active="' . ( $active ? '1' : '0' ) . '">' . esc_html( $label ) . '</button>';
 		$h .= '</div>';
+		if ( count( $keys ) > 1 || ( $keys && 'active' !== $keys[0]['state'] ) ) {
+			$h .= Admin_Backup::keys_html( $keys );
+		}
+		return $h . Ui::close();
+	}
+
+	/**
+	 * Section "Key" of a site that belongs to a hub: the key comes from the hub, so this site
+	 * creates none of its own. It shows where the key came from, or the key of the hub that
+	 * waits to be accepted.
+	 *
+	 * @return string HTML.
+	 */
+	private static function hub_key_section() {
+		$link    = Hub_Link::get();
+		$active  = Keys::active();
+		$pending = Keys::pending();
+		$keys    = Keys::all();
+		$hub     = '<strong>' . esc_html( $link['hub_label'] ) . '</strong>';
+		$h       = Ui::open( 'bck-key-card', __( 'Key', 'bck-mcp' ) )
+			/* translators: %s: address of the hub, e.g. my-site.com */
+			. '<p class="bck-lead">' . sprintf( esc_html__( 'This site uses the key of the hub %s. The plugin seals every backup with its public part. The key line you keep for the hub also opens the backups of this site; there is no key line of its own here.', 'bck-mcp' ), $hub ) . '</p>'
+			. Admin_Hub::offer_box();
+		if ( '' !== $pending ) {
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			$h .= '<p class="bck-alert">' . sprintf( esc_html__( 'Key %s is waiting for its check. Paste the line you saved. If you did not save the line, create a new key.', 'bck-mcp' ), '<strong>' . esc_html( $pending ) . '</strong>' ) . '</p>';
+		}
+		if ( $active ) {
+			$fp       = '<strong>' . esc_html( $active['fp'] ) . '</strong>';
+			$verified = esc_html( self::when( $active['verified'] ) );
+			if ( '' === $active['from'] ) {
+				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: date and time of creation, 3: date and time of the last check */
+				$text = sprintf( esc_html__( 'Key %1$s, created on %2$s, last verified on %3$s.', 'bck-mcp' ), $fp, esc_html( self::when( $active['created'] ) ), $verified );
+				$chip = Ui::chip( 'ok', _x( 'active', 'key state', 'bck-mcp' ) );
+			} elseif ( $active['adopted'] ) {
+				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: address of the hub, 3: date and time it was accepted here, 4: date and time of the last check */
+				$text = sprintf( esc_html__( 'Key %1$s comes from the hub %2$s and was accepted here on %3$s. Last verified on %4$s.', 'bck-mcp' ), $fp, '<strong>' . esc_html( $active['from'] ) . '</strong>', esc_html( self::when( $active['adopted'] ) ), $verified );
+				$chip = Ui::chip( 'ok', _x( 'from the hub', 'key state', 'bck-mcp' ) );
+			} else {
+				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: address of the hub, 3: date and time of the last check */
+				$text = sprintf( esc_html__( 'Key %1$s comes from the hub %2$s. Last verified on %3$s.', 'bck-mcp' ), $fp, '<strong>' . esc_html( $active['from'] ) . '</strong>', $verified );
+				$chip = Ui::chip( 'ok', _x( 'from the hub', 'key state', 'bck-mcp' ) );
+			}
+			$h .= '<ul class="bck-status">' . Ui::status_item( $chip, $text ) . '</ul>';
+		} elseif ( '' === $pending && ! is_array( $link['offer'] ) ) {
+			/* translators: %s: address of the hub, e.g. my-site.com */
+			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'bad', __( 'no key', 'bck-mcp' ) ), sprintf( esc_html__( 'No backups run without a verified key. As soon as the hub %s sends its key, you accept it here.', 'bck-mcp' ), $hub ) ) . '</ul>';
+		}
+		if ( '' !== $pending || $active ) {
+			$h .= '<div class="bck-actions"><button type="button" class="button' . ( '' !== $pending ? ' button-primary' : '' ) . '" id="bck-key-verify">' . esc_html__( 'Verify key', 'bck-mcp' ) . '</button></div>';
+		}
+		$h .= '<p class="bck-hint">' . esc_html__( 'A key of its own is not needed here. If this site should get one anyway, first disconnect it from the hub below under Hub.', 'bck-mcp' ) . '</p>';
 		if ( count( $keys ) > 1 || ( $keys && 'active' !== $keys[0]['state'] ) ) {
 			$h .= Admin_Backup::keys_html( $keys );
 		}
@@ -302,8 +379,8 @@ class Admin_Settings {
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 			echo Ui::title( __( 'Settings', 'bck-mcp' ), __( 'What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, and, if you like, the hub for several sites.', 'bck-mcp' ) );
-			echo Admin_Google::notice( Google::settings() );
 			echo Admin::notices();
+			echo Admin_Google::notice( Google::settings() );
 			echo Ui::stats( self::cards() );
 			echo self::key_section();
 			echo Admin_Google::connection_section();

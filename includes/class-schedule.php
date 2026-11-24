@@ -419,6 +419,11 @@ class Schedule {
 		);
 		try {
 			if ( ! Keys::active() ) {
+				$link = Hub_Link::get();
+				if ( $link && is_array( $link['offer'] ) ) {
+					/* translators: %s: key ID, e.g. MRM2-QBWM */
+					throw new \RuntimeException( sprintf( __( 'No verified key. The key %s of the hub is waiting to be accepted under bck-mcp, Settings, Key.', 'bck-mcp' ), $link['offer']['fp'] ) );
+				}
 				throw new \RuntimeException( __( 'No verified key. No backup runs without it.', 'bck-mcp' ) );
 			}
 			Backup_Job::start( $kind, 'schedule', $number );

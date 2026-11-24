@@ -151,7 +151,7 @@ class Admin {
 		}
 		$scripts = array(
 			Admin_Backup::SLUG   => array( 'backup' ),
-			Admin_Setup::SLUG    => array( 'backup', 'setup' ),
+			Admin_Setup::SLUG    => array( 'backup', 'setup', 'hub' ),
 			Admin_Hub::SLUG      => array( 'hub' ),
 			Admin_Settings::SLUG => array( 'backup', 'google', 'admin', 'hub', 'setup' ),
 			self::SLUG           => array( 'admin', 'google', 'backup' ),
@@ -245,15 +245,16 @@ class Admin {
 	}
 
 	/**
-	 * Notices shared by all pages: the setup while it is not done, and a new key offered by the
-	 * hub.
+	 * Notices shared by all pages: first the hub that controls this site (or its new key that
+	 * waits), then the setup while it is not done.
 	 *
 	 * @param bool $on_setup True on the page Setup itself (no hint to go there).
 	 * @return string HTML.
 	 */
 	public static function notices( $on_setup = false ) {
-		$h  = $on_setup ? '' : Admin_Setup::notice();
-		$h .= Admin_Hub::offer_notice();
+		// The hub comes first: on a site it controls, that is the most important fact of all.
+		$h  = Admin_Hub::link_notice();
+		$h .= $on_setup ? '' : Admin_Setup::notice();
 		return $h;
 	}
 

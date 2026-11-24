@@ -227,6 +227,7 @@ class Keys {
 			'created'      => $created ? (int) $created : time(),
 			'verified'     => $verified ? (int) $verified : time(),
 			'adopted_from' => sanitize_text_field( (string) $from ),
+			'adopted'      => time(),
 		);
 		$d['active']      = $fp;
 		$d['pending']     = '';
@@ -289,7 +290,9 @@ class Keys {
 	/**
 	 * The active (checked) key.
 	 *
-	 * @return array|null fp, pk (binary), created, verified.
+	 * @return array|null fp, pk (binary), created, verified, from (address of the hub it was
+	 *                    taken over from, '' for a key made here), adopted (when it was taken
+	 *                    over, 0 if unknown or made here).
 	 */
 	public static function active() {
 		$d = self::data();
@@ -302,6 +305,8 @@ class Keys {
 			'pk'       => base64_decode( $k['pk'] ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 			'created'  => (int) $k['created'],
 			'verified' => (int) $k['verified'],
+			'from'     => isset( $k['adopted_from'] ) ? (string) $k['adopted_from'] : '',
+			'adopted'  => isset( $k['adopted'] ) ? (int) $k['adopted'] : 0,
 		);
 	}
 

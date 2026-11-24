@@ -1319,9 +1319,15 @@ class Hub {
 			$ev['level'] = 'bad';
 			$ev['code']  = 'no_key';
 			$ev['say']   = __( 'The site has no verified key.', 'bck-mcp' );
-			/* translators: %s: site address, e.g. my-site.com */
-			$ev['what'] = sprintf( __( 'Without a verified key, no backup runs on %s.', 'bck-mcp' ), $label );
-			$ev['todo'] = array( __( 'On the site, accept the key of the hub under bck-mcp, Settings, Hub.', 'bck-mcp' ) );
+			$offer       = isset( $st['offer'] ) ? (string) $st['offer'] : '';
+			if ( '' !== $offer ) {
+				/* translators: 1: key ID, e.g. MRM2-QBWM, 2: site address, e.g. my-site.com */
+				$ev['what'] = sprintf( __( 'The key %1$s of the hub is waiting on %2$s to be accepted. Until then no backup runs there.', 'bck-mcp' ), $offer, $label );
+			} else {
+				/* translators: %s: site address, e.g. my-site.com */
+				$ev['what'] = sprintf( __( 'Without a verified key, no backup runs on %s.', 'bck-mcp' ), $label );
+			}
+			$ev['todo'] = array( __( 'On the site, click “Accept key” under bck-mcp, Settings, Key.', 'bck-mcp' ) );
 		} elseif ( $reach && empty( $st['google']['connected'] ) ) {
 			$ev['level'] = 'bad';
 			$ev['code']  = 'no_drive';

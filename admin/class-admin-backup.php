@@ -210,11 +210,11 @@ class Admin_Backup {
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 			echo Ui::title( __( 'Backups', 'bck-mcp' ), __( 'Every night bck-mcp backs up this site to Google Drive, encrypted. Here you see all backups and can start one by hand when needed. Google only sees encrypted files; a backup can only be opened with your key line.', 'bck-mcp' ) );
+			echo Admin::notices();
 			echo self::job_notice( $job );
 			if ( '' !== $problem ) {
 				echo '<div class="notice notice-error"><p>' . esc_html( $problem ) . '</p></div>';
 			}
-			echo Admin::notices();
 			echo Ui::stats( self::stat_cards( $active, Keys::pending(), $job ) );
 			echo self::hints_section();
 			echo Ui::open( 'bck-backups-card', __( 'All backups', 'bck-mcp' ), $actions )

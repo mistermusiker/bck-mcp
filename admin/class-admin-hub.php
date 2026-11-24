@@ -317,19 +317,8 @@ class Admin_Hub {
 				. '<button type="button" class="button" id="bck-hub-mail-save">' . esc_html__( 'Save', 'bck-mcp' ) . '</button>'
 				. '<button type="button" class="button" id="bck-hub-disable">' . esc_html__( 'Switch hub off', 'bck-mcp' ) . '</button></div>';
 		} elseif ( Hub_Link::get() ) {
-			$link = Hub_Link::get();
-			$own  = Keys::active();
-			if ( $link['start'] && $link['schedule'] ) {
-				/* translators: %s: maximum number of backups a day, e.g. 3 */
-				$right = sprintf( __( 'The hub may view, start backups (at most %s a day) and turn the schedule on and change its time.', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
-			} elseif ( $link['start'] ) {
-				/* translators: %s: maximum number of backups a day, e.g. 3 */
-				$right = sprintf( __( 'The hub may view and start backups (at most %s a day).', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
-			} elseif ( $link['schedule'] ) {
-				$right = __( 'The hub may view and turn the schedule on and change its time.', 'bck-mcp' );
-			} else {
-				$right = __( 'The hub may only view.', 'bck-mcp' );
-			}
+			$link  = Hub_Link::get();
+			$right = self::rights_text( $link );
 			if ( $link['seen'] ) {
 				/* translators: %s: day and time, e.g. today at 07:00 */
 				$seen = sprintf( __( 'Last checked %s.', 'bck-mcp' ), Hub::when( (int) $link['seen'] ) );
@@ -343,17 +332,12 @@ class Admin_Hub {
 				. ' ' . esc_html( $right ) . ' ' . esc_html( $seen )
 			) . '</ul>';
 			if ( is_array( $link['offer'] ) ) {
-				$until = __( 'Until then this site has no key to encrypt with.', 'bck-mcp' );
-				if ( $own ) {
+				// The button itself sits in the section "Key" at the top of the page.
+				$h .= '<p class="bck-alert">' . sprintf(
 					/* translators: %s: key ID, e.g. MRM2-QBWM */
-					$until = sprintf( __( 'Until then this site keeps encrypting with %s.', 'bck-mcp' ), $own['fp'] );
-				}
-				$h .= '<div class="bck-alert bck-hub-offer"><p><strong>' . esc_html__( 'New key from the hub.', 'bck-mcp' ) . '</strong> '
-					/* translators: %s: key ID, e.g. MRM2-QBWM */
-					. sprintf( esc_html__( 'The hub now encrypts new backups with key %s. Please accept it.', 'bck-mcp' ), '<strong>' . esc_html( $link['offer']['fp'] ) . '</strong>' ) . ' '
-					. esc_html( $until ) . ' '
-					. esc_html__( 'After that, the key line of the hub also opens the new backups of this site.', 'bck-mcp' ) . '</p>'
-					. '<p><button type="button" class="button button-primary" id="bck-hub-adopt">' . esc_html__( 'Accept key', 'bck-mcp' ) . '</button></p></div>';
+					esc_html__( 'The new key %s of the hub is waiting. Accept it above under Key.', 'bck-mcp' ),
+					'<strong>' . esc_html( $link['offer']['fp'] ) . '</strong>'
+				) . ' <a href="#bck-key-card">' . esc_html__( 'Go to key', 'bck-mcp' ) . '</a></p>';
 			}
 			$h .= '<p class="bck-hint">' . esc_html__( 'The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line.', 'bck-mcp' ) . '</p>'
 				. '<div class="bck-actions"><button type="button" class="button" id="bck-hub-rights" data-start="' . ( $link['start'] ? '1' : '0' ) . '" data-schedule="' . ( $link['schedule'] ? '1' : '0' ) . '">' . esc_html__( 'Change rights', 'bck-mcp' ) . '</button>'
@@ -385,20 +369,85 @@ class Admin_Hub {
 	}
 
 	/**
-	 * Notice on the other pages when a new key of the hub waits.
+	 * Box with the new key of the hub and the button "Accept key", for the section "Key" in the
+	 * settings and the key step of the setup.
 	 *
-	 * @return string HTML.
+	 * @return string HTML, '' when no key of the hub is waiting.
 	 */
-	public static function offer_notice() {
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	public static function offer_box() {
 		$link = Hub_Link::get();
-		if ( Admin_Settings::SLUG === $page || ! $link || ! is_array( $link['offer'] ) ) {
+		if ( ! $link || ! is_array( $link['offer'] ) ) {
 			return '';
 		}
-		return '<div class="notice notice-warning bck-notice-action"><p><strong>' . esc_html__( 'New key from the hub.', 'bck-mcp' ) . '</strong> '
-			/* translators: 1: address of the hub, e.g. my-site.com, 2: key ID, e.g. MRM2-QBWM */
-			. esc_html( sprintf( __( 'The hub %1$s now encrypts new backups with key %2$s. Please accept it under Settings, Hub.', 'bck-mcp' ), $link['hub_label'], $link['offer']['fp'] ) ) . '</p>'
-			. '<a class="button" href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Go to hub', 'bck-mcp' ) . '</a></div>';
+		$own = Keys::active();
+		if ( $own ) {
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			$until = sprintf( __( 'Until then this site keeps encrypting with %s.', 'bck-mcp' ), $own['fp'] );
+		} else {
+			$until = __( 'Until then no backup runs on this site, not even at night.', 'bck-mcp' );
+		}
+		return '<div class="bck-alert bck-hub-offer"><p><strong>' . esc_html__( 'New key from the hub.', 'bck-mcp' ) . '</strong> '
+			. sprintf(
+				/* translators: 1: address of the hub, e.g. my-site.com, 2: key ID, e.g. MRM2-QBWM */
+				esc_html__( 'The hub %1$s now encrypts new backups with key %2$s. Please accept it.', 'bck-mcp' ),
+				'<strong>' . esc_html( $link['hub_label'] ) . '</strong>',
+				'<strong>' . esc_html( $link['offer']['fp'] ) . '</strong>'
+			) . ' '
+			. esc_html( $until ) . ' '
+			. esc_html__( 'After that, the key line of the hub also opens the new backups of this site. Do not create a key of your own here.', 'bck-mcp' ) . '</p>'
+			. '<p><button type="button" class="button button-primary" id="bck-hub-adopt">' . esc_html__( 'Accept key', 'bck-mcp' ) . '</button></p></div>';
+	}
+
+	/**
+	 * What the hub may do on this site, as one sentence.
+	 *
+	 * @param array $link Link to the hub.
+	 * @return string
+	 */
+	public static function rights_text( $link ) {
+		if ( $link['start'] && $link['schedule'] ) {
+			/* translators: %s: maximum number of backups a day, e.g. 3 */
+			return sprintf( __( 'The hub may view, start backups (at most %s a day) and turn the schedule on and change its time.', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
+		}
+		if ( $link['start'] ) {
+			/* translators: %s: maximum number of backups a day, e.g. 3 */
+			return sprintf( __( 'The hub may view and start backups (at most %s a day).', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
+		}
+		if ( $link['schedule'] ) {
+			return __( 'The hub may view and turn the schedule on and change its time.', 'bck-mcp' );
+		}
+		return __( 'The hub may only view.', 'bck-mcp' );
+	}
+
+	/**
+	 * First notice on every page of a site that belongs to a hub: who controls it, where the key
+	 * comes from, what the hub may do. While a new key of the hub waits, the notice asks for it
+	 * instead, in red as long as the site has no key at all.
+	 *
+	 * @return string HTML, '' when the site does not belong to a hub.
+	 */
+	public static function link_notice() {
+		$link = Hub_Link::get();
+		if ( ! $link ) {
+			return '';
+		}
+		$own = Keys::active();
+		/* translators: %s: address of the hub, e.g. my-site.com */
+		$head = sprintf( __( 'This site is controlled by the hub %s.', 'bck-mcp' ), $link['hub_label'] );
+		if ( is_array( $link['offer'] ) ) {
+			$type = $own ? 'warning' : 'error';
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			$text = sprintf( __( 'The hub now encrypts new backups with key %s. Please accept it under Settings, Key.', 'bck-mcp' ), $link['offer']['fp'] )
+				. ( $own ? '' : ' ' . __( 'Until then no backup runs on this site.', 'bck-mcp' ) );
+			$button = '<a class="button button-primary" href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-key-card' ) ) . '">' . esc_html__( 'Go to key', 'bck-mcp' ) . '</a>';
+		} else {
+			$type   = 'info';
+			$text   = __( 'The key comes from there, and the hub checks the backups every morning.', 'bck-mcp' ) . ' '
+				. self::rights_text( $link ) . ' '
+				. __( 'Deleting, restoring and all other settings stay here.', 'bck-mcp' );
+			$button = '<a class="button" href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Hub connection', 'bck-mcp' ) . '</a>';
+		}
+		return '<div class="notice notice-' . $type . ' bck-notice-action bck-hub-notice"><p><strong>' . esc_html( $head ) . '</strong> ' . esc_html( $text ) . '</p>' . $button . '</div>';
 	}
 
 	/* ------------------------------------------------------------------ */
