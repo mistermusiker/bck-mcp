@@ -2,7 +2,10 @@
 
 Encrypted nightly backups of a WordPress site to your own Google Drive. Built for ordinary shared hosting, and checkable by an AI assistant through a read-only MCP server.
 
-> **Status:** early (0.x). Running every night on the author's own sites since November 2026. Restoring from inside WordPress is not built yet: today you download a backup as a decrypted TAR archive.
+> [!WARNING]
+> **Experimental.** bck-mcp is at an early stage (0.x) and still changes quickly. It has run every night on the author's own sites only since November 2026, and a new version may need a fresh start (a new key, a new folder in Google Drive).
+>
+> Do not rely on it as your only backup. Keep your existing backup running alongside it, try it on a staging site first, and test a restore before you trust it. Restoring from inside WordPress is not built yet: today you download a backup as a decrypted TAR archive.
 
 The plugin speaks English and German. It follows the language of your WordPress site, and in the admin the language set in your profile.
 
