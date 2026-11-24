@@ -32,6 +32,7 @@ class Admin_Hub {
 	 */
 	const SYMBOLS = array(
 		'ok'   => '✓',
+		'busy' => '↻',
 		'warn' => '!',
 		'bad'  => '×',
 	);
@@ -51,7 +52,8 @@ class Admin_Hub {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * The sentence on top of the page.
+	 * The sentence on top of the page. The sites it names link to their details; with only one
+	 * site named, a button "Show details" opens them as well.
 	 *
 	 * @param array $all List of array( site, ev ).
 	 * @return string HTML.
@@ -59,32 +61,39 @@ class Admin_Hub {
 	public static function summary_html( $all ) {
 		$by   = array(
 			'ok'   => array(),
+			'busy' => array(),
 			'warn' => array(),
 			'bad'  => array(),
 		);
 		$safe = true;
 		foreach ( $all as $x ) {
-			$by[ $x['ev']['level'] ][] = $x['site']['label'];
-			if ( 'warn' === $x['ev']['level'] && ! $x['ev']['safe'] ) {
+			$level          = isset( $by[ $x['ev']['level'] ] ) ? $x['ev']['level'] : 'warn';
+			$by[ $level ][] = $x['site'];
+			if ( 'warn' === $level && ! $x['ev']['safe'] ) {
 				$safe = false;
 			}
 		}
-		$n = count( $all );
+		$n     = count( $all );
+		$text  = '';
+		$named = array();
 		if ( $by['bad'] ) {
 			$level = 'bad';
-			$c     = count( $by['bad'] );
+			$named = $by['bad'];
 			/* translators: 1: number of sites, 2: list of site addresses */
-			$title = sprintf( _n( '%1$s site has a problem: %2$s.', '%1$s sites have a problem: %2$s.', $c, 'bck-mcp' ), number_format_i18n( $c ), implode( ', ', $by['bad'] ) );
+			$title = _n( '%1$s site has a problem: %2$s.', '%1$s sites have a problem: %2$s.', count( $named ), 'bck-mcp' );
 		} elseif ( $by['warn'] ) {
 			$level = 'warn';
-			$c     = count( $by['warn'] );
+			$named = $by['warn'];
+			/* translators: 1: number of sites, 2: list of site addresses */
+			$title = _n( '%1$s site needs checking: %2$s.', '%1$s sites need checking: %2$s.', count( $named ), 'bck-mcp' );
 			if ( $safe ) {
-				/* translators: %s: number of sites */
-				$title = sprintf( _n( '%s site needs checking, but the backups are safe.', '%s sites need checking, but the backups are safe.', $c, 'bck-mcp' ), number_format_i18n( $c ) );
-			} else {
-				/* translators: %s: number of sites */
-				$title = sprintf( _n( '%s site needs checking.', '%s sites need checking.', $c, 'bck-mcp' ), number_format_i18n( $c ) );
+				$text .= __( 'The backups are safe.', 'bck-mcp' ) . ' ';
 			}
+		} elseif ( $by['busy'] ) {
+			$level = 'busy';
+			$named = $by['busy'];
+			/* translators: 1: number of sites, 2: list of site addresses */
+			$title = _n( '%1$s site is making a backup right now: %2$s.', '%1$s sites are making a backup right now: %2$s.', count( $named ), 'bck-mcp' );
 		} else {
 			$level = 'ok';
 			if ( 1 === $n ) {
@@ -94,10 +103,16 @@ class Admin_Hub {
 				$title = sprintf( _n( '%s site is fine.', 'All %s sites are fine.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
 			}
 		}
-		$text = '';
+		$title = $named
+			? sprintf( esc_html( $title ), esc_html( number_format_i18n( count( $named ) ) ), self::site_links( $named ) )
+			: esc_html( $title );
+		if ( in_array( $level, array( 'bad', 'warn' ), true ) && $by['busy'] ) {
+			/* translators: %s: list of site addresses, e.g. a.com, b.com and c.com */
+			$text .= sprintf( _n( '%s is making a backup right now.', '%s are making a backup right now.', count( $by['busy'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['busy'], 'label' ) ) ) . ' ';
+		}
 		if ( 'ok' !== $level && $by['ok'] ) {
 			/* translators: %s: list of site addresses, e.g. a.com, b.com and c.com */
-			$text .= sprintf( _n( '%s is fine.', '%s are fine.', count( $by['ok'] ), 'bck-mcp' ), wp_sprintf( '%l', $by['ok'] ) ) . ' ';
+			$text .= sprintf( _n( '%s is fine.', '%s are fine.', count( $by['ok'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['ok'], 'label' ) ) ) . ' ';
 		}
 		$hs = Hub::settings();
 		if ( $hs['check_finished'] ) {
@@ -107,9 +122,27 @@ class Admin_Hub {
 			/* translators: %s: time, e.g. 07:00 */
 			$text .= sprintf( __( 'The first morning check is at %s.', 'bck-mcp' ), Hub::CHECK_AT );
 		}
+		$button = 1 === count( $named )
+			? '<button type="button" class="button" data-hub-open="' . esc_attr( (string) $named[0]['id'] ) . '">' . esc_html__( 'Show details', 'bck-mcp' ) . '</button>'
+			: '';
 		return '<div class="bck-hub-summary bck-hub-summary--' . $level . '" role="status">'
 			. '<span class="bck-hub-summary-icon" aria-hidden="true">' . self::SYMBOLS[ $level ] . '</span>'
-			. '<div><p class="bck-hub-summary-title">' . esc_html( $title ) . '</p><p class="bck-hub-summary-text">' . esc_html( trim( $text ) ) . '</p></div></div>';
+			. '<div class="bck-hub-summary-body"><p class="bck-hub-summary-title">' . $title . '</p><p class="bck-hub-summary-text">' . esc_html( trim( $text ) ) . '</p></div>'
+			. $button . '</div>';
+	}
+
+	/**
+	 * Site addresses as links that open the details of the site on this page.
+	 *
+	 * @param array $sites Sites.
+	 * @return string HTML.
+	 */
+	private static function site_links( $sites ) {
+		$links = array();
+		foreach ( $sites as $s ) {
+			$links[] = '<a href="#bck-hub-d-' . esc_attr( (string) $s['id'] ) . '" data-hub-open="' . esc_attr( (string) $s['id'] ) . '">' . esc_html( (string) $s['label'] ) . '</a>';
+		}
+		return wp_sprintf( '%l', $links );
 	}
 
 	/**
@@ -239,7 +272,7 @@ class Admin_Hub {
 				. esc_html( sprintf( __( 'Add the first one. All you need is its address and your login to the WP admin of that site. It must run bck-mcp %s or newer and be connected to Google Drive.', 'bck-mcp' ), Hub_Link::MIN_PEER ) ) . '</p>'
 				. '<p><button type="button" class="button button-primary" data-hub-add-again data-suggest="' . esc_attr( $suggest ) . '">' . esc_html__( 'Add site', 'bck-mcp' ) . '</button></p></div>';
 		}
-		echo '<p class="bck-hint">' . esc_html__( 'When you open this page, the hub asks every site again, at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and test decryption are also only available there.', 'bck-mcp' ) . '</p>';
+		echo '<p class="bck-hint">' . esc_html__( 'While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and test decryption are also only available there.', 'bck-mcp' ) . '</p>';
 		echo Ui::close();
 		// phpcs:enable
 		echo '</div>';
@@ -502,9 +535,11 @@ class Admin_Hub {
 	private static function row_answer( $site, $open ) {
 		$ev = Hub::evaluate( $site );
 		return array(
-			'html'    => self::row_html( $site, $ev, $open ),
-			'level'   => $ev['level'],
-			'running' => '' !== $ev['running'],
+			'html'      => self::row_html( $site, $ev, $open ),
+			'level'     => $ev['level'],
+			'running'   => '' !== $ev['running'],
+			'can_start' => (bool) $ev['can_start'],
+			'why'       => (string) $ev['why'],
 		);
 	}
 
@@ -515,7 +550,7 @@ class Admin_Hub {
 		self::answer(
 			function () {
 				self::hub_only();
-				$site = Hub::refresh( self::post( 'id' ), '1' === self::post( 'force' ) );
+				$site = Hub::refresh( self::post( 'id' ), '1' === self::post( 'force' ), '1' === self::post( 'light' ) );
 				return self::row_answer( $site, '1' === self::post( 'open' ) );
 			}
 		);

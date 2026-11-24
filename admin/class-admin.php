@@ -34,7 +34,7 @@ class Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_filter( 'parent_file', array( __CLASS__, 'parent_file' ) );
+		add_action( 'admin_head', array( __CLASS__, 'hide_setup_item' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_init', array( __NAMESPACE__ . '\\Probes', 'schedule_wp_cron' ) );
 		$actions = array( 'environment', 'throughput', 'limit_start', 'limit_worker', 'limit_status', 'chain_start', 'chain_status', 'cronjob', 'report' );
@@ -91,24 +91,20 @@ class Admin {
 		$main = Admin_Backup::SLUG;
 		add_menu_page( 'bck-mcp', 'bck-mcp', self::CAP, $main, array( __NAMESPACE__ . '\\Admin_Backup', 'render' ), 'dashicons-shield', 81 );
 		self::$hooks[ $main ] = (string) add_submenu_page( $main, __( 'bck-mcp Backups', 'bck-mcp' ), __( 'Backups', 'bck-mcp' ), self::CAP, $main, array( __NAMESPACE__ . '\\Admin_Backup', 'render' ) );
-		// Setup: in the menu while steps are open, with their number. Once done, the page is
-		// registered without a parent: out of the menu, but still reachable (reload after the last
-		// step, return from Google, links). remove_submenu_page() would lock it: WordPress then
-		// looks for the page under admin_page_… and refuses access.
+		// Setup: in the menu while steps are open, with their number. Once done, it stays
+		// registered under bck-mcp, so WordPress keeps the menu open on that page (reload after the
+		// last step, return from Google, links); only its menu item is hidden (hide_setup_item()).
+		// A page without a parent left the menu closed, the filter parent_file did not help.
 		$open = Admin_Setup::open_count();
-		if ( Admin_Setup::complete() ) {
-			self::$hooks[ Admin_Setup::SLUG ] = (string) add_submenu_page( '', __( 'bck-mcp Setup', 'bck-mcp' ), __( 'Setup', 'bck-mcp' ), self::CAP, Admin_Setup::SLUG, array( __NAMESPACE__ . '\\Admin_Setup', 'render' ) );
-		} else {
-			// The class of the Plugins counter: awaiting-mod takes the menu colour in some admin
-			// colour schemes when its item is the current one, and the bubble disappears.
-			$label = esc_html__( 'Setup', 'bck-mcp' );
-			if ( $open ) {
-				/* translators: %s: number of open setup steps */
-				$title  = sprintf( _n( '%s step open', '%s steps open', $open, 'bck-mcp' ), number_format_i18n( $open ) );
-				$label .= ' <span class="update-plugins count-' . (int) $open . '" title="' . esc_attr( $title ) . '"><span class="plugin-count">' . esc_html( number_format_i18n( $open ) ) . '</span></span>';
-			}
-			self::$hooks[ Admin_Setup::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Setup', 'bck-mcp' ), $label, self::CAP, Admin_Setup::SLUG, array( __NAMESPACE__ . '\\Admin_Setup', 'render' ) );
+		// The class of the Plugins counter: awaiting-mod takes the menu colour in some admin
+		// colour schemes when its item is the current one, and the bubble disappears.
+		$label = esc_html__( 'Setup', 'bck-mcp' );
+		if ( $open && ! Admin_Setup::complete() ) {
+			/* translators: %s: number of open setup steps */
+			$title  = sprintf( _n( '%s step open', '%s steps open', $open, 'bck-mcp' ), number_format_i18n( $open ) );
+			$label .= ' <span class="update-plugins count-' . (int) $open . '" title="' . esc_attr( $title ) . '"><span class="plugin-count">' . esc_html( number_format_i18n( $open ) ) . '</span></span>';
 		}
+		self::$hooks[ Admin_Setup::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Setup', 'bck-mcp' ), $label, self::CAP, Admin_Setup::SLUG, array( __NAMESPACE__ . '\\Admin_Setup', 'render' ) );
 		if ( Hub::enabled() ) {
 			self::$hooks[ Admin_Hub::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp All sites', 'bck-mcp' ), __( 'All sites', 'bck-mcp' ), self::CAP, Admin_Hub::SLUG, array( __NAMESPACE__ . '\\Admin_Hub', 'render' ) );
 		}
@@ -117,14 +113,14 @@ class Admin {
 	}
 
 	/**
-	 * Keep the bck-mcp menu open on the page Setup after it left the menu.
-	 *
-	 * @param string $file Parent file.
-	 * @return string
+	 * Once the setup is done, its menu item is hidden on every admin page. The page itself stays
+	 * in the menu of WordPress, so the bck-mcp menu stays open when it is shown.
 	 */
-	public static function parent_file( $file ) {
-		global $plugin_page;
-		return ( is_string( $plugin_page ) && Admin_Setup::SLUG === $plugin_page ) ? Admin_Backup::SLUG : $file;
+	public static function hide_setup_item() {
+		if ( ! current_user_can( self::CAP ) || ! Admin_Setup::complete() ) {
+			return;
+		}
+		echo '<style>#adminmenu li:has(> a[href$="page=' . esc_attr( Admin_Setup::SLUG ) . '"]){display:none}</style>' . "\n";
 	}
 
 	/**

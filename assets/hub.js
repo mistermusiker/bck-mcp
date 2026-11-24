@@ -70,6 +70,8 @@
 
 	var summary = $('bck-hub-summary');
 	var timers = {};
+	var EVERY = 60000; // While the page is open, every site is asked once a minute.
+	var ROUNDS = 120; // At most two hours, then the page stops asking by itself.
 
 	function rowOf(id) {
 		return document.querySelector('tr.bck-hub-row[data-site="' + id + '"]');
@@ -144,16 +146,32 @@
 		};
 	}
 
-	function refresh(id, force) {
-		busy(id, true);
-		return post('refresh', { id: id, force: force ? '1' : '0', open: isOpen(id) ? '1' : '0' })
+	/*
+	 * Ask a site again. light: ask the site in any case, Google Drive only when due. quiet: no
+	 * "Asking …" in the row, and the row is only replaced when something changed.
+	 */
+	function refresh(id, force, light, quiet) {
+		if (!quiet) {
+			busy(id, true);
+		}
+		return post('refresh', { id: id, force: force ? '1' : '0', light: light ? '1' : '0', open: isOpen(id) ? '1' : '0' })
 			.then(function (r) {
-				replaceRow(id, r.html);
+				var row = rowOf(id);
+				if (!quiet || !row || row.getAttribute('data-html') !== r.html) {
+					replaceRow(id, r.html);
+					row = rowOf(id);
+					if (row) {
+						row.setAttribute('data-html', r.html);
+					}
+				}
 				watchRunning(id, r.running);
 				return r;
 			})
 			.catch(function (e) {
 				busy(id, false);
+				if (quiet) {
+					return null; // A missed minute is no news; the next round asks again.
+				}
 				var row = rowOf(id);
 				if (row) {
 					var say = row.querySelector('.bck-hub-say');
@@ -166,12 +184,94 @@
 			});
 	}
 
-	function refreshAll() {
-		var rows = document.querySelectorAll('tr.bck-hub-row');
-		var jobs = Array.prototype.map.call(rows, function (row) {
-			return refresh(row.getAttribute('data-site'), false);
+	function siteIds() {
+		return Array.prototype.map.call(document.querySelectorAll('tr.bck-hub-row'), function (row) {
+			return row.getAttribute('data-site');
 		});
-		Promise.all(jobs).then(updateSummary);
+	}
+
+	/* On opening the page: every site is asked at once, Google Drive only when due. */
+	function refreshAll() {
+		Promise.all(siteIds().map(function (id) {
+			return refresh(id, true, true);
+		})).then(updateSummary);
+	}
+
+	/*
+	 * Once a minute while the page is visible: ask every site quietly, so a backup started on
+	 * the site itself shows up here without reloading. Sites with a running task are asked
+	 * every 20 seconds anyway (watchRunning).
+	 */
+	function poll() {
+		var rounds = 0;
+		setInterval(function () {
+			// Not while hidden, and not while a dialog is open: it may belong to a row.
+			if (document.hidden || rounds >= ROUNDS || document.querySelector('.bck-dialog-overlay')) {
+				return;
+			}
+			rounds++;
+			var ids = siteIds().filter(function (id) {
+				return !timers[id];
+			});
+			if (!ids.length) {
+				return;
+			}
+			Promise.all(ids.map(function (id) {
+				return refresh(id, true, true, true);
+			})).then(updateSummary);
+		}, EVERY);
+	}
+
+	/* Open the details of a site and bring them into view (links in the summary on top). */
+	function openDetails(id) {
+		var row = rowOf(id);
+		var det = detailOf(id);
+		if (!row || !det) {
+			return;
+		}
+		if (det.hidden) {
+			var btn = row.querySelector('[data-hub-toggle]');
+			if (btn) {
+				toggle(btn);
+			}
+		}
+		row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		var focus = row.querySelector('[data-hub-toggle]');
+		if (focus) {
+			focus.focus({ preventScroll: true });
+		}
+	}
+
+	/*
+	 * "Back up now": ask the site first. If a backup already runs there or starting is not
+	 * possible any more, the row shows it and no dialog opens.
+	 */
+	function startClicked(btn) {
+		var id = btn.getAttribute('data-hub-start');
+		var label = btn.getAttribute('data-label');
+		btn.disabled = true;
+		refresh(id, true, true).then(function (r) {
+			updateSummary();
+			if (!r) {
+				btn.disabled = false; // The row says why asking failed.
+				return;
+			}
+			if (r.running) {
+				window.bckAlert({
+					/* translators: %s: site address, e.g. my-site.com */
+					title: sprintf(__('A backup is already running on %s', 'bck-mcp'), label),
+					message: __('The row shows its progress and is updated by itself.', 'bck-mcp'),
+					type: 'info'
+				});
+				return;
+			}
+			var fresh = rowOf(id) ? rowOf(id).querySelector('[data-hub-start]') : null;
+			if (!r.can_start || !fresh) {
+				window.bckAlert({ title: __('“Back up now” is not available right now', 'bck-mcp'), message: r.why || '', type: 'info' });
+				return;
+			}
+			startDialog(fresh);
+		});
 	}
 
 	function toggle(btn) {
@@ -473,15 +573,21 @@
 				if (b.getAttribute('aria-disabled') === 'true') {
 					window.bckAlert({ title: __('“Back up now” is not available right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
 				} else {
-					startDialog(b);
+					startClicked(b);
 				}
+				return;
+			}
+			b = t.closest('[data-hub-open]');
+			if (b) {
+				e.preventDefault();
+				openDetails(b.getAttribute('data-hub-open'));
 				return;
 			}
 			b = t.closest('[data-hub-refresh]');
 			if (b) {
 				b.disabled = true;
 				b.textContent = __('Asking …', 'bck-mcp');
-				refresh(b.getAttribute('data-hub-refresh'), true).then(updateSummary);
+				refresh(b.getAttribute('data-hub-refresh'), true, false).then(updateSummary);
 				return;
 			}
 			b = t.closest('[data-hub-remove]');
@@ -500,6 +606,7 @@
 			}
 		});
 		refreshAll();
+		poll();
 	}
 
 	/* ---------------------------------------------------------------- */

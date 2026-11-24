@@ -645,7 +645,7 @@ class Mcp {
 			array( 'check_drive', 'Check Google Drive', 'Asks Google whether every file of the backups of the last N days is still in Drive with the same size and MD5. Reads only. Backups older than 3 months that are gone count as cleaned up.', $days, false ),
 		);
 		if ( Hub::enabled() ) {
-			$defs[] = array( 'hub_overview', 'All sites (hub)', 'This site is the hub: state of every linked site as of the last look (morning check at 07:00 or the page "All sites"): state in three levels with one sentence, newest backup, whether the hub confirmed it in Google Drive itself, whether the site answers, version. Reads only, asks no site.', array( 'type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false ), true );
+			$defs[] = array( 'hub_overview', 'All sites (hub)', 'This site is the hub: state of every linked site as of the last look (morning check at 07:00 or the page "All sites"): state in four levels (ok, busy = a backup is being made, warn, bad) with one sentence, newest backup, whether the hub confirmed it in Google Drive itself, whether the site answers, version. Reads only, asks no site.', array( 'type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false ), true );
 		}
 		$out = array();
 		foreach ( $defs as $d ) {

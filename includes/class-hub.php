@@ -798,19 +798,22 @@ class Hub {
 
 	/**
 	 * Ask a site for its status and look into Google Drive. Answers younger than five minutes
-	 * are reused unless $force is set.
+	 * are reused unless $force is set. With $light the hub asks the site in any case, but looks
+	 * into Google Drive only when that is due (see drive_due()): the open page asks every
+	 * minute, Google Drive does not need to be asked that often.
 	 *
 	 * @param string $id    Id.
 	 * @param bool   $force Ask in any case.
+	 * @param bool   $light Ask the site in any case, Google Drive only when due.
 	 * @return array Site.
 	 * @throws \RuntimeException For an unknown id.
 	 */
-	public static function refresh( $id, $force = false ) {
+	public static function refresh( $id, $force = false, $light = false ) {
 		$site = self::site( $id );
 		if ( ! $site ) {
 			throw new \RuntimeException( __( 'This site is no longer in the list. Please reload the page.', 'bck-mcp' ) );
 		}
-		if ( ! $force && time() - (int) $site['last_try'] < self::CACHE ) {
+		if ( ! $force && ! $light && time() - (int) $site['last_try'] < self::CACHE ) {
 			return $site;
 		}
 		$site['last_try'] = time();
@@ -847,7 +850,9 @@ class Hub {
 			$site['fail_since'] = $site['fail_since'] ? (int) $site['fail_since'] : time();
 		}
 		try {
-			$site['drive'] = self::drive_look( $site );
+			if ( ! $light || self::drive_due( $site ) ) {
+				$site['drive'] = self::drive_look( $site );
+			}
 		} catch ( \Throwable $e ) {
 			$site['drive'] = array_merge(
 				(array) $site['drive'],
@@ -859,6 +864,27 @@ class Hub {
 		}
 		self::save_site( $site );
 		return $site;
+	}
+
+	/**
+	 * Whether the hub should look into Google Drive again: after five minutes, or earlier when
+	 * the site reports a backup newer than the last one the hub saw there.
+	 *
+	 * @param array $site Site with a fresh status.
+	 * @return bool
+	 */
+	private static function drive_due( $site ) {
+		$d = is_array( $site['drive'] ) ? $site['drive'] : array();
+		if ( empty( $d['checked'] ) || time() - (int) $d['checked'] >= self::CACHE ) {
+			return true;
+		}
+		if ( isset( $d['visible'] ) && false === $d['visible'] ) {
+			return false; // The hub cannot see the folder; asking again changes nothing.
+		}
+		$st       = is_array( $site['status'] ) ? $site['status'] : array();
+		$reported = ! empty( $st['backups'][0]['time'] ) ? (int) $st['backups'][0]['time'] : 0;
+		$seen     = ! empty( $d['newest']['time'] ) ? (int) $d['newest']['time'] : 0;
+		return $reported > $seen;
 	}
 
 	/**
@@ -1214,7 +1240,7 @@ class Hub {
 	 * Evaluate a site: state in three steps, one sentence, what is going on, what to do.
 	 *
 	 * @param array $site Site.
-	 * @return array level (ok | warn | bad), code, say, what, todo, hints, safe, reach, newest,
+	 * @return array level (ok | busy | warn | bad), code, say, what, todo, hints, safe, reach, newest,
 	 *               kind, bytes, confirmed, running, can_start, why, left, nights, facts, schedule.
 	 */
 	public static function evaluate( $site ) {
@@ -1335,6 +1361,19 @@ class Hub {
 			/* translators: %s: site address, e.g. my-site.com */
 			$ev['what'] = sprintf( __( '%s cannot upload its backups to Google Drive. They are only on the server.', 'bck-mcp' ), $label );
 			$ev['todo'] = array( __( 'On the site, click “Connect Google Drive” under bck-mcp, Settings.', 'bck-mcp' ) );
+		} elseif ( ! $fresh && $reach && $job && in_array( (string) $job['type'], array( 'backup', 'upload' ), true ) ) {
+			// No fresh backup yet, but one is being made or uploaded right now: that is no problem,
+			// the site is catching up. If it fails, the next answer shows "stale" again.
+			$ev['level'] = 'busy';
+			$ev['code']  = 'running';
+			if ( $newest ) {
+				/* translators: %s: day and time of the newest backup, e.g. yesterday at 01:04 */
+				$ev['say'] = sprintf( __( 'A new backup is being made. The last one in Google Drive is from %s.', 'bck-mcp' ), $when_new );
+			} else {
+				$ev['say'] = __( 'The first backup is being made.', 'bck-mcp' );
+			}
+			$ev['what'] = __( 'As soon as it is confirmed in Google Drive, the hub shows the site as fine. This page follows the progress by itself.', 'bck-mcp' );
+			$ev['todo'] = array( __( 'Nothing. Leave the page open or come back later.', 'bck-mcp' ) );
 		} elseif ( ! $fresh && $enabled ) {
 			$ev['level'] = 'bad';
 			$ev['code']  = 'stale';
@@ -1395,7 +1434,9 @@ class Hub {
 		} else {
 			$tries     = (int) $st['schedule']['attempt'];
 			$today_run = (string) $st['schedule']['slot'] === wp_date( 'Y-m-d' );
-			if ( $today_run && $tries > 1 ) {
+			// "Only on attempt n" only when the newest backup came from tonight's schedule; a
+			// backup started by hand after the failed night is no late attempt.
+			if ( $today_run && $tries > 1 && 'schedule' === self::trigger_of( $st, $newest ) ) {
 				$ev['level'] = 'warn';
 				$ev['code']  = 'retrying';
 				/* translators: %s: number of the attempt, e.g. 2 */
@@ -1426,14 +1467,25 @@ class Hub {
 				$ev['what'] = sprintf( __( 'The run from %1$s failed: %2$s', 'bck-mcp' ), self::when( (int) $last_run['start'] ), $last_run['error'] );
 				$ev['todo'] = array( __( 'Check on the site under bck-mcp, Backups.', 'bck-mcp' ), __( 'Then “Back up now”.', 'bck-mcp' ) );
 			} else {
-				$today = wp_date( 'Y-m-d', $newest ) === wp_date( 'Y-m-d' ) && (int) wp_date( 'G', $newest ) < 12;
-				if ( $today ) {
+				$today = wp_date( 'Y-m-d', $newest ) === wp_date( 'Y-m-d' );
+				$night = $today && (int) wp_date( 'G', $newest ) < 12 && 'schedule' === self::trigger_of( $st, $newest );
+				if ( $night ) {
 					$say       = array(
 						'confirmed' => __( 'Backed up last night and confirmed in Google Drive.', 'bck-mcp' ),
 						'reported'  => __( 'Backed up last night and in Google Drive according to the site.', 'bck-mcp' ),
 						'drive'     => __( 'Backed up last night and in Google Drive.', 'bck-mcp' ),
 					);
 					$ev['say'] = $say[ $where ];
+				} elseif ( $today ) {
+					$say       = array(
+						/* translators: %s: time, e.g. 06:10 */
+						'confirmed' => __( 'Backed up today at %s and confirmed in Google Drive.', 'bck-mcp' ),
+						/* translators: %s: time, e.g. 06:10 */
+						'reported'  => __( 'Backed up today at %s and in Google Drive according to the site.', 'bck-mcp' ),
+						/* translators: %s: time, e.g. 06:10 */
+						'drive'     => __( 'Backed up today at %s and in Google Drive.', 'bck-mcp' ),
+					);
+					$ev['say'] = sprintf( $say[ $where ], wp_date( 'H:i', $newest ) );
 				} else {
 					$say       = array(
 						/* translators: %s: day and time of the newest backup, e.g. Fri 11/20 at 01:04 */
@@ -1458,6 +1510,11 @@ class Hub {
 		// Hints that are no problem for the backups.
 		if ( $job ) {
 			$ev['running'] = self::running_text( $job );
+		}
+		$night = self::failed_night( $st, $newest );
+		if ( $night && in_array( $ev['level'], array( 'ok', 'busy' ), true ) ) {
+			/* translators: 1: time, e.g. 01:30, 2: error message */
+			$ev['hints'][] = sprintf( __( 'The nightly run at %1$s failed: %2$s The newer backup covers it.', 'bck-mcp' ), '' !== (string) $st['schedule']['time'] ? (string) $st['schedule']['time'] : wp_date( 'H:i', (int) $night['start'] ), rtrim( (string) $night['error'], '.' ) . '.' );
 		}
 		if ( self::SELF !== $site['id'] && '' !== (string) $site['version'] && version_compare( (string) $site['version'], VERSION, '<' ) ) {
 			if ( $site['last_ok'] ) {
@@ -1511,6 +1568,48 @@ class Hub {
 
 		$ev['facts'] = self::facts( $site, $st, $drive, $visible, $hub_key, $ev['left'], $schedule_why );
 		return $ev;
+	}
+
+	/**
+	 * What started the backup made at $time: schedule, manual, hub ... From the recent runs the
+	 * site reported; '' when the run is no longer among them.
+	 *
+	 * @param array|null $st   Status of the site.
+	 * @param int        $time Time of the backup.
+	 * @return string
+	 */
+	private static function trigger_of( $st, $time ) {
+		foreach ( $st && ! empty( $st['runs'] ) ? (array) $st['runs'] : array() as $r ) {
+			if ( in_array( (string) $r['kind'], array( 'full', 'daily' ), true ) && (int) $r['start'] <= $time ) {
+				return (string) $r['trigger']; // Runs are newest first: the first one that started before.
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Tonight's scheduled run when it failed on every attempt and the newest backup was made
+	 * after it (by hand or by the hub).
+	 *
+	 * @param array|null $st     Status of the site.
+	 * @param int        $newest Time of the newest backup.
+	 * @return array|null Run (start, error).
+	 */
+	private static function failed_night( $st, $newest ) {
+		if ( ! $st || ! $newest || (string) $st['schedule']['slot'] !== wp_date( 'Y-m-d' ) ) {
+			return null;
+		}
+		foreach ( ! empty( $st['runs'] ) ? (array) $st['runs'] : array() as $r ) {
+			if ( 'schedule' !== (string) $r['trigger'] || ! in_array( (string) $r['kind'], array( 'full', 'daily' ), true ) ) {
+				continue;
+			}
+			if ( wp_date( 'Y-m-d', (int) $r['start'] ) !== wp_date( 'Y-m-d' ) ) {
+				return null;
+			}
+			// Newest scheduled run of today: it counts only if it failed before the newest backup.
+			return 'failed' === (string) $r['status'] && (int) $r['start'] < $newest ? $r : null;
+		}
+		return null;
 	}
 
 	/**
