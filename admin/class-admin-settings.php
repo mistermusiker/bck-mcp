@@ -369,7 +369,8 @@ class Admin_Settings {
 
 	/**
 	 * Section "Updates": the installed and the newest version, whether WordPress installs
-	 * updates of bck-mcp by itself, and how many days it waits first.
+	 * updates of bck-mcp by itself, how many days it waits first and, on a site of a hub, that
+	 * the hub releases new versions.
 	 *
 	 * @return string HTML.
 	 */
@@ -378,6 +379,7 @@ class Admin_Settings {
 		$info    = Updater::info();
 		$p       = Updater::pending();
 		$auto    = Updater::auto_enabled();
+		$link    = Hub_Link::get();
 		$plugins = '<a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Plugins page', 'bck-mcp' ) . '</a>';
 		$h       = Ui::open( 'bck-updates', __( 'Updates', 'bck-mcp' ) )
 			. Ui::lead( __( 'New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible.', 'bck-mcp' ) );
@@ -389,6 +391,10 @@ class Admin_Settings {
 			$chip = Ui::chip( 'info', _x( 'available', 'update state', 'bck-mcp' ) );
 			/* translators: 1: newest version, 2: installed version */
 			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page.', 'bck-mcp' ), $p['version'], VERSION );
+		} elseif ( ! $p['hub_ok'] ) {
+			$chip = Ui::chip( 'info', _x( 'waiting', 'update state', 'bck-mcp' ) );
+			/* translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub */
+			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. It is installed automatically as soon as it runs on the hub %3$s (there now: %4$s).', 'bck-mcp' ), $p['version'], VERSION, $p['hub_label'], '' !== (string) $p['hub'] ? $p['hub'] : _x( 'unknown', 'version', 'bck-mcp' ) );
 		} elseif ( time() < $p['from'] ) {
 			$chip = Ui::chip( 'info', _x( 'waiting', 'update state', 'bck-mcp' ) );
 			/* translators: 1: newest version, 2: installed version, 3: date and time */
@@ -406,13 +412,18 @@ class Admin_Settings {
 			/* translators: %s: link "Plugins page" */
 			$h .= Ui::status_item( Ui::chip( 'info', __( 'by hand', 'bck-mcp' ) ), sprintf( esc_html__( 'Automatic updates are off for bck-mcp. You can switch them on on the %s; the waiting time below then applies.', 'bck-mcp' ), $plugins ) );
 		}
+		if ( $link ) {
+			/* translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub */
+			$h .= Ui::status_item( Ui::chip( 'info', __( 'Hub', 'bck-mcp' ) ), esc_html( sprintf( __( 'This site belongs to the hub %1$s (bck-mcp %2$s there). By itself it installs only versions that already run on the hub, so update the hub first. The hub passes on its version at its morning check and while its page All sites is open.', 'bck-mcp' ), $link['hub_label'], '' !== (string) $link['hub_version'] ? $link['hub_version'] : _x( 'unknown', 'version', 'bck-mcp' ) ) ) );
+		}
 		$h .= '</ul><div class="bck-form"><table class="bck-fields"><tr><th><label for="bck-update-delay">' . esc_html__( 'Waiting time for automatic updates', 'bck-mcp' ) . '</label></th><td><select id="bck-update-delay">';
 		foreach ( Updater::DELAYS as $d ) {
 			/* translators: %s: number of days */
 			$label = 0 === $d ? __( 'none, at once', 'bck-mcp' ) : sprintf( _n( '%s day', '%s days', $d, 'bck-mcp' ), number_format_i18n( $d ) );
 			$h    .= '<option value="' . (int) $d . '"' . selected( $s['delay'], $d, false ) . '>' . esc_html( $label ) . '</option>';
 		}
-		$h .= '</select><p class="bck-hint">' . esc_html__( 'Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update.', 'bck-mcp' ) . '</p></td></tr></table></div>'
+		$hint = $link ? __( 'A site of a hub waits for the hub anyway, so no extra days are needed here. If you choose days, the site waits for both; the days count from when it first sees a new version.', 'bck-mcp' ) : __( 'Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update.', 'bck-mcp' );
+		$h   .= '</select><p class="bck-hint">' . esc_html( $hint ) . '</p></td></tr></table></div>'
 			. '<div class="bck-actions"><button type="button" class="button button-primary" id="bck-updates-save">' . esc_html__( 'Save', 'bck-mcp' ) . '</button></div>';
 		return $h . Ui::close();
 	}

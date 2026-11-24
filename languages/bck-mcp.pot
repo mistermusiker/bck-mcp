@@ -536,7 +536,8 @@ msgstr ""
 msgid "Schedule, attempt %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:792 admin/class-admin-hub.php:301 admin/class-admin-hub.php:312 admin/class-admin-hub.php:320 admin/class-admin-hub.php:332 admin/class-admin-settings.php:297
+#. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
+#: admin/class-admin-backup.php:792 admin/class-admin-hub.php:301 admin/class-admin-hub.php:312 admin/class-admin-hub.php:320 admin/class-admin-hub.php:332 admin/class-admin-settings.php:297 admin/class-admin-settings.php:417
 msgid "Hub"
 msgstr ""
 
@@ -1254,7 +1255,7 @@ msgstr ""
 msgid "Open All sites"
 msgstr ""
 
-#: admin/class-admin-hub.php:350 admin/class-admin-settings.php:305 admin/class-admin-settings.php:416 assets/hub.js:707
+#: admin/class-admin-hub.php:350 admin/class-admin-settings.php:305 admin/class-admin-settings.php:427 assets/hub.js:707
 msgid "Save"
 msgstr ""
 
@@ -1425,7 +1426,7 @@ msgstr ""
 
 #. translators: %s: date and time
 #. translators: 1: version, e.g. 0.7.6, 2: date and time
-#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-admin-settings.php:290 admin/class-ui.php:58 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036 includes/class-updater.php:390
+#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-admin-settings.php:290 admin/class-ui.php:58 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036 includes/class-updater.php:406
 msgctxt "date and time format"
 msgid "Y-m-d H:i"
 msgstr ""
@@ -2110,7 +2111,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:347 admin/class-admin-settings.php:407
+#: admin/class-admin-settings.php:347 admin/class-admin-settings.php:413
 msgid "by hand"
 msgstr ""
 
@@ -2119,109 +2120,130 @@ msgstr ""
 msgid "Start of the last nightly runs (planned %1$s): %2$s."
 msgstr ""
 
-#: admin/class-admin-settings.php:381
+#: admin/class-admin-settings.php:383
 msgid "Plugins page"
 msgstr ""
 
-#: admin/class-admin-settings.php:382
+#: admin/class-admin-settings.php:384
 msgid "Updates"
 msgstr ""
 
-#: admin/class-admin-settings.php:383
+#: admin/class-admin-settings.php:385
 msgid "New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible."
 msgstr ""
 
-#: admin/class-admin-settings.php:385
+#: admin/class-admin-settings.php:387
 msgctxt "update state"
 msgid "up to date"
 msgstr ""
 
-#: admin/class-admin-settings.php:385
+#: admin/class-admin-settings.php:387
 msgctxt "update state"
 msgid "unknown"
 msgstr ""
 
 #. translators: %s: version, e.g. 0.7.5
-#: admin/class-admin-settings.php:387
+#: admin/class-admin-settings.php:389
 msgid "Version %s is installed, the newest one."
 msgstr ""
 
 #. translators: %s: version, e.g. 0.7.5
-#: admin/class-admin-settings.php:387
+#: admin/class-admin-settings.php:389
 msgid "Version %s is installed. GitHub could not be asked for newer versions just now."
 msgstr ""
 
-#: admin/class-admin-settings.php:389
+#: admin/class-admin-settings.php:391
 msgctxt "update state"
 msgid "available"
 msgstr ""
 
 #. translators: 1: newest version, 2: installed version
-#: admin/class-admin-settings.php:391
+#: admin/class-admin-settings.php:393
 msgid "Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page."
 msgstr ""
 
-#: admin/class-admin-settings.php:393
+#: admin/class-admin-settings.php:395 admin/class-admin-settings.php:399
 msgctxt "update state"
 msgid "waiting"
 msgstr ""
 
+#. translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub
+#: admin/class-admin-settings.php:397
+msgid "Version %1$s is available, installed is %2$s. It is installed automatically as soon as it runs on the hub %3$s (there now: %4$s)."
+msgstr ""
+
+#. translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub
+#. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
+#: admin/class-admin-settings.php:397 admin/class-admin-settings.php:417 includes/class-hub.php:1730
+msgctxt "version"
+msgid "unknown"
+msgstr ""
+
 #. translators: 1: newest version, 2: installed version, 3: date and time
-#: admin/class-admin-settings.php:395
+#: admin/class-admin-settings.php:401
 msgid "Version %1$s is available, installed is %2$s. It is installed automatically from %3$s."
 msgstr ""
 
-#: admin/class-admin-settings.php:397
+#: admin/class-admin-settings.php:403
 msgctxt "update state"
 msgid "due"
 msgstr ""
 
 #. translators: 1: newest version, 2: installed version
-#: admin/class-admin-settings.php:399
+#: admin/class-admin-settings.php:405
 msgid "Version %1$s is available, installed is %2$s. WordPress installs it at its next update check; it checks twice a day."
 msgstr ""
 
 #. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:404
+#: admin/class-admin-settings.php:410
 msgctxt "update state"
 msgid "automatic"
 msgstr ""
 
 #. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:404
+#: admin/class-admin-settings.php:410
 msgid "Automatic updates are switched on for bck-mcp on the %s."
 msgstr ""
 
 #. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:407
+#: admin/class-admin-settings.php:413
 msgid "Automatic updates are off for bck-mcp. You can switch them on on the %s; the waiting time below then applies."
 msgstr ""
 
-#: admin/class-admin-settings.php:409
+#. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
+#: admin/class-admin-settings.php:417
+msgid "This site belongs to the hub %1$s (bck-mcp %2$s there). By itself it installs only versions that already run on the hub, so update the hub first. The hub passes on its version at its morning check and while its page All sites is open."
+msgstr ""
+
+#: admin/class-admin-settings.php:419
 msgid "Waiting time for automatic updates"
 msgstr ""
 
 #. translators: %s: number of days
-#: admin/class-admin-settings.php:412
+#: admin/class-admin-settings.php:422
 msgid "none, at once"
 msgstr ""
 
 #. translators: %s: number of days
-#: admin/class-admin-settings.php:412
+#: admin/class-admin-settings.php:422
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-settings.php:415
+#: admin/class-admin-settings.php:425
+msgid "A site of a hub waits for the hub anyway, so no extra days are needed here. If you choose days, the site waits for both; the days count from when it first sees a new version."
+msgstr ""
+
+#: admin/class-admin-settings.php:425
 msgid "Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update."
 msgstr ""
 
-#: admin/class-admin-settings.php:431 admin/class-admin-setup.php:493 admin/class-admin.php:111
+#: admin/class-admin-settings.php:442 admin/class-admin-setup.php:493 admin/class-admin.php:111
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin-settings.php:431
+#: admin/class-admin-settings.php:442
 msgid "What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, if you like the hub for several sites, and how long automatic updates wait."
 msgstr ""
 
@@ -4368,127 +4390,127 @@ msgstr ""
 msgid "The file for the upload cannot be read."
 msgstr ""
 
-#: includes/class-hub-link.php:237 includes/class-hub-link.php:323
+#: includes/class-hub-link.php:239 includes/class-hub-link.php:325
 msgid "This site is not connected to a hub."
 msgstr ""
 
-#: includes/class-hub-link.php:271
+#: includes/class-hub-link.php:273
 msgid "No new key from the hub is waiting."
 msgstr ""
 
-#: includes/class-hub-link.php:276
+#: includes/class-hub-link.php:278
 msgid "The announced key is damaged. Please have the hub ask again."
 msgstr ""
 
-#: includes/class-hub-link.php:329
+#: includes/class-hub-link.php:331
 msgid "The request is not signed by the connected hub."
 msgstr ""
 
-#: includes/class-hub-link.php:333
+#: includes/class-hub-link.php:335
 msgid "The request is incomplete."
 msgstr ""
 
 #. translators: %s: version number, e.g. 0.7.0
-#: includes/class-hub-link.php:337
+#: includes/class-hub-link.php:339
 msgid "Please update bck-mcp on the hub to %s or newer."
 msgstr ""
 
-#: includes/class-hub-link.php:340
+#: includes/class-hub-link.php:342
 msgid "The request is older than 5 minutes. Are the clocks of both servers right?"
 msgstr ""
 
-#: includes/class-hub-link.php:343
+#: includes/class-hub-link.php:345
 msgid "This request was already received once."
 msgstr ""
 
-#: includes/class-hub-link.php:376
+#: includes/class-hub-link.php:378
 msgid "The site does not know this request. Is bck-mcp up to date there?"
 msgstr ""
 
-#: includes/class-hub-link.php:571
+#: includes/class-hub-link.php:577
 msgid "This site does not allow the hub to start backups. You can change this on the site under bck-mcp, Settings, Hub."
 msgstr ""
 
 #. translators: %s: number of backups, e.g. 3
-#: includes/class-hub-link.php:575
+#: includes/class-hub-link.php:581
 msgid "The hub has already started %s backup on this site today. It works again tomorrow."
 msgid_plural "The hub has already started %s backups on this site today. It works again tomorrow."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-hub-link.php:579
+#: includes/class-hub-link.php:585
 msgid "The site has no verified key. Without it, no backup runs."
 msgstr ""
 
-#: includes/class-hub-link.php:582
+#: includes/class-hub-link.php:588
 msgid "A backup or check is already running on the site. Please wait until it is finished."
 msgstr ""
 
-#: includes/class-hub-link.php:587
+#: includes/class-hub-link.php:593
 msgid "There is no full backup on the site yet that a daily backup can build on. So a full backup runs."
 msgstr ""
 
-#: includes/class-hub-link.php:627
+#: includes/class-hub-link.php:633
 msgid "This site does not allow the hub to set the schedule. You can allow it on the site under bck-mcp, Settings, Hub, Change rights."
 msgstr ""
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: time, e.g. 02:00
-#: includes/class-hub-link.php:634
+#: includes/class-hub-link.php:640
 msgid "The hub %1$s turned the schedule on: every night at %2$s."
 msgstr ""
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: old time, 3: new time
-#: includes/class-hub-link.php:637
+#: includes/class-hub-link.php:643
 msgid "The hub %1$s changed the time of the schedule from %2$s to %3$s."
 msgstr ""
 
-#: includes/class-hub-link.php:662
+#: includes/class-hub-link.php:668
 msgid "The address of the hub in the link is not valid. Please choose “Add site” in the hub again."
 msgstr ""
 
 #. translators: %s: error message of the connection
-#: includes/class-hub-link.php:687
+#: includes/class-hub-link.php:693
 msgid "The hub cannot be reached: %s"
 msgstr ""
 
 #. translators: 1: HTTP status code, e.g. 404, 2: version number, e.g. 0.7.0
-#: includes/class-hub-link.php:693
+#: includes/class-hub-link.php:699
 msgid "The hub does not answer as expected (HTTP %1$s). Does it run bck-mcp %2$s or newer?"
 msgstr ""
 
 #. translators: %s: HTTP status code, e.g. 403
-#: includes/class-hub-link.php:700
+#: includes/class-hub-link.php:706
 msgid "The hub refused (HTTP %s)."
 msgstr ""
 
-#: includes/class-hub-link.php:716
+#: includes/class-hub-link.php:722
 msgid "The hub did not send a valid key."
 msgstr ""
 
-#: includes/class-hub-link.php:737 includes/class-hub-link.php:782
+#: includes/class-hub-link.php:743 includes/class-hub-link.php:788
 msgid "This site is a hub itself. A hub cannot be connected to another hub."
 msgstr ""
 
-#: includes/class-hub-link.php:779 includes/class-hub.php:545 includes/class-hub.php:986
+#: includes/class-hub-link.php:785 includes/class-hub.php:545 includes/class-hub.php:986
 msgid "Please enter the time as HH:MM, for example 02:00."
 msgstr ""
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: includes/class-hub-link.php:788
+#: includes/class-hub-link.php:794
 msgid "This site already belongs to the hub %s. Please disconnect it here under Settings, Hub first."
 msgstr ""
 
-#: includes/class-hub-link.php:811
+#: includes/class-hub-link.php:817
 msgid "The hub reports a different address than the one in the link. For security reasons the site is not connected."
 msgstr ""
 
 #. translators: %s: time, e.g. 02:00
-#: includes/class-hub-link.php:836
+#: includes/class-hub-link.php:843
 msgid "The schedule is on: every night at %s."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/class-hub-link.php:839
+#: includes/class-hub-link.php:846
 msgid "The site could not turn the schedule on: %s"
 msgstr ""
 
@@ -5195,11 +5217,6 @@ msgstr ""
 
 #: includes/class-hub.php:1729
 msgid "Version"
-msgstr ""
-
-#: includes/class-hub.php:1730
-msgctxt "version"
-msgid "unknown"
 msgstr ""
 
 #. translators: %s: error message
@@ -6515,47 +6532,57 @@ msgstr ""
 msgid "The TAR stream is damaged (the checksum of a header does not match)."
 msgstr ""
 
-#: includes/class-updater.php:187
+#: includes/class-updater.php:188
 msgid "Encrypted backups to Google Drive: every night on their own, with a check of every uploaded file, an error mail and a read-only MCP server. One installation can be the hub for several sites."
 msgstr ""
 
-#: includes/class-updater.php:188
+#: includes/class-updater.php:189
 msgid "Updates come from the releases on GitHub and are installed only when their signature is valid."
 msgstr ""
 
-#: includes/class-updater.php:225
+#: includes/class-updater.php:226
 msgid "CHANGELOG.md on GitHub"
 msgstr ""
 
-#: includes/class-updater.php:243
+#: includes/class-updater.php:244
 msgid "bck-mcp is working on a backup, an upload or a check right now. Please start the update when the job is done."
 msgstr ""
 
-#: includes/class-updater.php:247
+#: includes/class-updater.php:248
 msgid "There is no valid signature for this package. The update is not installed."
 msgstr ""
 
-#: includes/class-updater.php:259
+#: includes/class-updater.php:260
 msgid "The downloaded package does not match the signature. The update is not installed."
 msgstr ""
 
-#: includes/class-updater.php:291
+#: includes/class-updater.php:294
 msgid "Please choose one of the offered waiting times."
 msgstr ""
 
+#. translators: 1: version, e.g. 0.7.6, 2: address of the hub, e.g. my-site.com
+#: includes/class-updater.php:403
+msgid "Version %1$s is installed automatically as soon as it runs on the hub %2$s."
+msgstr ""
+
 #. translators: 1: version, e.g. 0.7.6, 2: date and time
-#: includes/class-updater.php:390
+#: includes/class-updater.php:406
 msgid "Version %1$s is installed automatically from %2$s."
 msgstr ""
 
+#. translators: %s: address of the hub, e.g. my-site.com
+#: includes/class-updater.php:409
+msgid "New versions of bck-mcp are installed automatically as soon as they run on the hub %s."
+msgstr ""
+
 #. translators: %s: number of days
-#: includes/class-updater.php:393
+#: includes/class-updater.php:412
 msgid "New versions of bck-mcp are installed automatically after %s day."
 msgid_plural "New versions of bck-mcp are installed automatically after %s days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-updater.php:397
+#: includes/class-updater.php:416
 msgid "Change"
 msgstr ""
 

@@ -14,7 +14,8 @@
  * or check is running, the update waits; WordPress tries again at its next check.
  *
  * Automatic updates also wait the number of days set under Settings, Updates, counted from when
- * this site first sees the new version. Updates by hand are not held back.
+ * this site first sees the new version. A site linked to a hub installs by itself only versions
+ * that already run on the hub. Updates by hand are not held back.
  *
  * @package BCK_MCP
  */
@@ -263,16 +264,18 @@ class Updater {
 
 	/**
 	 * Settings of the automatic updates: the days to wait, and which newer version this site
-	 * has seen since when.
+	 * has seen since when. Without a choice a site of a hub waits no extra days (the hub
+	 * releases new versions), any other site DELAY days.
 	 *
 	 * @return array delay (days), seen (version or ''), since (timestamp or 0).
 	 */
 	public static function settings() {
-		$s     = get_option( self::OPTION, array() );
-		$s     = is_array( $s ) ? $s : array();
-		$delay = isset( $s['delay'] ) ? (int) $s['delay'] : self::DELAY;
+		$s       = get_option( self::OPTION, array() );
+		$s       = is_array( $s ) ? $s : array();
+		$default = Hub_Link::get() ? 0 : self::DELAY;
+		$delay   = isset( $s['delay'] ) ? (int) $s['delay'] : $default;
 		return array(
-			'delay' => in_array( $delay, self::DELAYS, true ) ? $delay : self::DELAY,
+			'delay' => in_array( $delay, self::DELAYS, true ) ? $delay : $default,
 			'seen'  => isset( $s['seen'] ) ? (string) $s['seen'] : '',
 			'since' => isset( $s['since'] ) ? (int) $s['since'] : 0,
 		);
@@ -317,9 +320,12 @@ class Updater {
 	}
 
 	/**
-	 * The newer version on GitHub and from when WordPress may install it by itself.
+	 * The newer version on GitHub and when WordPress may install it by itself: after the days
+	 * to wait and, on a site of a hub, once the hub runs this version or a newer one.
 	 *
-	 * @return array|null version, since, from (timestamps); null when there is nothing newer.
+	 * @return array|null version, since, from (timestamps), hub (version on the hub, '' when not
+	 *                    known yet, null without a hub), hub_label, hub_ok (the hub releases it);
+	 *                    null when there is nothing newer.
 	 */
 	public static function pending() {
 		$info  = self::info();
@@ -327,10 +333,15 @@ class Updater {
 		if ( ! $since ) {
 			return null;
 		}
+		$link = Hub_Link::get();
+		$hub  = $link ? (string) $link['hub_version'] : null;
 		return array(
-			'version' => $info['version'],
-			'since'   => $since,
-			'from'    => $since + self::settings()['delay'] * DAY_IN_SECONDS,
+			'version'   => $info['version'],
+			'since'     => $since,
+			'from'      => $since + self::settings()['delay'] * DAY_IN_SECONDS,
+			'hub'       => $hub,
+			'hub_label' => $link ? (string) $link['hub_label'] : '',
+			'hub_ok'    => null === $hub || ( '' !== $hub && version_compare( $info['version'], $hub, '<=' ) ),
 		);
 	}
 
@@ -347,9 +358,10 @@ class Updater {
 	}
 
 	/**
-	 * Automatic updates of bck-mcp: not while a job runs, and only after the waiting time. When
-	 * GitHub cannot be asked, the update waits too. WordPress also asks with $update = null to
-	 * draw the switch on the Plugins page; that question stays unanswered, so the switch stays.
+	 * Automatic updates of bck-mcp: not while a job runs, only after the waiting time, and on a
+	 * site of a hub only once the hub runs the version. When GitHub cannot be asked, the update
+	 * waits too. WordPress also asks with $update = null to draw the switch on the Plugins page;
+	 * that question stays unanswered, so the switch stays.
 	 *
 	 * @param bool|null $update Update automatically.
 	 * @param object    $item   Plugin, with the offered version in new_version.
@@ -362,11 +374,11 @@ class Updater {
 		if ( Engine::running() ) {
 			return false;
 		}
-		if ( 0 === self::settings()['delay'] ) {
+		if ( 0 === self::settings()['delay'] && ! Hub_Link::get() ) {
 			return $update;
 		}
 		$p = self::pending();
-		if ( ! $p || ! isset( $item->new_version ) || (string) $item->new_version !== $p['version'] || time() < $p['from'] ) {
+		if ( ! $p || ! isset( $item->new_version ) || (string) $item->new_version !== $p['version'] || ! $p['hub_ok'] || time() < $p['from'] ) {
 			return false;
 		}
 		return $update;
@@ -384,10 +396,17 @@ class Updater {
 			return $html;
 		}
 		$delay = self::settings()['delay'];
-		$p     = $delay ? self::pending() : null;
-		if ( $p && time() < $p['from'] ) {
+		$link  = Hub_Link::get();
+		$p     = ( $delay || $link ) ? self::pending() : null;
+		if ( $p && ! $p['hub_ok'] ) {
+			/* translators: 1: version, e.g. 0.7.6, 2: address of the hub, e.g. my-site.com */
+			$text = sprintf( __( 'Version %1$s is installed automatically as soon as it runs on the hub %2$s.', 'bck-mcp' ), $p['version'], $p['hub_label'] );
+		} elseif ( $p && time() < $p['from'] ) {
 			/* translators: 1: version, e.g. 0.7.6, 2: date and time */
 			$text = sprintf( __( 'Version %1$s is installed automatically from %2$s.', 'bck-mcp' ), $p['version'], wp_date( _x( 'Y-m-d H:i', 'date and time format', 'bck-mcp' ), $p['from'] ) );
+		} elseif ( ! $p && $link ) {
+			/* translators: %s: address of the hub, e.g. my-site.com */
+			$text = sprintf( __( 'New versions of bck-mcp are installed automatically as soon as they run on the hub %s.', 'bck-mcp' ), (string) $link['hub_label'] );
 		} elseif ( ! $p && $delay ) {
 			/* translators: %s: number of days */
 			$text = sprintf( _n( 'New versions of bck-mcp are installed automatically after %s day.', 'New versions of bck-mcp are installed automatically after %s days.', $delay, 'bck-mcp' ), number_format_i18n( $delay ) );

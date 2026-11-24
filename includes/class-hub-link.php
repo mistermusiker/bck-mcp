@@ -183,7 +183,8 @@ class Hub_Link {
 	 *
 	 * @return array|null hub_home, hub_label, hub_name, secret (encrypted), start (may start
 	 *                    backups), schedule (may switch the schedule on and set its time, never
-	 *                    off), since, seen (last request), starts (times), offer (new key of the hub).
+	 *                    off), since, seen (last request), starts (times), offer (new key of the hub),
+	 *                    hub_version (bck-mcp on the hub, as of its last request).
 	 */
 	public static function get() {
 		$l = get_option( self::OPTION, array() );
@@ -192,16 +193,17 @@ class Hub_Link {
 		}
 		return array_merge(
 			array(
-				'hub_home'  => '',
-				'hub_label' => '',
-				'hub_name'  => '',
-				'secret'    => '',
-				'start'     => 1,
-				'schedule'  => 1,
-				'since'     => 0,
-				'seen'      => 0,
-				'starts'    => array(),
-				'offer'     => null,
+				'hub_home'    => '',
+				'hub_label'   => '',
+				'hub_name'    => '',
+				'secret'      => '',
+				'start'       => 1,
+				'schedule'    => 1,
+				'since'       => 0,
+				'seen'        => 0,
+				'starts'      => array(),
+				'offer'       => null,
+				'hub_version' => '',
 			),
 			$l
 		);
@@ -403,8 +405,9 @@ class Hub_Link {
 	}
 
 	/**
-	 * Take name and key of the hub from a request. A key other than the active one waits as an
-	 * offer for the confirmation on this site.
+	 * Take name, version and key of the hub from a request. A key other than the active one
+	 * waits as an offer for the confirmation on this site. The version decides which updates
+	 * this site may install by itself (Updater::pending()).
 	 *
 	 * @param array $link Link (changed in place).
 	 * @param array $hub  Data of the hub.
@@ -412,6 +415,9 @@ class Hub_Link {
 	private static function note_hub( &$link, $hub ) {
 		if ( isset( $hub['label'] ) && '' !== (string) $hub['label'] ) {
 			$link['hub_label'] = sanitize_text_field( (string) $hub['label'] );
+		}
+		if ( isset( $hub['version'] ) && preg_match( '/^\d+\.\d+\.\d+$/', (string) $hub['version'] ) ) {
+			$link['hub_version'] = (string) $hub['version'];
 		}
 		$k  = isset( $hub['key'] ) && is_array( $hub['key'] ) ? $hub['key'] : array();
 		$pk = isset( $k['pk'] ) ? base64_decode( (string) $k['pk'], true ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
@@ -814,16 +820,17 @@ class Hub_Link {
 		$r     = Keys::adopt( $key['pk'], $key['created'], $key['verified'], $label );
 		self::put(
 			array(
-				'hub_home'  => esc_url_raw( $home ),
-				'hub_label' => $label,
-				'hub_name'  => isset( $info['name'] ) ? sanitize_text_field( (string) $info['name'] ) : '',
-				'secret'    => Secrets::encrypt( $secret ),
-				'start'     => $start ? 1 : 0,
-				'schedule'  => $schedule ? 1 : 0,
-				'since'     => time(),
-				'seen'      => 0,
-				'starts'    => array(),
-				'offer'     => null,
+				'hub_home'    => esc_url_raw( $home ),
+				'hub_label'   => $label,
+				'hub_name'    => isset( $info['name'] ) ? sanitize_text_field( (string) $info['name'] ) : '',
+				'secret'      => Secrets::encrypt( $secret ),
+				'start'       => $start ? 1 : 0,
+				'schedule'    => $schedule ? 1 : 0,
+				'since'       => time(),
+				'seen'        => 0,
+				'starts'      => array(),
+				'offer'       => null,
+				'hub_version' => isset( $info['version'] ) && preg_match( '/^\d+\.\d+\.\d+$/', (string) $info['version'] ) ? (string) $info['version'] : '',
 			)
 		);
 		delete_option( self::NONCES );

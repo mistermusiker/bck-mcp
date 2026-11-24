@@ -45,7 +45,7 @@ To add another site, open *All sites* on the hub, choose *Add site* and confirm 
 
 ## Updates
 
-New versions are published as GitHub releases. WordPress shows them on the Plugins page like any other plugin, and you can switch on automatic updates. Every release package is signed: the plugin installs an update only if the signature matches the key built into it, and it waits while a backup or upload is running.
+New versions are published as GitHub releases. WordPress shows them on the Plugins page like any other plugin, and you can switch on automatic updates. Automatic updates wait 3 days by default (Settings, Updates), and a site linked to a hub installs by itself only versions that already run on the hub, so a new version can be tried on the hub first. Every release package is signed: the plugin installs an update only if the signature matches the key built into it, and it waits while a backup or upload is running.
 
 ## External services
 

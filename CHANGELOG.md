@@ -2,6 +2,12 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.7.6 - 2026-11-24
+
+- A site linked to a hub installs updates by itself only once the hub runs the new version. Update the hub first; the other sites follow at the next update check of WordPress after the hub has passed on its version (at its morning check, or while its page "All sites" is open). The hub gets no right to install anything.
+- On a site of a hub, automatic updates wait no extra days by default; Settings, Updates and the Plugins page say that the hub releases new versions.
+- 0.7.5 was built but not released.
+
 ## 0.7.5 - 2026-11-24
 
 - Settings, Updates: automatic updates of bck-mcp wait none, 3 or 7 days (3 by default), counted from when the site first sees the new version. An even newer version starts the waiting again. Updating by hand on the Plugins page is always possible. A good choice is no waiting on a test site and 3 days on all others.
