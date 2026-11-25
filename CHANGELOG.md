@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.7.7 - 2026-11-25
+
+- Hub page "All sites": a site with an older version than the hub now reads "The hub runs 0.7.7, the site was running 0.7.6" instead of "New version 0.7.7 available". The hub's own version need not be released on GitHub yet, so the site may not be offered it.
+- 0.7.6 was built but not released.
+
 ## 0.7.6 - 2026-11-24
 
 - A site linked to a hub installs updates by itself only once the hub runs the new version. Update the hub first; the other sites follow at the next update check of WordPress after the hub has passed on its version (at its morning check, or while its page "All sites" is open). The hub gets no right to install anything.

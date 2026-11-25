@@ -5086,14 +5086,14 @@ msgstr ""
 msgid "The nightly run at %1$s failed: %2$s The newer backup covers it."
 msgstr ""
 
-#. translators: 1: new version, 2: day and time of the last answer, 3: version on the site
+#. translators: 1: version on the hub, 2: day and time of the last answer, 3: version on the site
 #: includes/class-hub.php:1522
-msgid "New version %1$s available (the site was running %3$s %2$s)."
+msgid "The hub runs %1$s, the site was running %3$s %2$s."
 msgstr ""
 
-#. translators: 1: new version, 2: version on the site
+#. translators: 1: version on the hub, 2: version on the site
 #: includes/class-hub.php:1525
-msgid "New version %1$s available (the site was running %2$s)."
+msgid "The hub runs %1$s, the site was running %2$s."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM

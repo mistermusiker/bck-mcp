@@ -1518,11 +1518,11 @@ class Hub {
 		}
 		if ( self::SELF !== $site['id'] && '' !== (string) $site['version'] && version_compare( (string) $site['version'], VERSION, '<' ) ) {
 			if ( $site['last_ok'] ) {
-				/* translators: 1: new version, 2: day and time of the last answer, 3: version on the site */
-				$ev['hints'][] = sprintf( __( 'New version %1$s available (the site was running %3$s %2$s).', 'bck-mcp' ), VERSION, self::when( (int) $site['last_ok'] ), $site['version'] );
+				/* translators: 1: version on the hub, 2: day and time of the last answer, 3: version on the site */
+				$ev['hints'][] = sprintf( __( 'The hub runs %1$s, the site was running %3$s %2$s.', 'bck-mcp' ), VERSION, self::when( (int) $site['last_ok'] ), $site['version'] );
 			} else {
-				/* translators: 1: new version, 2: version on the site */
-				$ev['hints'][] = sprintf( __( 'New version %1$s available (the site was running %2$s).', 'bck-mcp' ), VERSION, $site['version'] );
+				/* translators: 1: version on the hub, 2: version on the site */
+				$ev['hints'][] = sprintf( __( 'The hub runs %1$s, the site was running %2$s.', 'bck-mcp' ), VERSION, $site['version'] );
 			}
 		}
 		$hub_key = Keys::active();
