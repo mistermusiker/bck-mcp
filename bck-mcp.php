@@ -12,7 +12,7 @@
  * @wordpress-plugin
  * Plugin Name:       bck-mcp
  * Description:       Encrypted nightly backups to Google Drive, with failure mails and a read-only MCP server.
- * Version:           0.7.9
+ * Version:           0.8.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Roger Kirchhoff
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION        = '0.7.9'; // Keep in sync with the Version header above.
+const VERSION        = '0.8.0'; // Keep in sync with the Version header above.
 const OPTION_RESULTS = 'bck_mcp_selftest_results';
 const OPTION_WORKDIR = 'bck_mcp_workdir';
 const OPTION_TICKS   = 'bck_mcp_ticks';
@@ -70,6 +70,7 @@ require_once BCK_MCP_DIR . 'admin/class-admin-setup.php';
 require_once BCK_MCP_DIR . 'admin/class-admin-google.php';
 require_once BCK_MCP_DIR . 'admin/class-admin-mcp.php';
 require_once BCK_MCP_DIR . 'admin/class-admin-hub.php';
+require_once BCK_MCP_DIR . 'admin/class-admin-rescue.php';
 
 // Stored data from an older version is converted before anything reads it: on plugins_loaded,
 // after pluggable.php (wp_salt for Secrets) and before init, cron, REST and the admin.
@@ -94,6 +95,7 @@ if ( is_admin() ) {
 	Admin_Google::init();
 	Admin_Mcp::init();
 	Admin_Hub::init();
+	Admin_Rescue::init();
 }
 
 register_activation_hook( __FILE__, __NAMESPACE__ . '\\activate' );

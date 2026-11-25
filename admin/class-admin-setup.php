@@ -279,7 +279,7 @@ class Admin_Setup {
 				/* translators: %s: name of the hub site */
 				$text .= ' ' . esc_html( sprintf( __( 'This site belongs to the hub %s and uses its key.', 'bck-mcp' ), (string) $link['hub_label'] ) );
 			}
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', __( 'active', 'bck-mcp' ) ), $text ) . '</ul>';
+			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', __( 'active', 'bck-mcp' ) ), $text ) . Admin_Rescue::setup_line() . '</ul>';
 			return $h . Ui::close();
 		}
 		$pending = Keys::pending();

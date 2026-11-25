@@ -225,6 +225,7 @@ class Admin_Backup {
 			<div class="bck-result"><?php echo self::backups_html( $local, $active ); ?></div>
 			<?php
 			echo Ui::close();
+			echo Admin_Rescue::section();
 			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . self::runs_html() . Ui::close();
 			// phpcs:enable
 			?>

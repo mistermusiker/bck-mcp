@@ -18,6 +18,10 @@ The plugin speaks English and German. It follows the language of your WordPress 
 - **Copes with shared hosting.** Work runs in steps of at most 12 seconds, survives processes the host kills, and resumes interrupted uploads. No cron job in the hosting panel is required; an external cron call makes the nightly start punctual.
 - **Speaks up only when something is wrong.** You get a mail when a night fails, when uploads fail three times in a row, or when no backup has reached Google Drive for 26 hours.
 
+## In an emergency: the rescue page
+
+When a site no longer runs, its backups can still be opened. The rescue page is a single HTML file (`bck-mcp-rescue.html`, in German `bck-mcp-rettung.html`) that ships with the plugin and is attached to every release. Download the week folder from Google Drive, open the rescue page in a current browser, drag the files in, enter the key line and save the day you need as a TAR file with `database.sql` and the folder `files`. The page works offline: it has no network access, and the key line never leaves your computer. The page "Backups" in the plugin offers the rescue page and a printable emergency sheet that says where the Google account, the key line and the rescue page are kept.
+
 ## Several sites: the hub
 
 One installation can be the hub for your other sites. It shows all backups on one page, checks Google Drive itself every morning, mails you when a site goes quiet, and wakes the linked sites every five minutes, so only the hub needs a cron job. Linked sites use the hub's key, so one key line opens every backup.

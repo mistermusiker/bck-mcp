@@ -2,6 +2,14 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.0 - 2026-11-25
+
+- Rescue page: one HTML file, in English (`bck-mcp-rescue.html`) and German (`bck-mcp-rettung.html`), that opens the backups on your own computer, without internet and without any website. Drag in the week folder or the ZIP files from Google Drive, enter the key line, choose the day and save. You get the same TAR file as the download in the WP-Admin: `database.sql` and the folder `files`, a daily backup together with its full backup. Every file is checked against its SHA-256 from `header.json`, every message is authenticated while decrypting, and the database must match its checksum. The key line stays in the page; the page has no network access. Chrome and Edge write the file straight to the disk; other browsers keep it in memory until it is saved.
+- Page "Backups", new section "In an emergency": the Google account, the folder in Google Drive, the key and who keeps the key line, and the buttons "Save rescue page" and "Emergency sheet". On the hub there is an emergency sheet for every linked site.
+- Emergency sheet: a printable page with what an emergency needs (Google account, folder, key ID, where the key line and the rescue page are kept, who helps) and the four steps of the rescue page.
+- Setup, step "Key": a line to keep the rescue page with the key line.
+- Every release on GitHub carries both rescue pages as well.
+
 ## 0.7.9 - 2026-11-25
 
 - Hub page "All sites": the version of every site, the hub included, is the last line in the column "State" ("bck-mcp v0.7.9"), as of the site's last answer. The page asks every site once a minute while it is open. The note "The hub runs ..., the site was running ..." is gone.
