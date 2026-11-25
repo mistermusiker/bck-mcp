@@ -167,6 +167,7 @@ class Admin_Hub {
 		$id    = (string) $site['id'];
 		$own   = Hub::SELF === $id;
 		$sub   = $own ? __( 'this site, the hub', 'bck-mcp' ) : (string) $site['name'];
+		$ver   = '' !== (string) $site['version'] ? 'bck-mcp ' . (string) $site['version'] : '';
 		$state = self::state_chip( $ev['level'] ) . '<span class="bck-hub-say" data-asking-label="' . esc_attr__( ' Asking …', 'bck-mcp' ) . '">' . esc_html( $ev['say'] ) . '</span>';
 		if ( '' !== $ev['running'] ) {
 			$state .= '<span class="bck-hub-running"><span class="bck-hub-pulse" aria-hidden="true"></span>' . esc_html( $ev['running'] ) . '</span>';
@@ -184,7 +185,7 @@ class Admin_Hub {
 			. ( $ev['can_start'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $ev['why'] ) . '" title="' . esc_attr( $ev['why'] ) . '"' ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>';
 		$toggle = '<button type="button" class="button bck-hub-toggle" data-hub-toggle aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="bck-hub-d-' . esc_attr( $id ) . '">' . esc_html__( 'Details', 'bck-mcp' ) . '<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
 		return '<tr class="bck-hub-row" data-site="' . esc_attr( $id ) . '" data-level="' . esc_attr( $ev['level'] ) . '" data-running="' . ( '' !== $ev['running'] ? '1' : '0' ) . '">'
-			. '<th scope="row"><span class="bck-hub-name">' . esc_html( $site['label'] ) . '</span>' . ( '' !== $sub ? '<span class="bck-sub">' . esc_html( $sub ) . '</span>' : '' ) . '</th>'
+			. '<th scope="row"><span class="bck-hub-name">' . esc_html( $site['label'] ) . '</span>' . ( '' !== $sub ? '<span class="bck-sub">' . esc_html( $sub ) . '</span>' : '' ) . ( '' !== $ver ? '<span class="bck-sub bck-hub-version">' . esc_html( $ver ) . '</span>' : '' ) . '</th>'
 			. '<td class="bck-hub-state">' . $state . '</td>'
 			. '<td class="bck-nowrap bck-hub-last" data-label="' . esc_attr__( 'Last backup: ', 'bck-mcp' ) . '">' . $last . '</td>'
 			. '<td class="bck-row-actions"><div class="bck-hub-buttons">' . $start . $toggle . '</div></td></tr>'
