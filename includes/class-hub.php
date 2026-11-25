@@ -1516,15 +1516,6 @@ class Hub {
 			/* translators: 1: time, e.g. 01:30, 2: error message */
 			$ev['hints'][] = sprintf( __( 'The nightly run at %1$s failed: %2$s The newer backup covers it.', 'bck-mcp' ), '' !== (string) $st['schedule']['time'] ? (string) $st['schedule']['time'] : wp_date( 'H:i', (int) $night['start'] ), rtrim( (string) $night['error'], '.' ) . '.' );
 		}
-		if ( self::SELF !== $site['id'] && '' !== (string) $site['version'] && version_compare( (string) $site['version'], VERSION, '<' ) ) {
-			if ( $site['last_ok'] ) {
-				/* translators: 1: version on the hub, 2: day and time of the last answer, 3: version on the site */
-				$ev['hints'][] = sprintf( __( 'The hub runs %1$s, the site was running %3$s %2$s.', 'bck-mcp' ), VERSION, self::when( (int) $site['last_ok'] ), $site['version'] );
-			} else {
-				/* translators: 1: version on the hub, 2: version on the site */
-				$ev['hints'][] = sprintf( __( 'The hub runs %1$s, the site was running %2$s.', 'bck-mcp' ), VERSION, $site['version'] );
-			}
-		}
 		$hub_key = Keys::active();
 		if ( $st && ! empty( $st['key']['fp'] ) && $hub_key && $hub_key['fp'] !== $st['key']['fp'] && self::SELF !== $site['id'] ) {
 			/* translators: %s: key ID, e.g. MRM2-QBWM */
@@ -2079,7 +2070,8 @@ class Hub {
 				$extra[] = sprintf( __( 'now: %s', 'bck-mcp' ), $ev['say'] );
 			}
 			if ( self::SELF !== $s['id'] && version_compare( (string) $s['version'], VERSION, '<' ) ) {
-				$extra[] = __( 'new version available', 'bck-mcp' );
+				/* translators: %s: version on the site, e.g. 0.7.3 */
+				$extra[] = sprintf( __( 'bck-mcp %s, older than on the hub', 'bck-mcp' ), $s['version'] );
 			}
 			/* translators: 1: site address, e.g. my-site.com, 2: number of nights with a backup */
 			$line    = sprintf( __( '%1$s: %2$s of 7 nights backed up', 'bck-mcp' ), $s['label'], number_format_i18n( $n ) );

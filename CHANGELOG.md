@@ -2,6 +2,12 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.7.9 - 2026-11-25
+
+- Hub page "All sites": the version of every site, the hub included, is the last line in the column "State" ("bck-mcp v0.7.9"), as of the site's last answer. The page asks every site once a minute while it is open. The note "The hub runs ..., the site was running ..." is gone.
+- Weekly report of the hub: a site with an older version reads "bck-mcp 0.7.3, older than on the hub" instead of "new version available".
+- 0.7.8 was built but not released.
+
 ## 0.7.8 - 2026-11-25
 
 - Hub page "All sites": every site shows its bck-mcp version below its name, the hub included.
