@@ -1347,7 +1347,7 @@ class Hub {
 			$ev['say']   = __( 'The newest backup is incomplete in Google Drive.', 'bck-mcp' );
 			/* translators: %s: what does not match, e.g. 2 of 5 files are missing */
 			$ev['what'] = sprintf( __( 'The site reports a finished backup, but Google Drive does not match: %s.', 'bck-mcp' ), rtrim( (string) $drive['text'], '.' ) );
-			$ev['todo'] = array( __( '“Back up now” for a fresh backup.', 'bck-mcp' ), __( 'If it happens again, look at Recent runs on the Backups page of that site.', 'bck-mcp' ) );
+			$ev['todo'] = array( __( '“Back up now” for a fresh backup.', 'bck-mcp' ), __( 'If it happens again, look at Recent runs on the page Diagnostics of that site.', 'bck-mcp' ) );
 		} elseif ( $reach && ! $st['key'] ) {
 			// A missing key or Drive connection is checked before a missing backup: it is the cause.
 			$ev['level'] = 'bad';
@@ -1402,7 +1402,7 @@ class Hub {
 			$ev['what'] .= $dead;
 			$ev['todo']  = $reach
 				? array( __( 'On the site, check under bck-mcp, Backups what the last run reports.', 'bck-mcp' ), __( 'Then “Back up now”, here or there.', 'bck-mcp' ) )
-				: array( $open . ' ' . $host, __( 'If it loads, click “Daily backup now” there under bck-mcp, Backups.', 'bck-mcp' ) );
+				: array( $open . ' ' . $host, __( 'If it loads, click “Back up now” there under bck-mcp, Backups.', 'bck-mcp' ) );
 		} elseif ( ! $enabled ) {
 			$ev['level'] = 'warn';
 			$ev['code']  = 'schedule_off';
@@ -1458,7 +1458,7 @@ class Hub {
 					'drive'     => __( 'The nightly backup worked, but only on attempt %s. It is in Google Drive.', 'bck-mcp' ),
 				);
 				$ev['what']  = sprintf( $what[ $where ], number_format_i18n( $tries ) );
-				$ev['todo']  = array( __( 'Nothing, as long as it happens rarely.', 'bck-mcp' ), __( 'If it happens several nights, look at Recent runs on the Backups page of that site.', 'bck-mcp' ) );
+				$ev['todo']  = array( __( 'Nothing, as long as it happens rarely.', 'bck-mcp' ), __( 'If it happens several nights, look at Recent runs on the page Diagnostics of that site.', 'bck-mcp' ) );
 			} elseif ( $last_run && 'failed' === $last_run['status'] && (int) $last_run['start'] > $newest ) {
 				$ev['level'] = 'warn';
 				$ev['code']  = 'run_failed';
@@ -1983,7 +1983,7 @@ class Hub {
 				. __( 'What you can do:', 'bck-mcp' ) . "\n"
 				/* translators: %s: site address, e.g. my-site.com */
 				. sprintf( __( '1. In the overview, click “Back up now” for %s. This creates a fresh backup.', 'bck-mcp' ), $label ) . "\n"
-				. __( '2. If it happens again, look at Recent runs on the Backups page of that site.', 'bck-mcp' )
+				. __( '2. If it happens again, look at Recent runs on the page Diagnostics of that site.', 'bck-mcp' )
 			);
 			return;
 		}
@@ -2015,7 +2015,7 @@ class Hub {
 			/* translators: 1: site address, e.g. my-site.com, 2: full address of the site */
 			. sprintf( __( '1. Open %1$s in the browser: %2$s', 'bck-mcp' ), $label, $site['home'] ) . "\n   "
 			. __( 'If the page does not load, the site has a problem: contact the hosting provider.', 'bck-mcp' ) . "\n"
-			. __( '2. If it loads, click “Daily backup now” there under bck-mcp, Backups.', 'bck-mcp' );
+			. __( '2. If it loads, click “Back up now” there under bck-mcp, Backups.', 'bck-mcp' );
 		self::mail( $site, 'stale', $subject, $text );
 	}
 

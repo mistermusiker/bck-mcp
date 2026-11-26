@@ -253,7 +253,7 @@ class Admin {
 	 * @return string HTML.
 	 */
 	public static function notices( $on_setup = false ) {
-		// The hub comes first: on a site it controls, that is the most important fact of all.
+		// A key of the hub that waits comes first: without it no backup runs.
 		$h  = Admin_Hub::link_notice();
 		$h .= $on_setup ? '' : Admin_Setup::notice();
 		return $h;
@@ -540,6 +540,7 @@ class Admin {
 			<textarea id="bck-report-text" rows="12" readonly hidden></textarea>
 			<?php
 			echo Ui::close();
+			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . Admin_Backup::runs_html() . Ui::close();
 			echo self::calls_section();
 			// phpcs:enable
 			?>

@@ -60,16 +60,6 @@ class Admin_Backup {
 	}
 
 	/**
-	 * Weekday, date and time, e.g. "Sat 2026-11-21, 01:42".
-	 *
-	 * @param int $t Timestamp.
-	 * @return string
-	 */
-	private static function day_time( $t ) {
-		return $t ? Ui::day_date_time( (int) $t ) : '-';
-	}
-
-	/**
 	 * Name of a run kind or backup kind.
 	 *
 	 * @param string $kind full | daily | upload | schedule_change.
@@ -125,24 +115,6 @@ class Admin_Backup {
 			$slot -= DAY_IN_SECONDS;
 		}
 		return max( 0, $start - $slot );
-	}
-
-	/**
-	 * Delay as text, '' below ten minutes.
-	 *
-	 * @param int $secs Seconds.
-	 * @return string
-	 */
-	private static function delay_text( $secs ) {
-		if ( $secs < 600 ) {
-			return '';
-		}
-		if ( $secs < 2 * HOUR_IN_SECONDS ) {
-			/* translators: %s: number of minutes */
-			return sprintf( __( '%s min late', 'bck-mcp' ), number_format_i18n( round( $secs / 60 ) ) );
-		}
-		/* translators: %s: number of hours */
-		return sprintf( __( '%s h late', 'bck-mcp' ), number_format_i18n( round( $secs / HOUR_IN_SECONDS ) ) );
 	}
 
 	/**
@@ -203,20 +175,22 @@ class Admin_Backup {
 			$upload = '<button type="button" class="button" id="bck-upload-start"' . disabled( $running, true, false ) . '>' . esc_html( sprintf( __( 'Upload (%s)', 'bck-mcp' ), number_format_i18n( count( $waiting ) ) ) ) . '</button>';
 		}
 		$actions = $upload
-			. '<button type="button" class="button" data-backup="daily"' . disabled( ! $active || ! $full || $running, true, false ) . '>' . esc_html__( 'Daily backup now', 'bck-mcp' ) . '</button>'
-			. '<button type="button" class="button button-primary" data-backup="full"' . disabled( ! $active || $running, true, false ) . '>' . esc_html__( 'Full backup now', 'bck-mcp' ) . '</button>'
+			. '<button type="button" class="button button-primary" id="bck-backup-now" data-label="' . esc_attr( Hub_Link::plain( home_url() ) ) . '" data-full="' . ( $full ? '1' : '0' ) . '"' . disabled( ! $active || $running, true, false ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>'
 			. '<button type="button" class="button" id="bck-job-cancel"' . ( $running ? '' : ' hidden' ) . '>' . esc_html__( 'Cancel', 'bck-mcp' ) . '</button>';
+		$problems = Schedule::problems();
 		?>
 		<div class="wrap bck-wrap bck-wrap--wide">
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 			echo Ui::title( __( 'Backups', 'bck-mcp' ), __( 'Every night bck-mcp backs up this site to Google Drive, encrypted. Here you see all backups and can start one by hand when needed. Google only sees encrypted files; a backup can only be opened with your key line.', 'bck-mcp' ) );
 			echo Admin::notices();
-			echo self::job_notice( $job );
+			if ( 'failed' !== $job['status'] || ! in_array( 'run_failed', wp_list_pluck( $problems, 'code' ), true ) ) {
+				echo self::job_notice( $job ); // A failed run is named below the sentence already.
+			}
 			if ( '' !== $problem ) {
 				echo '<div class="notice notice-error"><p>' . esc_html( $problem ) . '</p></div>';
 			}
-			echo Ui::stats( self::stat_cards( $active, Keys::pending(), $job ) );
+			echo '<div class="bck-state-box">' . self::summary_html( $job, $local, $problems ) . self::link_line() . '</div>';
 			echo self::hints_section();
 			echo Ui::open( 'bck-backups-card', __( 'Backups of this site', 'bck-mcp' ), $actions )
 				. Ui::lead( __( 'A full backup on Sundays, on the other days a daily backup with everything that is new or changed since the full backup. Every backup goes to Google Drive right after it is made and is checked there. Only the current week stays on the server; older backups are only in Google Drive.', 'bck-mcp' ) );
@@ -227,7 +201,6 @@ class Admin_Backup {
 			<?php
 			echo Ui::close();
 			echo '<p class="bck-next-page">' . esc_html__( 'Website down or data lost?', 'bck-mcp' ) . ' <a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Go to the page Restore', 'bck-mcp' ) . '</a></p>';
-			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . self::runs_html() . Ui::close();
 			// phpcs:enable
 			?>
 		</div>
@@ -235,20 +208,175 @@ class Admin_Backup {
 	}
 
 	/**
-	 * Section "Notes": problems of the schedule and week folders due for cleanup. Empty when
-	 * there is nothing to say.
+	 * A time that lies ahead, e.g. "tomorrow at 01:00".
+	 *
+	 * @param int $t Timestamp.
+	 * @return string
+	 */
+	private static function soon( $t ) {
+		if ( wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ) === wp_date( 'Y-m-d', (int) $t ) ) {
+			/* translators: %s: time, e.g. 01:00 */
+			return sprintf( __( 'tomorrow at %s', 'bck-mcp' ), wp_date( 'H:i', (int) $t ) );
+		}
+		return Hub::when( (int) $t );
+	}
+
+	/**
+	 * What to do about the problems of this site, one step per kind of problem.
+	 *
+	 * @param array $codes Codes from Schedule::problems().
+	 * @return array Sentences.
+	 */
+	private static function todo( $codes ) {
+		$todo = array();
+		if ( in_array( 'no_key', $codes, true ) ) {
+			$todo[] = __( 'Set up the key under Settings, Key.', 'bck-mcp' );
+		}
+		if ( in_array( 'no_drive', $codes, true ) ) {
+			$todo[] = __( 'Connect Google Drive under Settings, Google Drive.', 'bck-mcp' );
+		}
+		if ( in_array( 'schedule_off', $codes, true ) ) {
+			$todo[] = __( 'Switch the schedule on under Settings, Schedule.', 'bck-mcp' );
+		}
+		if ( in_array( 'pending_uploads', $codes, true ) ) {
+			$todo[] = __( 'Upload them with “Upload” above the list.', 'bck-mcp' );
+		}
+		if ( in_array( 'stale', $codes, true ) || in_array( 'run_failed', $codes, true ) ) {
+			$todo[] = __( 'Start a backup with “Back up now”. If that fails as well, run the tests under Diagnostics.', 'bck-mcp' );
+		} elseif ( in_array( 'pending_error', $codes, true ) ) {
+			$todo[] = __( 'Run the tests under Diagnostics.', 'bck-mcp' );
+		}
+		if ( in_array( 'drive_check', $codes, true ) ) {
+			$todo[] = __( 'Check again on the page Restore with “Check backups in Google Drive”. If the problem stays, start a full backup.', 'bck-mcp' );
+		}
+		return $todo;
+	}
+
+	/**
+	 * The sentence on top of the page: is this site backed up, when was the last backup, when is
+	 * the next one. With a problem, what is going on and what to do stand below it, as on the
+	 * page "All sites".
+	 *
+	 * @param array $job      Engine status.
+	 * @param array $local    Backups on the server.
+	 * @param array $problems Problems from Schedule::problems().
+	 * @return string HTML.
+	 */
+	private static function summary_html( $job, $local, $problems ) {
+		$label    = Hub_Link::plain( home_url() );
+		$codes    = wp_list_pluck( $problems, 'code' );
+		$running  = 'running' === $job['status'] && in_array( $job['type'], array( 'backup', 'upload' ), true );
+		$newest   = 0;
+		$in_drive = 0;
+		foreach ( $local as $b ) {
+			if ( $b['header'] ) {
+				$newest = max( $newest, Backup_Job::id_time( (string) $b['id'] ) );
+			}
+		}
+		foreach ( Upload_Job::index() as $id => $rec ) {
+			$c = isset( $rec['check'] ) ? (array) $rec['check'] : array();
+			if ( isset( $c['status'] ) && 'ok' !== $c['status'] ) {
+				continue; // Removed from Google Drive, or the check found a problem.
+			}
+			$in_drive = max( $in_drive, Backup_Job::id_time( (string) $id ) );
+		}
+		$newest = max( $newest, $in_drive );
+		$fresh  = $in_drive && time() - $in_drive < Schedule::STALE;
+		$hard   = (bool) array_intersect( $codes, array( 'no_key', 'no_drive', 'stale' ) );
+
+		if ( $running ) {
+			$level = 'busy';
+			/* translators: %s: site address, e.g. my-site.com */
+			$title = sprintf( __( '%s is being backed up right now.', 'bck-mcp' ), $label );
+		} elseif ( ! $newest ) {
+			$level = $problems ? 'bad' : 'warn';
+			/* translators: %s: site address, e.g. my-site.com */
+			$title = sprintf( __( 'There is no backup of %s yet.', 'bck-mcp' ), $label );
+		} elseif ( $fresh && ! $problems ) {
+			$level = 'ok';
+			/* translators: %s: site address, e.g. my-site.com */
+			$title = sprintf( __( '%s is backed up.', 'bck-mcp' ), $label );
+		} elseif ( $fresh ) {
+			$level = $hard ? 'bad' : 'warn';
+			/* translators: %s: site address, e.g. my-site.com */
+			$title = sprintf( __( '%s is backed up, but not everything is fine.', 'bck-mcp' ), $label );
+		} elseif ( $in_drive ) {
+			$level = $problems ? 'bad' : 'warn';
+			/* translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. yesterday at 01:00 */
+			$title = sprintf( __( 'The last backup of %1$s in Google Drive is from %2$s.', 'bck-mcp' ), $label, Hub::when( $in_drive ) );
+		} else {
+			$level = 'bad';
+			/* translators: %s: site address, e.g. my-site.com */
+			$title = sprintf( __( 'No backup of %s is in Google Drive.', 'bck-mcp' ), $label );
+		}
+
+		$text = array();
+		if ( $running ) {
+			$text[] = __( 'The progress is shown below, above the list.', 'bck-mcp' );
+		} else {
+			if ( $newest > $in_drive ) {
+				/* translators: %s: day and time, e.g. today at 01:00 */
+				$text[] = sprintf( __( 'Last backup %s, not in Google Drive yet.', 'bck-mcp' ), Hub::when( $newest ) );
+			} elseif ( $fresh ) {
+				/* translators: %s: day and time, e.g. today at 01:00 */
+				$text[] = sprintf( __( 'Last backup %s, confirmed in Google Drive.', 'bck-mcp' ), Hub::when( $in_drive ) );
+			}
+			$s    = Schedule::settings();
+			$next = Schedule::next_run();
+			if ( $s['enabled'] && $next && $next['due'] ) {
+				$text[] = __( 'The next backup is due and starts with the next call of the website.', 'bck-mcp' );
+			} elseif ( $s['enabled'] && $next ) {
+				/* translators: %s: day and time, e.g. tomorrow at 01:00 */
+				$text[] = sprintf( __( 'Next backup %s.', 'bck-mcp' ), self::soon( (int) $next['time'] ) );
+			}
+		}
+
+		$h = '<div class="bck-hub-summary bck-hub-summary--' . $level . '" role="status">'
+			. '<span class="bck-hub-summary-icon" aria-hidden="true">' . Admin_Hub::SYMBOLS[ $level ] . '</span>'
+			. '<div class="bck-hub-summary-body"><p class="bck-hub-summary-title">' . esc_html( $title ) . '</p>'
+			. ( $text ? '<p class="bck-hub-summary-text">' . esc_html( implode( ' ', $text ) ) . '</p>' : '' )
+			. '</div></div>';
+		if ( ! $problems ) {
+			return $h;
+		}
+		$what = '';
+		foreach ( $problems as $p ) {
+			$what .= '<li>' . esc_html( $p['text'] ) . '</li>';
+		}
+		$todo = '';
+		foreach ( self::todo( $codes ) as $t ) {
+			$todo .= '<li>' . esc_html( $t ) . '</li>';
+		}
+		return $h . '<div class="bck-status-panel"><div class="bck-hub-panel">'
+			. '<div class="bck-hub-panel-col"><h3>' . esc_html__( 'What is going on?', 'bck-mcp' ) . '</h3><ul>' . $what . '</ul></div>'
+			. '<div class="bck-hub-panel-col"><h3>' . esc_html__( 'What you can do', 'bck-mcp' ) . '</h3>' . ( '' !== $todo ? '<ol>' . $todo . '</ol>' : '<p>' . esc_html__( 'Nothing.', 'bck-mcp' ) . '</p>' ) . '</div>'
+			. '</div></div>';
+	}
+
+	/**
+	 * On a site that belongs to a hub: one line below the sentence that names the hub.
+	 *
+	 * @return string HTML, '' when the site does not belong to a hub.
+	 */
+	private static function link_line() {
+		$link = Hub_Link::get();
+		if ( ! $link ) {
+			return '';
+		}
+		/* translators: %s: address of the hub, e.g. my-site.com */
+		return '<p class="bck-linked">' . sprintf( esc_html__( 'Connected to the hub %s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>' )
+			. ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Hub connection', 'bck-mcp' ) . '</a></p>';
+	}
+
+	/**
+	 * Section "Notes": week folders in Google Drive that are due for cleanup. Empty when there
+	 * is nothing to say.
 	 *
 	 * @return string HTML.
 	 */
 	private static function hints_section() {
 		$items = '';
-		foreach ( Schedule::problems() as $p ) {
-			if ( in_array( $p['code'], array( 'schedule_off', 'no_drive', 'no_key' ), true ) ) {
-				continue; // The status cards say this.
-			}
-			$items .= Ui::status_item( self::chip( 'bad', _x( 'Problem', 'status chip', 'bck-mcp' ) ), esc_html( $p['text'] ) );
-		}
-		$sum = Upload_Job::summary();
+		$sum   = Upload_Job::summary();
 		foreach ( $sum['cleanup'] as $w ) {
 			/* translators: %s: name of a week folder in Google Drive, e.g. week-2026-08-02 */
 			$text   = sprintf( __( 'The week folder %s in Google Drive is older than 3 months and can be deleted by hand.', 'bck-mcp' ), $w );
@@ -258,169 +386,6 @@ class Admin_Backup {
 			return '';
 		}
 		return Ui::open( 'bck-hints', __( 'Notes', 'bck-mcp' ) ) . '<ul class="bck-status">' . $items . '</ul>' . Ui::close();
-	}
-
-	/**
-	 * The four status cards at the top: last backup, Google Drive, next backup, setup.
-	 *
-	 * @param array|null $active  Active key.
-	 * @param string     $pending Fingerprint of a key waiting for its check, or ''.
-	 * @param array      $job     Engine status.
-	 * @return array Cards for Ui::stats().
-	 */
-	private static function stat_cards( $active, $pending, $job ) {
-		$cards = array();
-
-		// Last run: the newest run that made or uploaded a backup.
-		$run = null;
-		foreach ( Runs::latest( 10 ) as $r ) {
-			if ( 'schedule_change' !== $r['kind'] ) {
-				$run = $r;
-				break;
-			}
-		}
-		if ( 'running' === $job['status'] ) {
-			$cards[] = array(
-				'icon'  => 'update',
-				'label' => __( 'Last backup', 'bck-mcp' ),
-				'value' => __( 'Running now', 'bck-mcp' ),
-				'text'  => __( 'A job is in progress', 'bck-mcp' ),
-			);
-		} elseif ( ! $run ) {
-			$cards[] = array(
-				'icon'  => 'backup',
-				'label' => __( 'Last backup', 'bck-mcp' ),
-				'value' => _x( 'None yet', 'last run', 'bck-mcp' ),
-			);
-		} else {
-			$map     = array(
-				'ok'        => array( 'ok', 'yes' ),
-				'failed'    => array( 'bad', 'no' ),
-				'cancelled' => array( 'warn', 'warning' ),
-				'running'   => array( '', 'update' ),
-			);
-			$m       = isset( $map[ $run['status'] ] ) ? $map[ $run['status'] ] : array( '', 'backup' );
-			$late    = self::delay_text( self::plan_delay( $run ) );
-			$cards[] = array(
-				'state' => $m[0],
-				'icon'  => $m[1],
-				'label' => __( 'Last backup', 'bck-mcp' ),
-				'value' => Ui::short_date_time( (int) $run['start'] ),
-				'text'  => self::kind_label( $run['kind'] ) . ', ' . self::result_word( (string) $run['status'] ) . ( '' !== $late ? ', ' . $late : '' ),
-			);
-		}
-
-		// Google Drive.
-		$sum = Upload_Job::summary();
-		$chk = Upload_Job::last_check();
-		$n   = (int) $sum['backups'];
-		if ( ! Google::is_connected() ) {
-			$cards[] = array(
-				'state' => 'bad',
-				'icon'  => 'cloud',
-				'label' => 'Google Drive',
-				'value' => __( 'Not connected', 'bck-mcp' ),
-				'text'  => __( 'Backups stay on the server', 'bck-mcp' ),
-			);
-		} elseif ( $sum['problems'] ) {
-			$bad = count( (array) $sum['problems'] );
-			/* translators: %s: number of backups */
-			$value = sprintf( _n( '%s backup with a problem', '%s backups with a problem', $bad, 'bck-mcp' ), number_format_i18n( $bad ) );
-			/* translators: %s: number of backups */
-			$text    = sprintf( _n( '%s backup in total', '%s backups in total', $n, 'bck-mcp' ), number_format_i18n( $n ) );
-			$cards[] = array(
-				'state' => 'bad',
-				'icon'  => 'cloud',
-				'label' => 'Google Drive',
-				'value' => $value,
-				'text'  => $text,
-			);
-		} elseif ( $n ) {
-			if ( $chk ) {
-				/* translators: 1: number of backups, 2: date and time of the last check */
-				$text = sprintf( _n( '%1$s backup, checked %2$s', '%1$s backups, checked %2$s', $n, 'bck-mcp' ), number_format_i18n( $n ), Ui::short_date_time( (int) $chk['time'] ) );
-			} else {
-				/* translators: %s: number of backups */
-				$text = sprintf( _n( '%s backup', '%s backups', $n, 'bck-mcp' ), number_format_i18n( $n ) );
-			}
-			$cards[] = array(
-				'state' => 'ok',
-				'icon'  => 'cloud',
-				'label' => 'Google Drive',
-				'value' => Selftest::size( (int) $sum['bytes'] ),
-				'text'  => $text,
-			);
-		} else {
-			$cards[] = array(
-				'icon'  => 'cloud',
-				'label' => 'Google Drive',
-				'value' => __( 'Connected', 'bck-mcp' ),
-				'text'  => __( 'No backup uploaded yet', 'bck-mcp' ),
-			);
-		}
-
-		// Schedule.
-		$s    = Schedule::settings();
-		$next = Schedule::next_run();
-		if ( $s['enabled'] && $next ) {
-			$day  = wp_date( 'Y-m-d', $next['time'] );
-			$time = wp_date( 'H:i', $next['time'] );
-			if ( wp_date( 'Y-m-d' ) === $day ) {
-				/* translators: %s: time, e.g. 01:00 */
-				$label = sprintf( __( 'Today %s', 'bck-mcp' ), $time );
-			} elseif ( wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ) === $day ) {
-				/* translators: %s: time, e.g. 01:00 */
-				$label = sprintf( __( 'Tomorrow %s', 'bck-mcp' ), $time );
-			} else {
-				$label = wp_date( 'D H:i', $next['time'] );
-			}
-			$cards[] = array(
-				'icon'  => 'calendar-alt',
-				'label' => __( 'Next backup', 'bck-mcp' ),
-				'value' => $next['due'] ? __( 'Due', 'bck-mcp' ) : $label,
-				'text'  => $next['due'] ? __( 'Starts with the next trigger', 'bck-mcp' ) : ( 'full' === $next['kind'] ? __( 'Full backup', 'bck-mcp' ) : __( 'Daily backup', 'bck-mcp' ) ),
-			);
-		} else {
-			$cards[] = array(
-				'state' => 'warn',
-				'icon'  => 'calendar-alt',
-				'label' => __( 'Next backup', 'bck-mcp' ),
-				'value' => __( 'Schedule off', 'bck-mcp' ),
-				'text'  => __( 'Backups are only made by hand', 'bck-mcp' ),
-			);
-		}
-
-		// Setup: key, Google Drive and schedule together.
-		$open = array();
-		$bad  = false;
-		if ( ! $active ) {
-			$open[] = '' !== $pending ? __( 'Check key', 'bck-mcp' ) : __( 'Key', 'bck-mcp' );
-			$bad    = true;
-		}
-		if ( ! Google::is_connected() ) {
-			$open[] = 'Google Drive';
-			$bad    = true;
-		}
-		if ( ! $s['enabled'] ) {
-			$open[] = __( 'Schedule', 'bck-mcp' );
-		}
-		if ( $open ) {
-			/* translators: %s: number of open setup steps */
-			$value = sprintf( __( '%s open', 'bck-mcp' ), number_format_i18n( count( $open ) ) );
-			/* translators: %s: list of open setup steps, e.g. "Key, Google Drive" */
-			$text = sprintf( __( '%s, under Setup', 'bck-mcp' ), implode( ', ', $open ) );
-		} else {
-			$value = __( 'Complete', 'bck-mcp' );
-			$text  = __( 'Key, Google Drive, schedule', 'bck-mcp' );
-		}
-		$cards[] = array(
-			'state' => $open ? ( $bad ? 'bad' : 'warn' ) : 'ok',
-			'icon'  => 'admin-settings',
-			'label' => __( 'Setup', 'bck-mcp' ),
-			'value' => $value,
-			'text'  => $text,
-		);
-		return $cards;
 	}
 
 	/**
@@ -448,7 +413,9 @@ class Admin_Backup {
 
 	/**
 	 * All backups, on the server and in Google Drive, grouped by full backup. The newest week
-	 * and every week with a backup on the server are open; older weeks fold into one row.
+	 * and every week with a backup on the server are open; older weeks fold into one row. A row
+	 * says when, what kind, how big and whether it is safe in Google Drive; everything else is
+	 * under "Details".
 	 *
 	 * @param array      $local  Local backups.
 	 * @param array|null $active Active key.
@@ -481,7 +448,7 @@ class Admin_Backup {
 			);
 		}
 		if ( ! $items ) {
-			return '<p class="bck-empty">' . esc_html__( 'No backup yet. "Full backup now" makes the first one.', 'bck-mcp' ) . '</p>';
+			return '<p class="bck-empty">' . esc_html__( 'No backup yet. “Back up now” makes the first one.', 'bck-mcp' ) . '</p>';
 		}
 		$groups = array();
 		foreach ( $items as $id => $it ) {
@@ -499,7 +466,7 @@ class Admin_Backup {
 				return Backup_Job::id_time( $b ) - Backup_Job::id_time( $a );
 			}
 		);
-		$h      = '<thead><tr><th>' . esc_html_x( 'Backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Content', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Encrypted', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Duration', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Location', 'column', 'bck-mcp' ) . '</th><th><span class="screen-reader-text">' . esc_html_x( 'Actions', 'column', 'bck-mcp' ) . '</span></th></tr></thead>';
+		$h      = '<thead><tr><th>' . esc_html_x( 'Backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Type', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Size', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'State', 'column', 'bck-mcp' ) . '</th><th><span class="screen-reader-text">' . esc_html_x( 'Actions', 'column', 'bck-mcp' ) . '</span></th></tr></thead>';
 		$first  = true;
 		$n      = 0;
 		$tot    = array(
@@ -519,14 +486,11 @@ class Admin_Backup {
 			$bytes      = 0;
 			$drive_only = true;
 			$has_full   = false;
-			$days       = 0;
 			foreach ( $list as $it ) {
 				$bytes     += $it['local'] ? (int) $it['local']['bytes'] : (int) $it['rec']['bytes'];
 				$drive_only = $drive_only && ! $it['local'];
 				if ( 'full' === $it['kind'] ) {
 					$has_full = true;
-				} else {
-					++$days;
 				}
 				if ( $it['rec'] ) {
 					++$tot['drive_n'];
@@ -537,27 +501,25 @@ class Admin_Backup {
 					$tot['local_b'] += (int) $it['local']['bytes'];
 				}
 			}
-			$open = $first || ! $drive_only;
-			$date = Ui::short_date( Backup_Job::id_time( (string) $gid ) );
-			if ( ! $has_full ) {
-				/* translators: %s: date of the full backup */
-				$label = sprintf( __( 'Daily backups for the full backup of %s', 'bck-mcp' ), $date );
-			} elseif ( $days ) {
-				/* translators: 1: date of the full backup, 2: number of daily backups */
-				$label = sprintf( _n( 'Full backup of %1$s with %2$s daily backup', 'Full backup of %1$s with %2$s daily backups', $days, 'bck-mcp' ), $date, number_format_i18n( $days ) );
+			$open  = $first || ! $drive_only;
+			$start = Backup_Job::id_time( (string) $gid );
+			$count = count( $list );
+			if ( $has_full ) {
+				/* translators: %s: weekday and date of the full backup, e.g. Sun 11/22 */
+				$label = sprintf( __( 'Week from %s', 'bck-mcp' ), wp_date( 'D', $start ) . ' ' . Ui::short_date( $start ) );
 			} else {
 				/* translators: %s: date of the full backup */
-				$label = sprintf( __( 'Full backup of %s', 'bck-mcp' ), $date );
+				$label = sprintf( __( 'Daily backups for the full backup of %s', 'bck-mcp' ), Ui::short_date( $start ) );
 			}
 			if ( $drive_only ) {
-				/* translators: %s: size, e.g. 1.2 GB */
-				$sub = sprintf( __( '%s in total, only in Google Drive', 'bck-mcp' ), Selftest::size( $bytes ) );
+				/* translators: 1: number of backups, 2: size, e.g. 1.2 GB */
+				$sub = sprintf( _n( '%1$s backup · %2$s in total · only in Google Drive', '%1$s backups · %2$s in total · only in Google Drive', $count, 'bck-mcp' ), number_format_i18n( $count ), Selftest::size( $bytes ) );
 			} else {
-				/* translators: %s: size, e.g. 1.2 GB */
-				$sub = sprintf( __( '%s in total', 'bck-mcp' ), Selftest::size( $bytes ) );
+				/* translators: 1: number of backups, 2: size, e.g. 1.2 GB */
+				$sub = sprintf( _n( '%1$s backup · %2$s in total', '%1$s backups · %2$s in total', $count, 'bck-mcp' ), number_format_i18n( $count ), Selftest::size( $bytes ) );
 			}
 			$h .= '<tbody class="bck-group"' . ( $open ? '' : ' data-closed="1"' ) . '>'
-				. '<tr class="bck-group-head"><td colspan="6"><button type="button" class="bck-group-toggle" aria-expanded="' . ( $open ? 'true' : 'false' ) . '">'
+				. '<tr class="bck-group-head"><td colspan="5"><button type="button" class="bck-group-toggle" aria-expanded="' . ( $open ? 'true' : 'false' ) . '">'
 				. '<span class="dashicons dashicons-arrow-' . ( $open ? 'down' : 'right' ) . '-alt2" aria-hidden="true"></span>' . esc_html( $label ) . '</button>'
 				. '<span class="bck-group-sub">' . esc_html( $sub ) . '</span></td></tr>';
 			foreach ( $list as $it ) {
@@ -575,7 +537,8 @@ class Admin_Backup {
 	}
 
 	/**
-	 * One row of the backup table.
+	 * One backup in the table: a short row (when, kind, size, state, download) and below it a
+	 * folded row with everything else: content, duration, name, where it is, delete.
 	 *
 	 * @param array      $it        Item: id, kind, base_id, time, local, rec.
 	 * @param array|null $run       Run of this backup from the run log.
@@ -589,36 +552,37 @@ class Admin_Backup {
 		$k    = $b ? $b['header'] : null;
 		$l    = $b ? (array) $b['run_stats'] : array();
 		$part = $run && is_array( $run['backup'] ) ? $run['backup'] : array();
+		$when = '<span class="bck-when">' . esc_html( Ui::day_short_date_time( (int) $it['time'] ) ) . '</span>';
 		if ( $b && ! $k ) {
-			return '<tr><td><code class="bck-sub">' . esc_html( $id ) . '</code></td><td colspan="4">' . self::chip( 'bad', _x( 'Incomplete', 'status chip', 'bck-mcp' ) ) . ' ' . esc_html__( 'no header.json, interrupted', 'bck-mcp' ) . '</td>'
+			return '<tr><td>' . $when . '<code class="bck-sub">' . esc_html( $id ) . '</code></td><td colspan="3">' . self::chip( 'bad', _x( 'Incomplete', 'status chip', 'bck-mcp' ) ) . ' ' . esc_html__( 'no header.json, interrupted', 'bck-mcp' ) . '</td>'
 				. '<td class="bck-row-actions"><div class="bck-row-buttons">' . self::delete_button( $id, false ) . '</div></td></tr>';
 		}
 
-		// Backup: time, folder name, notes, an older key.
-		$fp   = $k ? (string) $k['fingerprint'] : ( $rec ? (string) $rec['fingerprint'] : '' );
-		$cell = '<span class="bck-when">' . esc_html( self::day_time( $it['time'] ) ) . '</span>'
-			. ( 'full' === $it['kind'] ? ' <span class="bck-tag bck-tag-full">' . esc_html__( 'Full backup', 'bck-mcp' ) . '</span>' : '' )
-			. '<code class="bck-sub">' . esc_html( $id ) . '</code>';
-		if ( '' !== $fp && '' !== $active_fp && $fp !== $active_fp ) {
-			/* translators: %s: key ID, e.g. MRM2-QBWM */
-			$cell .= '<span class="bck-sub">' . self::chip( 'info', sprintf( __( 'Key %s', 'bck-mcp' ), $fp ) ) . '</span>';
+		// The short row.
+		$bytes = (int) ( $b ? $b['bytes'] : $rec['bytes'] );
+		$box   = 'bck-bd-' . sanitize_html_class( $id );
+		$act   = '<button type="button" class="bck-link-button bck-detail-toggle" aria-expanded="false" aria-controls="' . esc_attr( $box ) . '">' . esc_html_x( 'Details', 'backup row', 'bck-mcp' ) . '</button>';
+		if ( $b ) {
+			$act .= '<button type="button" class="button" data-download="' . esc_attr( $id ) . '" data-name="' . esc_attr( $id ) . '" data-kind="' . esc_attr( $it['kind'] ) . '" data-base-id="' . esc_attr( $it['base_id'] ) . '"><span class="dashicons dashicons-download" aria-hidden="true"></span>' . esc_html__( 'Download', 'bck-mcp' ) . '</button>';
 		}
-		if ( ! empty( $l['warning_count'] ) ) {
-			$wn = (int) $l['warning_count'];
-			/* translators: %s: number of warnings */
-			$cell .= '<details class="bck-warn"><summary>' . esc_html( sprintf( _n( '%s warning', '%s warnings', $wn, 'bck-mcp' ), number_format_i18n( $wn ) ) ) . '</summary><ul><li>' . implode( '</li><li>', array_map( 'esc_html', (array) $l['warnings'] ) ) . '</li></ul></details>';
-		}
+		$row = '<tr class="bck-backup-row">'
+			. '<td>' . $when . '</td>'
+			. '<td>' . esc_html( self::kind_label( $it['kind'] ) ) . '</td>'
+			. '<td class="bck-nowrap">' . esc_html( Selftest::size( $bytes ) ) . '</td>'
+			. '<td>' . self::state_cell( $b, $rec ) . '</td>'
+			. '<td class="bck-row-actions"><div class="bck-row-buttons">' . $act . '</div></td>'
+			. '</tr>';
 
-		// Content.
+		// Details: content.
+		$facts = array();
 		$files = isset( $l['files'] ) ? (int) $l['files'] : ( isset( $part['files'] ) ? (int) $part['files'] : null );
 		$fsize = isset( $l['bytes'] ) ? (int) $l['bytes'] : ( isset( $part['bytes'] ) ? (int) $part['bytes'] : 0 );
 		$gone  = isset( $l['deleted'] ) ? (int) $l['deleted'] : ( isset( $part['deleted'] ) ? (int) $part['deleted'] : 0 );
-		$main  = '-';
+		$subs  = array();
 		if ( null !== $files ) {
 			/* translators: 1: number of files, 2: size, e.g. 1.2 GB */
-			$main = sprintf( esc_html( _n( '%1$s file, %2$s', '%1$s files, %2$s', $files, 'bck-mcp' ) ), esc_html( number_format_i18n( $files ) ), '<span class="bck-nobreak">' . esc_html( Selftest::size( $fsize ) ) . '</span>' );
+			$subs[] = sprintf( _n( '%1$s file, %2$s', '%1$s files, %2$s', $files, 'bck-mcp' ), number_format_i18n( $files ), Selftest::size( $fsize ) );
 		}
-		$subs = array();
 		if ( 'daily' === $it['kind'] && $gone ) {
 			/* translators: %s: number of deleted files */
 			$subs[] = sprintf( __( '%s deleted', 'bck-mcp' ), number_format_i18n( $gone ) );
@@ -628,46 +592,78 @@ class Admin_Backup {
 			/* translators: 1: number of database tables, 2: size of the SQL dump, e.g. 12 MB */
 			$subs[] = sprintf( _n( '%1$s table, %2$s SQL', '%1$s tables, %2$s SQL', $tables, 'bck-mcp' ), number_format_i18n( $tables ), Selftest::size( (int) $l['sql_bytes'] ) );
 		}
-		$content = $main . ( $subs ? '<span class="bck-sub">' . esc_html( implode( ' · ', $subs ) ) . '</span>' : '' );
+		if ( $subs ) {
+			$facts[] = array( _x( 'Content', 'column', 'bck-mcp' ), esc_html( implode( ' · ', $subs ) ) );
+		}
 
-		// Encrypted.
+		// Details: encrypted size and number of files.
 		$count = $b ? count( (array) $k['parts'] ) : max( 0, count( (array) $rec['parts'] ) - 1 );
 		/* translators: %s: number of files */
-		$enc = esc_html( Selftest::size( (int) ( $b ? $b['bytes'] : $rec['bytes'] ) ) ) . '<span class="bck-sub">' . esc_html( sprintf( _n( '%s file', '%s files', $count, 'bck-mcp' ), number_format_i18n( $count ) ) ) . '</span>';
+		$facts[] = array( _x( 'Encrypted', 'column', 'bck-mcp' ), esc_html( Selftest::size( $bytes ) . ' · ' . sprintf( _n( '%s file', '%s files', $count, 'bck-mcp' ), number_format_i18n( $count ) ) ) );
 
-		// Duration.
+		// Details: duration of the backup and of the upload.
 		$duration = isset( $l['duration'] ) ? (float) $l['duration'] : ( isset( $part['duration'] ) ? (float) $part['duration'] : null );
 		$steps    = isset( $l['steps'] ) ? (int) $l['steps'] : ( isset( $part['steps'] ) ? (int) $part['steps'] : 0 );
-		$dur      = '-';
+		$dur      = array();
 		if ( null !== $duration && $steps ) {
 			/* translators: 1: duration, e.g. 4 min 12 s, 2: number of steps */
-			$dur = esc_html( sprintf( _n( '%1$s, %2$s step', '%1$s, %2$s steps', $steps, 'bck-mcp' ), Selftest::secs( $duration ), number_format_i18n( $steps ) ) );
+			$dur[] = sprintf( _n( '%1$s, %2$s step', '%1$s, %2$s steps', $steps, 'bck-mcp' ), Selftest::secs( $duration ), number_format_i18n( $steps ) );
 		} elseif ( null !== $duration ) {
-			$dur = esc_html( Selftest::secs( $duration ) );
+			$dur[] = Selftest::secs( $duration );
 		}
 		if ( $rec && isset( $rec['duration'] ) ) {
 			/* translators: %s: duration of the upload, e.g. 2 min 5 s */
-			$dur .= '<span class="bck-sub">' . esc_html( sprintf( __( 'Upload %s', 'bck-mcp' ), Selftest::secs( (float) $rec['duration'] ) ) ) . '</span>';
+			$dur[] = sprintf( __( 'Upload %s', 'bck-mcp' ), Selftest::secs( (float) $rec['duration'] ) );
+		}
+		if ( $dur ) {
+			$facts[] = array( _x( 'Duration', 'column', 'bck-mcp' ), esc_html( implode( ' · ', $dur ) ) );
 		}
 
-		// Download in front, delete as a small icon with space on the far right, so no click
-		// misses. Backups only in Google Drive have nothing here: their link is under Location.
-		$act = '';
+		// Details: the name, an older key, where the backup is.
+		$facts[] = array( _x( 'Name', 'backup detail', 'bck-mcp' ), '<code>' . esc_html( $id ) . '</code>' );
+		$fp      = $k ? (string) $k['fingerprint'] : ( $rec ? (string) $rec['fingerprint'] : '' );
+		if ( '' !== $fp && '' !== $active_fp && $fp !== $active_fp ) {
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			$facts[] = array( _x( 'Key', 'backup detail', 'bck-mcp' ), esc_html( sprintf( __( '%s, an older key. Its key line opens this backup.', 'bck-mcp' ), $fp ) ) );
+		}
+		$facts[] = array( _x( 'Location', 'column', 'bck-mcp' ), self::places_cell( $b, $rec ) );
+
+		$dl = '';
+		foreach ( $facts as $f ) {
+			$dl .= '<div><dt>' . esc_html( $f[0] ) . '</dt><dd>' . $f[1] . '</dd></div>';
+		}
+		$more = '';
+		if ( ! empty( $l['warning_count'] ) ) {
+			$wn = (int) $l['warning_count'];
+			/* translators: %s: number of warnings */
+			$more .= '<details class="bck-warn"><summary>' . esc_html( sprintf( _n( '%s warning', '%s warnings', $wn, 'bck-mcp' ), number_format_i18n( $wn ) ) ) . '</summary><ul><li>' . implode( '</li><li>', array_map( 'esc_html', (array) $l['warnings'] ) ) . '</li></ul></details>';
+		}
 		if ( $b ) {
-			$act = '<div class="bck-row-buttons">'
-				. '<button type="button" class="button" data-download="' . esc_attr( $id ) . '" data-name="' . esc_attr( $id ) . '" data-kind="' . esc_attr( $it['kind'] ) . '" data-base-id="' . esc_attr( $it['base_id'] ) . '"><span class="dashicons dashicons-download" aria-hidden="true"></span>' . esc_html__( 'Download', 'bck-mcp' ) . '</button>'
-				. self::delete_button( $id, (bool) $rec )
-				. '</div>';
+			$more .= '<div class="bck-actions"><button type="button" class="button bck-button-danger" data-delete="' . esc_attr( $id ) . '" data-name="' . esc_attr( $id ) . '" data-drive="' . ( $rec ? '1' : '0' ) . '">' . esc_html__( 'Delete on the server', 'bck-mcp' ) . '</button></div>';
 		}
+		return $row . '<tr class="bck-backup-detail" id="' . esc_attr( $box ) . '" hidden><td colspan="5"><dl class="bck-hub-facts">' . $dl . '</dl>' . $more . '</td></tr>';
+	}
 
-		return '<tr>'
-			. '<td>' . $cell . '</td>'
-			. '<td>' . $content . '</td>'
-			. '<td class="bck-nowrap">' . $enc . '</td>'
-			. '<td class="bck-nowrap">' . $dur . '</td>'
-			. '<td class="bck-places-cell">' . self::places_cell( $b, $rec ) . '</td>'
-			. '<td class="bck-row-actions">' . $act . '</td>'
-			. '</tr>';
+	/**
+	 * Column "State": is the backup safe in Google Drive.
+	 *
+	 * @param array|null $b   Local backup.
+	 * @param array|null $rec Entry in the Drive index.
+	 * @return string HTML.
+	 */
+	private static function state_cell( $b, $rec ) {
+		if ( $rec ) {
+			$c = isset( $rec['check'] ) ? (array) $rec['check'] : array();
+			if ( isset( $c['status'] ) && 'ok' !== $c['status'] ) {
+				return self::chip( 'bad', __( 'problem in Google Drive', 'bck-mcp' ) ) . ( isset( $c['text'] ) && '' !== (string) $c['text'] ? '<span class="bck-sub">' . esc_html( (string) $c['text'] ) . '</span>' : '' );
+			}
+			return self::chip( 'ok', __( 'checked in Google Drive', 'bck-mcp' ) );
+		}
+		$d = $b ? $b['drive'] : array( 'status' => '' );
+		if ( 'partial' === $d['status'] ) {
+			return self::chip( 'warn', __( 'upload incomplete', 'bck-mcp' ) );
+		}
+		return self::chip( 'info', __( 'only on the server', 'bck-mcp' ) );
 	}
 
 	/**
@@ -768,11 +764,12 @@ class Admin_Backup {
 	}
 
 	/**
-	 * The newest runs. A scheduled run that started late says when it was planned.
+	 * The newest runs, shown on the page "Diagnostics". A scheduled run that started late says
+	 * when it was planned.
 	 *
 	 * @return string
 	 */
-	private static function runs_html() {
+	public static function runs_html() {
 		$runs = Runs::latest( 10 );
 		if ( ! $runs ) {
 			return '<p class="bck-empty">' . esc_html__( 'No run logged yet.', 'bck-mcp' ) . '</p>';

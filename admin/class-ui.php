@@ -89,6 +89,16 @@ class Ui {
 	}
 
 	/**
+	 * Weekday, short date and time, e.g. "Sat 11/21 01:42".
+	 *
+	 * @param int $time Timestamp.
+	 * @return string
+	 */
+	public static function day_short_date_time( $time ) {
+		return wp_date( 'D ', (int) $time ) . self::short_date_time( $time );
+	}
+
+	/**
 	 * Small state chip.
 	 *
 	 * @param string $status ok | busy | warn | bad | info.

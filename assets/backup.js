@@ -1,5 +1,5 @@
 /**
- * bck-mcp - page "Backups" (backup, upload, download, delete, weeks that fold open), key,
+ * bck-mcp - page "Backups" (back up now, upload, download, delete, weeks and details that fold open), key,
  * schedule and the waiting time of updates on the page "Settings", the key line check, opening
  * a backup as a test and the check in Google Drive on the page "Restore", and the
  * interrupted-step test on the page "Diagnostics".
@@ -263,7 +263,7 @@
 		var cancel = $('bck-job-cancel');
 		progress.hidden = false;
 		if (cancel) { cancel.hidden = false; }
-		Array.prototype.forEach.call(document.querySelectorAll('[data-backup], [data-download], [data-delete], #bck-verify-open, #bck-upload-start'), function (b) { b.disabled = true; });
+		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start'), function (b) { b.disabled = true; });
 		var kill = $('bck-test-kill');
 		if (kill) { kill.disabled = false; }
 
@@ -498,6 +498,63 @@
 		}
 	}
 
+	/*
+	 * "Back up now": the same dialog as on the page "All sites" of a hub. The daily backup is
+	 * the recommended choice; without a full backup there is nothing it could build on, so the
+	 * first backup is a full one.
+	 */
+	function startDialog(btn) {
+		var hasFull = btn.getAttribute('data-full') === '1';
+		var daily = hasFull
+			? '<label class="bck-hub-opt"><input type="radio" name="bck-kind" value="daily" checked>' +
+				'<span class="bck-hub-opt-text"><span><strong>' + esc(__('Daily backup', 'bck-mcp')) + '</strong> ' + esc(__('(recommended)', 'bck-mcp')) + '</span><small>' + esc(__('Backs up everything that is new or changed since the last full backup. Usually takes a few minutes.', 'bck-mcp')) + '</small></span></label>'
+			: '';
+		window.bckDialog({
+			/* translators: %s: site address, e.g. my-site.com */
+			title: sprintf(__('Start backup for %s', 'bck-mcp'), btn.getAttribute('data-label') || ''),
+			html: daily +
+				'<label class="bck-hub-opt"><input type="radio" name="bck-kind" value="full"' + (hasFull ? '' : ' checked') + '>' +
+				'<span class="bck-hub-opt-text"><span><strong>' + esc(__('Full backup', 'bck-mcp')) + '</strong></span><small>' + esc(hasFull ? __('Backs up the whole site. Takes as long as on Sundays.', 'bck-mcp') : __('Backs up the whole site. The first backup is always a full backup.', 'bck-mcp')) + '</small></span></label>' +
+				'<p class="bck-dialog-meta">' + esc(__('You can close the page afterwards. The backup keeps running on the site and then goes to Google Drive.', 'bck-mcp')) + '</p>' +
+				'<p class="bck-dialog-error"></p>',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{
+					text: __('Start backup', 'bck-mcp'),
+					kind: 'primary',
+					onClick: function (d, b) {
+						var kind = d.body.querySelector('input[name="bck-kind"]:checked');
+						var error = d.body.querySelector('.bck-dialog-error');
+						b.disabled = true;
+						b.textContent = __('Starting …', 'bck-mcp');
+						error.textContent = '';
+						post('backup_start', { kind: kind ? kind.value : 'full' })
+							.then(function (s) {
+								d.close();
+								$('bck-job-progress').textContent = s.text || __('Started …', 'bck-mcp');
+								poll();
+							})
+							.catch(function (e) {
+								b.disabled = false;
+								b.textContent = __('Start backup', 'bck-mcp');
+								error.textContent = e.message;
+							});
+					}
+				}
+			]
+		});
+	}
+
+	/* Fold the details of one backup open and shut. */
+	function toggleDetail(button) {
+		var box = $(button.getAttribute('aria-controls'));
+		if (!box) {
+			return;
+		}
+		box.hidden = !box.hidden;
+		button.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+	}
+
 	/* Fold the weeks in the table open and shut. */
 	function toggleGroup(button) {
 		var body = button.closest('tbody');
@@ -550,14 +607,13 @@
 			verifyDialog(false);
 			return;
 		}
-		if (t.hasAttribute('data-backup')) {
-			t.disabled = true;
-			post('backup_start', { kind: t.getAttribute('data-backup') })
-				.then(function (s) {
-					$('bck-job-progress').textContent = s.text || __('Started …', 'bck-mcp');
-					poll();
-				})
-				.catch(function (err) { t.disabled = false; fail(_x('Backup not started', 'dialog title', 'bck-mcp'))(err); });
+		if (t.id === 'bck-backup-now') {
+			startDialog(t);
+			return;
+		}
+		var more = t.closest('.bck-detail-toggle');
+		if (more) {
+			toggleDetail(more);
 			return;
 		}
 		if (t.id === 'bck-job-cancel') {

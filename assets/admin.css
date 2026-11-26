@@ -305,6 +305,23 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 /* One line that leads on to another page. */
 .bck-next-page { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
 
+/* Page "Backups": below the sentence what is going on and what to do, the line that names the
+   hub, and the folded details of one backup. */
+.bck-state-box { display: flex; flex-direction: column; gap: 10px; }
+.bck-status-panel { padding: 16px 20px; background: var(--bck-paper); border: 1px solid var(--bck-hairline); border-radius: 8px; }
+.bck-hub-panel ul { margin: 0 0 0 20px; padding: 0; list-style: disc; }
+.bck-hub-panel ul li { margin: 0 0 4px; }
+.bck-wrap .bck-linked { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
+.bck-table tr.bck-backup-row > td { vertical-align: middle; }
+.bck-detail-toggle { font-size: 13px; font-weight: 400; }
+.bck-detail-toggle[aria-expanded="true"] { color: var(--bck-ink); }
+.bck-table tr.bck-backup-detail > td, .bck-table tbody tr.bck-backup-detail:hover > td { padding-top: 14px; padding-bottom: 16px; background: var(--bck-sunken); white-space: normal; }
+.bck-backup-detail .bck-hub-facts { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.bck-backup-detail .bck-actions, .bck-backup-detail .bck-warn { margin-top: 12px; }
+.bck-backups td .bck-sub { white-space: normal; }
+.bck-wrap .button.bck-button-danger { color: var(--bck-danger); border-color: #fecaca; background: var(--bck-paper); }
+.bck-wrap .button.bck-button-danger:hover, .bck-wrap .button.bck-button-danger:focus { color: var(--bck-danger-deep); border-color: var(--bck-danger); background: var(--bck-red-tint); }
+
 /* Switch: outlined when off, filled when on, so both positions are clear without colour */
 .bck-toggle-form { margin: 0; }
 .bck-toggle { position: relative; display: inline-flex; align-items: center; gap: 16px; cursor: pointer; }

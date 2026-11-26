@@ -2,6 +2,15 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.6 - 2026-11-26
+
+- Backups: one sentence on top says whether the website is backed up, when the last backup was confirmed in Google Drive and when the next one is due; it replaces the four status cards. With a problem, "What is going on?" and "What you can do" stand below it, as on the page All sites.
+- Backups: shorter rows with date, kind, size, state and "Download". Content, duration, name, location and "Delete on the server" fold open under "Details". The weeks are headed "Week from ...".
+- Backups: one button "Back up now" with the same dialog as on the hub; it recommends the daily backup. The two buttons that started at once are gone.
+- "Recent runs" moved from Backups to Diagnostics.
+- A site that belongs to a hub names the hub in one line on the page Backups. The notice on top of every page only appears while a new key of the hub waits to be accepted.
+- Fixed: on the page Settings, the "Copy" buttons for the cron job address and line copied the wrong text.
+
 ## 0.8.5 - 2026-11-26
 
 - New page "Restore": everything for the day the website fails, in one place. It lists what is needed then (the Google account with the backups, the key line, the rescue page, the emergency sheet) and what can be checked beforehand: "Open a backup as a test" (so far "Test decryption" under Diagnostics) and "Check backups in Google Drive" (so far on the page Backups). Each check shows when it last ran and what came out; a backup that was never opened as a test is marked.

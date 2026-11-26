@@ -60,31 +60,6 @@
 		return num(Math.round(bytes / 1048576 * 10) / 10) + ' MB';
 	}
 
-	/* Copy buttons: text to the clipboard, otherwise select the value. */
-	function copy(button) {
-		var text = button.getAttribute('data-copy');
-		var done = function () {
-			var label = button.textContent;
-			button.textContent = __('Copied', 'bck-mcp');
-			setTimeout(function () { button.textContent = label; }, 1500);
-		};
-		var fallback = function () {
-			var code = button.parentNode.querySelector('code');
-			if (code) {
-				var range = document.createRange();
-				range.selectNodeContents(code);
-				var sel = window.getSelection();
-				sel.removeAllRanges();
-				sel.addRange(range);
-			}
-		};
-		if (navigator.clipboard && navigator.clipboard.writeText) {
-			navigator.clipboard.writeText(text).then(done).catch(fallback);
-		} else {
-			fallback();
-		}
-	}
-
 	/* Test upload: start, then chunk by chunk to the end. Returns a promise that ends with the
 	   state ({ state: ok | bad, error }); "Run all quick tests" in admin.js waits for it.
 	   quiet: show no error dialog, the caller reports the result. */
@@ -182,11 +157,6 @@
 	}
 
 	document.addEventListener('click', function (e) {
-		var copyButton = e.target.closest('[data-copy]');
-		if (copyButton) {
-			copy(copyButton);
-			return;
-		}
 		if (e.target.id === 'bck-probe') {
 			runProbe(e.target);
 			return;
