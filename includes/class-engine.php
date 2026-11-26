@@ -2,7 +2,7 @@
 /**
  * Step engine.
  *
- * Every piece of work (backup, upload, test decryption) runs as a job in short steps: at most
+ * Every piece of work (backup, upload, test decryption, restore) runs as a job in short steps: at most
  * BUDGET seconds wall time and CPU_BUDGET seconds CPU time, well below the limit of about 60 s
  * CPU at which many hosts end a request. After each step the job state is saved. A lock
  * prevents two steps from running at the same time; a step that was killed releases the lock
@@ -89,6 +89,9 @@ class Engine {
 		}
 		if ( 'upload' === $type ) {
 			return Upload_Job::class;
+		}
+		if ( 'restore' === $type ) {
+			return Restore_Job::class;
 		}
 		throw new \RuntimeException( __( 'Unknown job type.', 'bck-mcp' ) );
 	}

@@ -33,7 +33,7 @@ class Workdir {
 	 *
 	 * @var int
 	 */
-	const README_VERSION = 3;
+	const README_VERSION = 4;
 
 	/**
 	 * Folder name, random per installation, e.g. bck-mcp-3f9c0a1b2c3d4e5f.
@@ -228,7 +228,10 @@ class Workdir {
 			. "              are kept in Google Drive only.\n"
 			. "in-progress/  The backup being made right now. It moves to backups/ when it is\n"
 			. "              finished.\n"
-			. "diagnostics/  Test files of the \"Diagnostics\" page. Every test cleans up afterwards.\n\n"
+			. "diagnostics/  Test files of the \"Diagnostics\" page. Every test cleans up afterwards.\n"
+			. "restore/      A backup prepared on the page \"Restore\": its unpacked files in files/.\n"
+			. "              These are plain files of the site, not encrypted. \"Discard\" on that\n"
+			. "              page removes the folder.\n\n"
 			. "In a backup folder:\n"
 			. "  header.json      Kind, date, checksums of all parts, fingerprint of the key and\n"
 			. "                   the sealed data key. Only this file makes a backup valid.\n"

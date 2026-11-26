@@ -978,6 +978,57 @@ class Google {
 	}
 
 	/**
+	 * Download a piece of a file the plugin uploaded (the restore fetches backups this way).
+	 *
+	 * @param string $file_id File id in Google Drive.
+	 * @param int    $offset  First byte.
+	 * @param int    $length  Number of bytes.
+	 * @return string The bytes; fewer than asked for at the end of the file.
+	 * @throws \RuntimeException On failure; the code is E_NET when Google is not reachable, else the HTTP code.
+	 */
+	public static function download( $file_id, $offset, $length ) {
+		$offset = max( 0, (int) $offset );
+		$length = max( 1, (int) $length );
+		$args   = array(
+			'method'      => 'GET',
+			'timeout'     => 60,
+			'redirection' => 0,
+			'decompress'  => false,
+			'headers'     => array(
+				'Authorization'   => 'Bearer ' . self::access_token(),
+				'Range'           => 'bytes=' . $offset . '-' . ( $offset + $length - 1 ),
+				'Accept-Encoding' => 'identity',
+			),
+		);
+		$res    = wp_remote_request( self::API . '/files/' . rawurlencode( (string) $file_id ) . '?alt=media', $args );
+		if ( ! is_wp_error( $res ) && in_array( (int) wp_remote_retrieve_response_code( $res ), array( 301, 302, 303, 307, 308 ), true ) ) {
+			// Google may hand the content out from another host; that address needs no sign-in.
+			$to = (string) wp_remote_retrieve_header( $res, 'location' );
+			if ( 0 === strpos( $to, 'https://' ) ) {
+				unset( $args['headers']['Authorization'] );
+				$res = wp_remote_request( $to, $args );
+			}
+		}
+		if ( is_wp_error( $res ) ) {
+			/* translators: %s: error message of the request */
+			throw new \RuntimeException( sprintf( __( 'Google is not reachable: %s', 'bck-mcp' ), $res->get_error_message() ), self::E_NET );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		$body = (string) wp_remote_retrieve_body( $res );
+		if ( 200 !== $code && 206 !== $code ) {
+			$data   = json_decode( $body, true );
+			$data   = is_array( $data ) ? $data : array();
+			$reason = isset( $data['error']['errors'][0]['reason'] ) ? (string) $data['error']['errors'][0]['reason'] : '';
+			if ( 403 === $code && in_array( $reason, array( 'rateLimitExceeded', 'userRateLimitExceeded' ), true ) ) {
+				$code = 429; // Too many requests: worth a retry after a pause.
+			}
+			throw new \RuntimeException( self::api_error_text( $code, $data ), $code );
+		}
+		// 200: the range was ignored and the whole file came.
+		return 200 === $code ? (string) substr( $body, $offset, $length ) : $body;
+	}
+
+	/**
 	 * Escape a value for a Drive query string literal.
 	 *
 	 * @param string $value Value.

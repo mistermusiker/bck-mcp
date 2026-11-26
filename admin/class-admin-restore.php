@@ -10,6 +10,10 @@
  * Drive is asked by Upload_Job::check. The rescue page and the emergency sheet are handed out
  * by Admin_Rescue.
  *
+ * Section "Put a backup back" is the first part of the restore: Restore_Job fetches a backup,
+ * checks it and puts its files and its database next to the website. The website itself is not
+ * changed yet.
+ *
  * @package BCK_MCP
  */
 
@@ -30,6 +34,202 @@ class Admin_Restore {
 	 * Hooks (the page itself is registered by Admin::menu).
 	 */
 	public static function init() {
+		foreach ( array( 'restore_start', 'restore_discard' ) as $a ) {
+			add_action( 'wp_ajax_bck_mcp_' . $a, array( __CLASS__, 'ajax_' . $a ) );
+		}
+	}
+
+	/**
+	 * Answer an AJAX call of the page: nonce, capability, then the callback as JSON.
+	 *
+	 * @param callable $fn Callback returning data.
+	 */
+	private static function answer( $fn ) {
+		check_ajax_referer( Admin_Backup::NONCE );
+		if ( ! current_user_can( Admin::CAP ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this.', 'bck-mcp' ) ), 403 );
+		}
+		try {
+			wp_send_json_success( $fn() );
+		} catch ( \Throwable $e ) {
+			wp_send_json_error( array( 'message' => $e->getMessage() ), 400 );
+		}
+	}
+
+	/**
+	 * Start preparing a backup. The key line is used once and not stored.
+	 */
+	public static function ajax_restore_start() {
+		self::answer(
+			function () {
+				// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in answer().
+				$id    = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
+				$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : '';
+				$line  = isset( $_POST['line'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['line'] ) ) ) : '';
+				// phpcs:enable
+				Restore_Job::start( $id, $scope, $line );
+				return Engine::status();
+			}
+		);
+	}
+
+	/**
+	 * Discard what is prepared.
+	 */
+	public static function ajax_restore_discard() {
+		self::answer(
+			function () {
+				Restore_Job::discard();
+				return array( 'ok' => true );
+			}
+		);
+	}
+
+	/**
+	 * Names of the three scopes.
+	 *
+	 * @return array scope => name.
+	 */
+	private static function scopes() {
+		return array(
+			'all'   => _x( 'Everything', 'restore scope', 'bck-mcp' ),
+			'db'    => _x( 'Database only', 'restore scope', 'bck-mcp' ),
+			'files' => _x( 'Files only', 'restore scope', 'bck-mcp' ),
+		);
+	}
+
+	/**
+	 * Day, time and kind of a backup, e.g. "Thu 26.11. 18:40, daily backup".
+	 *
+	 * @param string $id Backup id.
+	 * @return string
+	 */
+	private static function backup_name( $id ) {
+		$kind = 'full' === Backup_Job::kind_of( $id ) ? __( 'Full backup', 'bck-mcp' ) : __( 'Daily backup', 'bck-mcp' );
+		return Ui::day_short_date_time( Backup_Job::id_time( $id ) ) . ', ' . $kind;
+	}
+
+	/**
+	 * Section "Put a backup back": what is prepared next to the website, and the button that
+	 * prepares a backup. One row, in one of four states: nothing, running, ready, failed.
+	 *
+	 * @param array $job Engine status.
+	 * @return string HTML.
+	 */
+	private static function run_section( $job ) {
+		$mine    = isset( $job['type'] ) && 'restore' === $job['type'];
+		$running = 'running' === $job['status'];
+		$state   = Restore_Job::state();
+		$choices = Restore_Job::choices();
+		$actions = '';
+
+		if ( $running && $mine ) {
+			$html    = '<p class="bck-progress" id="bck-job-progress">' . esc_html( (string) $job['text'] ) . '</p>'
+				. '<span class="bck-sub">' . esc_html__( 'You can leave this page; the job goes on. Nothing is changed on the website.', 'bck-mcp' ) . '</span>';
+			$actions = '<button type="button" class="button" id="bck-restore-cancel">' . esc_html__( 'Cancel', 'bck-mcp' ) . '</button>';
+		} elseif ( $state ) {
+			$scopes = self::scopes();
+			$scope  = isset( $scopes[ $state['scope'] ] ) ? $scopes[ $state['scope'] ] : (string) $state['scope'];
+			$html   = Ui::chip( 'ok', _x( 'ready', 'prepared restore', 'bck-mcp' ) ) . ' '
+				/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything */
+				. '<strong>' . esc_html( sprintf( __( '%1$s, scope: %2$s', 'bck-mcp' ), self::backup_name( (string) $state['target'] ), $scope ) ) . '</strong>';
+			if ( 'db' !== $state['scope'] ) {
+				$html .= '<span class="bck-sub">' . sprintf(
+					/* translators: 1: number of files, 2: size, e.g. 2.1 GB, 3: folder */
+					esc_html( _n( '%1$s file, %2$s, lies unpacked in the working folder under %3$s.', '%1$s files, %2$s, lie unpacked in the working folder under %3$s.', (int) $state['files'], 'bck-mcp' ) ),
+					esc_html( number_format_i18n( (int) $state['files'] ) ),
+					esc_html( Selftest::size( (int) $state['bytes'] ) ),
+					'<code>restore/files</code>'
+				) . '</span>';
+			}
+			if ( 'files' !== $state['scope'] ) {
+				$html .= '<span class="bck-sub">' . sprintf(
+					/* translators: 1: number of tables, 2: size of the SQL, e.g. 115 MB, 3: table prefix */
+					esc_html( _n( '%1$s table, %2$s SQL, lies in the database under the prefix %3$s.', '%1$s tables, %2$s SQL, lie in the database under the prefix %3$s.', (int) $state['tables'], 'bck-mcp' ) ),
+					esc_html( number_format_i18n( (int) $state['tables'] ) ),
+					esc_html( Selftest::size( (int) $state['sql_bytes'] ) ),
+					'<code>' . esc_html( (string) $state['prefix'] ) . '</code>'
+				) . '</span>';
+			}
+			if ( ! empty( $state['skipped'] ) ) {
+				$html .= '<span class="bck-sub">' . esc_html(
+					sprintf(
+						/* translators: %s: number of files */
+						_n( '%s file was left out: its name cannot be unpacked safely.', '%s files were left out: their names cannot be unpacked safely.', (int) $state['skipped'], 'bck-mcp' ),
+						number_format_i18n( (int) $state['skipped'] )
+					)
+				) . '</span>';
+			}
+			if ( (int) $state['fetched'] > 0 ) {
+				/* translators: %s: size, e.g. 2.1 GB */
+				$html .= '<span class="bck-sub">' . esc_html( sprintf( __( '%s came from Google Drive.', 'bck-mcp' ), Selftest::size( (int) $state['fetched'] ) ) ) . '</span>';
+			}
+			$html .= '<span class="bck-sub">' . esc_html(
+				sprintf(
+					/* translators: 1: date and time, 2: duration, e.g. 4 min */
+					__( 'Nothing was changed on the website. Prepared on %1$s, took %2$s.', 'bck-mcp' ),
+					Ui::date_time( (int) $state['time'] ),
+					human_time_diff( 0, max( 1, (int) $state['duration'] ) )
+				)
+			) . '</span>';
+			$actions = '<button type="button" class="button bck-button-danger" id="bck-restore-discard"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>';
+		} else {
+			$html = '';
+			$left = ! $running && Restore_Job::leftovers();
+			if ( $mine && 'failed' === $job['status'] ) {
+				$html .= '<p class="bck-alert">' . esc_html(
+					sprintf(
+						/* translators: 1: date and time, 2: error message */
+						__( 'Preparing failed (%1$s): %2$s', 'bck-mcp' ),
+						Ui::date_time( (int) $job['updated'] ),
+						(string) $job['error']
+					)
+				) . ' ' . esc_html( $left ? __( 'The website is unchanged.', 'bck-mcp' ) : __( 'What was fetched and unpacked has been removed. The website is unchanged.', 'bck-mcp' ) ) . '</p>';
+			}
+			if ( $left ) {
+				$html .= '<p class="bck-alert">' . esc_html__( 'Files or tables of an earlier run are still there. “Discard” removes them.', 'bck-mcp' ) . '</p>';
+			}
+			$html .= esc_html__( 'Nothing is prepared.', 'bck-mcp' )
+				. '<span class="bck-sub">' . esc_html(
+					$choices
+						? __( 'Choose a backup and what to put back: everything, only the database or only the files.', 'bck-mcp' )
+						: __( 'There is no complete backup yet.', 'bck-mcp' )
+				) . '</span>';
+			$actions = ( $left ? '<button type="button" class="button bck-button-danger" id="bck-restore-discard">' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>' : '' )
+				. '<button type="button" class="button button-primary" id="bck-restore-open"' . ( $choices && ! $running ? '' : ' disabled' ) . '>' . esc_html__( 'Prepare a backup', 'bck-mcp' ) . '</button>';
+		}
+
+		return Ui::open( 'bck-restore-run', __( 'Put a backup back', 'bck-mcp' ) )
+			. Ui::lead( __( 'First part: the chosen backup is fetched, checked and unpacked next to the website. The website itself is not changed yet; switching over to the unpacked state comes with a later version.', 'bck-mcp' ) )
+			. Ui::rows( Ui::row( __( 'Prepared backup', 'bck-mcp' ), $html, $actions ) )
+			. Ui::close()
+			. self::run_template( $choices );
+	}
+
+	/**
+	 * Form of the dialog "Prepare a backup": the backup, the scope and the key line.
+	 *
+	 * @param array $choices Backups that can be put back.
+	 * @return string HTML.
+	 */
+	private static function run_template( $choices ) {
+		if ( ! $choices ) {
+			return '';
+		}
+		$h = '<template id="bck-restore-template"><p>' . esc_html__( 'The backup is fetched from Google Drive where it is no longer on the server, checked and unpacked next to the website. The website is not changed. The key line only opens the data keys of the backups needed and is not stored.', 'bck-mcp' ) . '</p>'
+			. '<table class="bck-fields bck-dialog-fields"><tr><th><label for="bck-restore-id">' . esc_html__( 'Backup', 'bck-mcp' ) . '</label></th><td><select id="bck-restore-id" class="bck-dialog-select">';
+		foreach ( $choices as $c ) {
+			$h .= '<option value="' . esc_attr( $c['id'] ) . '">' . esc_html( self::backup_name( $c['id'] ) . ', ' . ( $c['local'] ? __( 'on the server', 'bck-mcp' ) : __( 'from Google Drive', 'bck-mcp' ) ) ) . '</option>';
+		}
+		$h .= '</select><span class="bck-hint">' . esc_html__( 'A daily backup is put back together with its full backup.', 'bck-mcp' ) . '</span></td></tr>'
+			. '<tr><th><label for="bck-restore-scope">' . esc_html__( 'Scope', 'bck-mcp' ) . '</label></th><td><select id="bck-restore-scope" class="bck-dialog-select">';
+		foreach ( self::scopes() as $key => $label ) {
+			$h .= '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
+		}
+		$h .= '</select><span class="bck-hint">' . esc_html__( 'This needs free space on the server and in the database, about as much as the website itself.', 'bck-mcp' ) . '</span></td></tr>'
+			. '<tr><th><label for="bck-restore-line">' . esc_html__( 'Key line', 'bck-mcp' ) . '</label></th><td><input type="password" id="bck-restore-line" class="bck-dialog-input bck-mono" autocomplete="off" spellcheck="false" placeholder="bck_priv_…"></td></tr></table>'
+			. '<div class="bck-dialog-error" id="bck-restore-error"></div></template>';
+		return $h;
 	}
 
 	/**
@@ -125,6 +325,7 @@ class Admin_Restore {
 	 */
 	private static function check_section( $local, $job ) {
 		$running = 'running' === $job['status'];
+		$other   = $running && isset( $job['type'] ) && 'restore' === $job['type']; // Shown in its own section.
 
 		// Does a backup open with the key line?
 		$vr   = get_option( Verify_Job::OPTION_RESULT );
@@ -189,7 +390,7 @@ class Admin_Restore {
 		$rows = Ui::row( __( 'Can a backup be opened?', 'bck-mcp' ), $open, $open_button )
 			. Ui::row( __( 'Is everything in Google Drive?', 'bck-mcp' ), $drive, $drive_button );
 		return Ui::open( 'bck-restore-checks', __( 'Check beforehand', 'bck-mcp' ) )
-			. '<p class="bck-progress" id="bck-job-progress"' . ( $running ? '' : ' hidden' ) . '>' . esc_html( $running ? (string) $job['text'] : '' ) . '</p>'
+			. ( $other ? '' : '<p class="bck-progress" id="bck-job-progress"' . ( $running ? '' : ' hidden' ) . '>' . esc_html( $running ? (string) $job['text'] : '' ) . '</p>' )
 			. Ui::rows( $rows )
 			. Ui::close();
 	}
@@ -215,6 +416,7 @@ class Admin_Restore {
 		echo self::need_section();
 		echo self::check_section( $local, $job );
 		echo Admin_Backup::verify_template( $local );
+		echo self::run_section( $job );
 		// phpcs:enable
 		echo '</div>';
 	}

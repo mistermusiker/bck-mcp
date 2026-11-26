@@ -263,7 +263,7 @@
 		var cancel = $('bck-job-cancel');
 		progress.hidden = false;
 		if (cancel) { cancel.hidden = false; }
-		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start'), function (b) { b.disabled = true; });
+		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start, #bck-restore-open, #bck-restore-discard'), function (b) { b.disabled = true; });
 		var kill = $('bck-test-kill');
 		if (kill) { kill.disabled = false; }
 
@@ -623,6 +623,60 @@
 	}
 
 	/*
+	 * Restore, first part: choose the backup and the scope, paste the key line. The job fetches,
+	 * checks and unpacks the backup next to the website. Once it has started, the page is loaded
+	 * again and shows its progress in the row.
+	 */
+	function restoreDialog() {
+		var tpl = $('bck-restore-template');
+		if (!tpl) {
+			return;
+		}
+		var d = window.bckDialog({
+			title: __('Prepare a backup', 'bck-mcp'),
+			html: tpl.innerHTML,
+			wide: true,
+			sticky: true,
+			focus: '#bck-restore-line',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: _x('Prepare', 'restore', 'bck-mcp'), kind: 'primary', onClick: start }
+			]
+		});
+		var id = d.overlay.querySelector('#bck-restore-id');
+		var scope = d.overlay.querySelector('#bck-restore-scope');
+		var line = d.overlay.querySelector('#bck-restore-line');
+		line.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				start(d, d.button(1));
+			}
+		});
+		function start(dlg, btn) {
+			var err = dlg.overlay.querySelector('#bck-restore-error');
+			err.textContent = '';
+			if (!line.value.trim()) {
+				err.textContent = __('Please paste the key line.', 'bck-mcp');
+				line.focus();
+				return;
+			}
+			btn.disabled = true;
+			post('restore_start', { id: id.value, scope: scope.value, line: line.value })
+				.then(function () {
+					line.value = '';
+					dlg.close();
+					// The page then shows the row of the running job: progress and "Cancel".
+					location.reload();
+				})
+				.catch(function (e) {
+					btn.disabled = false;
+					err.textContent = e.message;
+					line.focus();
+				});
+		}
+	}
+
+	/*
 	 * "Back up now": the same dialog as on the page "All sites" of a hub. The daily backup is
 	 * the recommended choice; without a full backup there is nothing it could build on, so the
 	 * first backup is a full one.
@@ -798,6 +852,38 @@
 		}
 		if (t.id === 'bck-verify-open') {
 			verifyStartDialog();
+			return;
+		}
+		if (t.id === 'bck-restore-open') {
+			restoreDialog();
+			return;
+		}
+		if (t.id === 'bck-restore-cancel') {
+			window.bckConfirm({
+				title: __('Cancel preparing', 'bck-mcp'),
+				message: __('The job ends at its next step. What was fetched and unpacked so far is removed. The website stays as it is.', 'bck-mcp'),
+				confirmText: _x('Cancel preparing', 'button', 'bck-mcp'),
+				cancelText: __('Keep running', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					post('job_cancel').catch(fail(__('Cancelling is not possible', 'bck-mcp')));
+				}
+			});
+			return;
+		}
+		if (t.id === 'bck-restore-discard') {
+			window.bckConfirm({
+				title: __('Discard the prepared backup', 'bck-mcp'),
+				message: __('The unpacked files and the tables next to the website are removed. The website and the backups stay as they are.', 'bck-mcp'),
+				confirmText: _x('Discard', 'button', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					t.disabled = true;
+					post('restore_discard')
+						.then(function () { location.reload(); })
+						.catch(function (e) { t.disabled = false; fail(__('Discarding is not possible', 'bck-mcp'))(e); });
+				}
+			});
 			return;
 		}
 		var groupButton = t.closest('.bck-group-toggle');

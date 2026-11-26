@@ -34,6 +34,8 @@
 	--bck-shadow-lift: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
 	--bck-shadow-attention: 0 10px 15px -3px rgba(0, 0, 0, .1);
 	--bck-pad: 24px;
+	--bck-icon-sm: 16px; /* Dashicon inside a button */
+	--bck-icon: 18px;    /* Dashicon standing alone: icon button, arrow of a group */
 	max-width: 1100px;
 	display: flex;
 	flex-direction: column;
@@ -193,11 +195,11 @@
 .bck-row-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 24px; }
 .bck-wrap .bck-row-buttons .button { display: inline-flex; align-items: center; gap: 6px; }
 /* WordPress gives icons in buttons a line height of 30px; without its own line height the icon would sit too low. */
-.wp-core-ui .bck-row-buttons .button .dashicons, .wp-core-ui .bck-hub-buttons .button .dashicons, .wp-core-ui .bck-hub-panel-actions .button .dashicons, .wp-core-ui #bck-hub-add .dashicons { width: 16px; height: 16px; font-size: 16px; line-height: 16px; vertical-align: middle; }
+.wp-core-ui .bck-row-buttons .button .dashicons, .wp-core-ui .bck-hub-buttons .button .dashicons, .wp-core-ui .bck-hub-panel-actions .button .dashicons, .wp-core-ui #bck-hub-add .dashicons { width: var(--bck-icon-sm); height: var(--bck-icon-sm); font-size: var(--bck-icon-sm); line-height: var(--bck-icon-sm); vertical-align: middle; }
 .bck-icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--bck-ink-soft); cursor: pointer; transition: color .15s, background-color .15s, border-color .15s; }
-.bck-icon-button .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
+.bck-icon-button .dashicons { width: var(--bck-icon); height: var(--bck-icon); font-size: var(--bck-icon); line-height: var(--bck-icon); }
 .bck-icon-button.bck-icon-danger { color: var(--bck-danger); }
-.bck-icon-button.bck-icon-danger:hover { color: var(--bck-danger-deep); background: var(--bck-red-tint); border-color: #fecaca; }
+.bck-icon-button.bck-icon-danger:hover { color: var(--bck-danger-deep); background: var(--bck-red-tint); border-color: var(--bck-danger); }
 .bck-icon-button:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; }
 .bck-icon-button:disabled, .bck-icon-button:disabled:hover { opacity: .4; cursor: default; background: none; border-color: transparent; }
 
@@ -209,7 +211,7 @@
 a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size: 14px; vertical-align: -2px; }
 .bck-link-button { margin: 0; padding: 0; border: 0; background: none; color: var(--bck-admin-blue); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
 .bck-link-button:hover { color: var(--bck-admin-blue-deep); }
-.bck-link-button:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; border-radius: 2px; }
+.bck-link-button:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; border-radius: 4px; }
 .bck-places .bck-chip { margin-left: 4px; }
 
 /* Window "On the server": path and files */
@@ -240,7 +242,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-group-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600; color: var(--bck-ink); }
 .bck-group-toggle:hover { color: var(--bck-admin-blue); }
 .bck-group-toggle:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; border-radius: 4px; }
-.bck-group-toggle .dashicons { width: 18px; height: 18px; font-size: 18px; color: var(--bck-ink-soft); }
+.bck-group-toggle .dashicons { width: var(--bck-icon); height: var(--bck-icon); font-size: var(--bck-icon); color: var(--bck-ink-soft); }
 .bck-group-sub { margin-left: 12px; font-size: 13px; color: var(--bck-ink-soft); font-variant-numeric: tabular-nums; }
 .bck-group[data-closed] tr:not(.bck-group-head) { display: none; }
 .bck-group[data-closed] tr.bck-group-head > td { padding-bottom: 14px; border-bottom-width: 1px; }
@@ -468,6 +470,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 /* Hub: dialogs (attached to body, outside .bck-wrap; colours as in modal.js) */
 .bck-dialog-body .bck-dialog-row { margin: 0 0 14px; font-weight: 600; color: #1d2327; }
 .bck-dialog-body .bck-dialog-select { width: 100%; max-width: none; box-sizing: border-box; min-height: 38px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+.bck-dialog-body .bck-fields td .bck-hint { color: #475569; }
 .bck-dialog-body .bck-dialog-select:focus { border-color: #1e40af; box-shadow: 0 0 0 2px rgba(30, 64, 175, .15); outline: none; }
 .bck-hub-dlabel { display: block; margin: 0 0 6px; font-weight: 600; color: #1d2327; }
 .bck-dialog-body .bck-hub-input { font-family: inherit; }

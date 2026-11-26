@@ -2,6 +2,13 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.0 - 2026-11-26
+
+- Restore, first part: the page Restore has a section "Put a backup back". "Prepare a backup" asks for the backup, the scope (everything, database only, files only) and the key line. The backup is fetched from Google Drive where it is no longer on the server, every file is checked against its checksum, the files are unpacked into the working folder and the database is put into tables of its own prefix. The website itself is not changed: switching over to the unpacked state comes with a later version.
+- A daily backup is put back together with its full backup; files deleted between the two are removed again.
+- "Discard" removes the unpacked files and the tables. A failed or cancelled run removes them itself.
+- The key line is used once to open the data keys of the backups needed and is not stored.
+
 ## 0.8.9 - 2026-11-26
 
 - Diagnostics has two tabs: "Tests" with the tests as before, and "Log" with the recent runs, the calls for the schedule and the technical details of the Google connection.
