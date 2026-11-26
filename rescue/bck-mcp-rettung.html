@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="generator" content="bck-mcp 0.8.0">
+<meta name="generator" content="bck-mcp 0.8.1">
 <title>bck-mcp Rettung</title>
 <style>
 /* One column of four steps in the bck-mcp tokens (DESIGN.md), light like the WP-Admin. */
@@ -45,6 +45,8 @@ code { font: 13px var(--mono); background: var(--sunken); padding: 1px 5px; bord
 .note--warn { color: var(--warn-ink); }
 .sum { font-weight: 600; margin: 16px 0 8px; }
 .found { display: grid; gap: 8px; }
+.found__site { margin: 8px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.found__site:first-child { margin-top: 0; }
 .backup { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
 .backup input { margin-top: 5px; flex: none; }
 .backup--off { cursor: default; opacity: .85; }
@@ -72,7 +74,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 <body>
 <main class="page">
 <header>
-<p class="eyebrow">bck-mcp 0.8.0</p>
+<p class="eyebrow">bck-mcp 0.8.1</p>
 <h1>Die Daten Ihrer Website zurückholen</h1>
 <p class="lead">Diese Seite öffnet Ihre bck-mcp-Backups auf diesem Rechner und speichert den gewählten Tag als eine Datei mit der Datenbank und allen Dateien der Website.</p>
 <p class="offline">Sie arbeitet ohne Internet. Die Schlüsselzeile und Ihre Daten verlassen diesen Rechner nie.</p>
@@ -137,7 +139,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 </section>
 </div>
 <footer class="foot">
-<p>bck-mcp Rettungsseite 0.8.0 · Backup-Format bck-1 · libsodium 0.8.4 (ISC)</p>
+<p>bck-mcp Rettungsseite 0.8.1 · Backup-Format bck-1 · libsodium 0.8.4 (ISC)</p>
 <p>Auf Englisch: <code>bck-mcp-rescue.html</code> · Neueste Fassung: <code>github.com/mistermusiker/bck-mcp/releases</code></p>
 </footer>
 </main>
@@ -169,7 +171,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 </script>
 <script>
-window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back":"Die Daten Ihrer Website zurückholen","This page opens your bck-mcp backups on this computer and saves the day you choose as one file with the database and all files of the website.":"Diese Seite öffnet Ihre bck-mcp-Backups auf diesem Rechner und speichert den gewählten Tag als eine Datei mit der Datenbank und allen Dateien der Website.","It works without internet. The key line and your data never leave this computer.":"Sie arbeitet ohne Internet. Die Schlüsselzeile und Ihre Daten verlassen diesen Rechner nie.","Loading …":"Wird geladen …","Get the backups from Google Drive":"Backups aus Google Drive holen","Open drive.google.com with the Google account the backups are in.":"Öffnen Sie drive.google.com mit dem Google-Konto, in dem die Backups liegen.","Open the folder bck-mcp, then the folder of your website.":"Öffnen Sie den Ordner bck-mcp und darin den Ordner Ihrer Website.","Pick the week folder (week-…) that holds the day you need. A week starts with its full backup, usually on Sunday.":"Wählen Sie den Wochenordner (week-…) mit dem Tag, den Sie brauchen. Eine Woche beginnt mit ihrem Vollbackup, meist am Sonntag.","Right-click the week folder and choose Download. Google packs it into one ZIP file, for large websites into several.":"Klicken Sie mit der rechten Maustaste auf den Wochenordner und wählen Sie Herunterladen. Google packt ihn in eine ZIP-Datei, bei großen Websites in mehrere.","Add the files":"Dateien hinzufügen","Drag all ZIP files or the unpacked week folder here.":"Ziehen Sie alle ZIP-Dateien oder den entpackten Wochenordner hierher.","Choose ZIP files":"ZIP-Dateien wählen","Choose a folder":"Ordner wählen","Backups found":"Gefundene Backups","Enter the key line":"Schlüsselzeile eingeben","Key line (starts with bck_priv_)":"Schlüsselzeile (beginnt mit bck_priv_)","The line stays on this page and is not saved anywhere. It is kept by whoever looks after the backups: the owner of the hub, or whoever set up bck-mcp for this website.":"Die Zeile bleibt auf dieser Seite und wird nirgends gespeichert. Sie liegt bei dem, der die Backups betreut: beim Inhaber der Zentrale oder bei dem, der bck-mcp für diese Website eingerichtet hat.","Save the chosen day":"Den gewählten Tag speichern","Choose the day in the list under step 2. A daily backup is saved together with its full backup, so the file holds the complete website of that day.":"Wählen Sie den Tag in der Liste unter Schritt 2. Ein Tagesbackup wird zusammen mit seinem Vollbackup gespeichert, die Datei enthält also die vollständige Website dieses Tages.","Decrypt and save":"Entschlüsseln und speichern","Cancel":"Abbrechen","This browser keeps the file in memory until it is saved. For websites larger than about 2 GB, please use Chrome or Edge, which write straight to the disk.":"Dieser Browser hält die Datei bis zum Speichern im Arbeitsspeicher. Für Websites über etwa 2 GB nehmen Sie bitte Chrome oder Edge, die direkt auf die Festplatte schreiben.","Progress":"Fortschritt","Save the file":"Datei speichern","What the file holds and what comes next":"Was die Datei enthält und was danach kommt","database.sql is the database of the website as plain SQL.":"database.sql ist die Datenbank der Website als einfaches SQL.","The folder files holds the WordPress folder of the website with all files as they were on the server.":"Der Ordner files enthält den WordPress-Ordner der Website mit allen Dateien, wie sie auf dem Server lagen.","To bring the website back, someone with access to the hosting copies the files to the server and imports database.sql. bck-mcp cannot do this step yet.":"Um die Website wieder online zu bringen, kopiert jemand mit Zugang zum Hosting die Dateien auf den Server und spielt database.sql ein. Diesen Schritt kann bck-mcp noch nicht.","The file is not encrypted. Keep it as safe as the key line and delete it once the website runs again.":"Die Datei ist nicht verschlüsselt. Bewahren Sie sie so sicher auf wie die Schlüsselzeile und löschen Sie sie, sobald die Website wieder läuft.","bck-mcp rescue page":"bck-mcp Rettungsseite","backup format":"Backup-Format","In German:":"Auf Englisch:","Newest version:":"Neueste Fassung:","bytes":"Bytes","%1$s s":"%1$s s","%1$s min":"%1$s Min.","%1$s h %2$s min":"%1$s Std. %2$s Min.","This is not a key line. A key line starts with bck_priv_.":"Das ist keine Schlüsselzeile. Sie beginnt mit bck_priv_.","The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there is 1.":"Die Schlüsselzeile ist unvollständig: Nach bck_priv_ müssen genau 56 Zeichen folgen (a bis z, 2 bis 7), es ist 1.","The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there are %1$s.":"Die Schlüsselzeile ist unvollständig: Nach bck_priv_ müssen genau 56 Zeichen folgen (a bis z, 2 bis 7), es sind %1$s.","The key line is incomplete or changed: the checksum at the end does not match. Please copy the whole line again.":"Die Schlüsselzeile ist unvollständig oder verändert: Die Prüfsumme am Ende stimmt nicht. Bitte die Zeile noch einmal vollständig kopieren.","The line belongs to key %1$s; the backup %2$s was sealed with key %3$s.":"Die Zeile gehört zu Schlüssel %1$s, das Backup %2$s wurde mit Schlüssel %3$s verschlossen.","This line cannot open the data key of the backup %1$s. header.json is damaged.":"Der Datenschlüssel des Backups %1$s lässt sich mit dieser Zeile nicht öffnen. header.json ist beschädigt.","%1$s is not a ZIP file or is incomplete.":"%1$s ist keine ZIP-Datei oder unvollständig.","%1$s is protected with a password. Please download the files from Google Drive again.":"%1$s ist mit einem Passwort geschützt. Bitte laden Sie die Dateien noch einmal aus Google Drive herunter.","%1$s uses a compression this page cannot read. Please unpack it and add the folder instead.":"%1$s ist auf eine Art gepackt, die diese Seite nicht lesen kann. Bitte entpacken Sie die Datei und fügen Sie stattdessen den Ordner hinzu.","1 file is not in a backup folder and was left out. Please add whole folders or the ZIP files from Google Drive.":"1 Datei liegt in keinem Backup-Ordner und wurde ausgelassen. Bitte fügen Sie ganze Ordner oder die ZIP-Dateien aus Google Drive hinzu.","%1$s files are not in a backup folder and were left out. Please add whole folders or the ZIP files from Google Drive.":"%1$s Dateien liegen in keinem Backup-Ordner und wurden ausgelassen. Bitte fügen Sie ganze Ordner oder die ZIP-Dateien aus Google Drive hinzu.","header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.":"header.json fehlt. Ohne diese Datei lässt sich das Backup nicht öffnen; Google Drive erhält sie als letzte Datei.","header.json cannot be read.":"header.json ist nicht lesbar.","This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.":"Diese Rettungsseite liest das Format %1$s, dieses Backup hat das Format %2$s. Bitte nehmen Sie die Rettungsseite einer neueren bck-mcp-Version.","The folder %1$s holds header.json of the backup %2$s.":"Im Ordner %1$s liegt header.json des Backups %2$s.","%1$s is missing in the backup %2$s.":"%1$s fehlt im Backup %2$s.","%1$s is not an encrypted backup file of bck-mcp, or it is damaged.":"%1$s ist keine verschlüsselte Backup-Datei von bck-mcp oder beschädigt.","%1$s ends too early. The file is incomplete.":"%1$s endet zu früh. Die Datei ist unvollständig.","%1$s is damaged (invalid record length).":"%1$s ist beschädigt (ungültige Satzlänge).","%1$s cannot be decrypted: the file was changed, swapped or belongs to another key.":"%1$s lässt sich nicht entschlüsseln: Die Datei wurde verändert, vertauscht oder gehört zu einem anderen Schlüssel.","%1$s: more data follows after the end of the file.":"%1$s: Nach dem Ende der Datei folgen weitere Daten.","%1$s does not match its checksum in header.json. The file was changed or is damaged.":"%1$s stimmt nicht mit seiner Prüfsumme in header.json überein. Die Datei wurde verändert oder ist beschädigt.","%1$s ends without an end mark. The file is incomplete.":"%1$s endet ohne Schlussmarke. Die Datei ist unvollständig.","%1$s of %2$s is decrypted but not readable.":"%1$s von %2$s ist entschlüsselt, aber nicht lesbar.","The TAR stream is damaged (the checksum of a header does not match).":"Der TAR-Strom ist beschädigt (Prüfsumme eines Kopfes stimmt nicht).","The backup holds more data than its content list says. Saving was stopped.":"Das Backup enthält mehr Daten als in seiner Inhaltsliste steht. Das Speichern wurde angehalten.","Cancelled.":"Abgebrochen.","The database of %1$s cannot be fully unpacked.":"Die Datenbank von %1$s lässt sich nicht vollständig entpacken.","The database in the backup %1$s does not match its checksum.":"Die Datenbank im Backup %1$s stimmt nicht mit ihrer Prüfsumme überein.","The file stream of %1$s does not end cleanly. The backup is incomplete.":"Der Dateistrom von %1$s endet nicht sauber. Das Backup ist unvollständig.","Daily backup":"Tagesbackup","Full backup":"Vollbackup","1 file missing:":"1 Datei fehlt:","%1$s files missing:":"%1$s Dateien fehlen:","Wrong size, the download was probably cut off: %1$s":"Falsche Größe, der Download wurde wohl abgeschnitten: %1$s","Needs the full backup of %1$s, which is not here. Please add the whole week folder.":"Braucht das Vollbackup vom %1$s, das hier fehlt. Bitte fügen Sie den ganzen Wochenordner hinzu.","The full backup of %1$s is incomplete.":"Das Vollbackup vom %1$s ist unvollständig.","Complete":"Vollständig","key %1$s":"Schlüssel %1$s","Not usable":"Nicht nutzbar","Problem":"Problem","No bck-mcp backup found in these files.":"In diesen Dateien ist kein bck-mcp-Backup.","1 day can be saved.":"1 Tag lässt sich speichern.","%1$s days can be saved.":"%1$s Tage lassen sich speichern.","The line belongs to key %1$s; the selected backup was sealed with key %2$s.":"Die Zeile gehört zu Schlüssel %1$s, das gewählte Backup wurde mit Schlüssel %2$s verschlossen.","The line fits: key %1$s.":"Die Zeile passt: Schlüssel %1$s.","The line is complete: key %1$s.":"Die Zeile ist vollständig: Schlüssel %1$s.","Add the backup files first (step 2).":"Fügen Sie zuerst die Backup-Dateien hinzu (Schritt 2).","Enter the key line that fits the selected backup (step 3).":"Geben Sie die Schlüsselzeile ein, die zum gewählten Backup passt (Schritt 3).","Saves %1$s as a TAR file.":"Speichert %1$s als TAR-Datei.","%1$s of %2$s · %3$s per second · about %4$s left":"%1$s von %2$s · %3$s pro Sekunde · noch etwa %4$s","Reading the content lists …":"Inhaltslisten werden gelesen …","The backup holds less data than its content list says (%1$s instead of %2$s bytes).":"Das Backup enthält weniger Daten als in seiner Inhaltsliste steht (%1$s statt %2$s Bytes).","Saved: %1$s, %2$s with %3$s files and the database, fully checked while decrypting. Duration %4$s.":"Gespeichert: %1$s, %2$s mit %3$s Dateien und der Datenbank, beim Entschlüsseln vollständig geprüft. Dauer %4$s.","If the browser did not save the file by itself, click \"Save the file\".":"Falls der Browser die Datei nicht von selbst gespeichert hat, klicken Sie auf „Datei speichern“.","Nothing was saved.":"Es wurde nichts gespeichert.","Reading the files …":"Dateien werden gelesen …","This browser is too old for the rescue page. Please use a current Chrome, Edge, Firefox or Safari.":"Dieser Browser ist zu alt für die Rettungsseite. Bitte nehmen Sie ein aktuelles Chrome, Edge, Firefox oder Safari.","The decryption could not be started in this browser. Please use a current Chrome, Edge, Firefox or Safari.":"Die Entschlüsselung ließ sich in diesem Browser nicht starten. Bitte nehmen Sie ein aktuelles Chrome, Edge, Firefox oder Safari.","Saved together with the full backup of %1$s":"Wird zusammen mit dem Vollbackup vom %1$s gespeichert","None of these days can be saved yet. See the notes for each backup.":"Noch lässt sich keiner dieser Tage speichern. Die Hinweise stehen bei jedem Backup."};
+window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back":"Die Daten Ihrer Website zurückholen","This page opens your bck-mcp backups on this computer and saves the day you choose as one file with the database and all files of the website.":"Diese Seite öffnet Ihre bck-mcp-Backups auf diesem Rechner und speichert den gewählten Tag als eine Datei mit der Datenbank und allen Dateien der Website.","It works without internet. The key line and your data never leave this computer.":"Sie arbeitet ohne Internet. Die Schlüsselzeile und Ihre Daten verlassen diesen Rechner nie.","Loading …":"Wird geladen …","Get the backups from Google Drive":"Backups aus Google Drive holen","Open drive.google.com with the Google account the backups are in.":"Öffnen Sie drive.google.com mit dem Google-Konto, in dem die Backups liegen.","Open the folder bck-mcp, then the folder of your website.":"Öffnen Sie den Ordner bck-mcp und darin den Ordner Ihrer Website.","Pick the week folder (week-…) that holds the day you need. A week starts with its full backup, usually on Sunday.":"Wählen Sie den Wochenordner (week-…) mit dem Tag, den Sie brauchen. Eine Woche beginnt mit ihrem Vollbackup, meist am Sonntag.","Right-click the week folder and choose Download. Google packs it into one ZIP file, for large websites into several.":"Klicken Sie mit der rechten Maustaste auf den Wochenordner und wählen Sie Herunterladen. Google packt ihn in eine ZIP-Datei, bei großen Websites in mehrere.","Add the files":"Dateien hinzufügen","Drag all ZIP files or the unpacked week folder here.":"Ziehen Sie alle ZIP-Dateien oder den entpackten Wochenordner hierher.","Choose ZIP files":"ZIP-Dateien wählen","Choose a folder":"Ordner wählen","Backups found":"Gefundene Backups","Enter the key line":"Schlüsselzeile eingeben","Key line (starts with bck_priv_)":"Schlüsselzeile (beginnt mit bck_priv_)","The line stays on this page and is not saved anywhere. It is kept by whoever looks after the backups: the owner of the hub, or whoever set up bck-mcp for this website.":"Die Zeile bleibt auf dieser Seite und wird nirgends gespeichert. Sie liegt bei dem, der die Backups betreut: beim Inhaber der Zentrale oder bei dem, der bck-mcp für diese Website eingerichtet hat.","Save the chosen day":"Den gewählten Tag speichern","Choose the day in the list under step 2. A daily backup is saved together with its full backup, so the file holds the complete website of that day.":"Wählen Sie den Tag in der Liste unter Schritt 2. Ein Tagesbackup wird zusammen mit seinem Vollbackup gespeichert, die Datei enthält also die vollständige Website dieses Tages.","Decrypt and save":"Entschlüsseln und speichern","Cancel":"Abbrechen","This browser keeps the file in memory until it is saved. For websites larger than about 2 GB, please use Chrome or Edge, which write straight to the disk.":"Dieser Browser hält die Datei bis zum Speichern im Arbeitsspeicher. Für Websites über etwa 2 GB nehmen Sie bitte Chrome oder Edge, die direkt auf die Festplatte schreiben.","Progress":"Fortschritt","Save the file":"Datei speichern","What the file holds and what comes next":"Was die Datei enthält und was danach kommt","database.sql is the database of the website as plain SQL.":"database.sql ist die Datenbank der Website als einfaches SQL.","The folder files holds the WordPress folder of the website with all files as they were on the server.":"Der Ordner files enthält den WordPress-Ordner der Website mit allen Dateien, wie sie auf dem Server lagen.","To bring the website back, someone with access to the hosting copies the files to the server and imports database.sql. bck-mcp cannot do this step yet.":"Um die Website wieder online zu bringen, kopiert jemand mit Zugang zum Hosting die Dateien auf den Server und spielt database.sql ein. Diesen Schritt kann bck-mcp noch nicht.","The file is not encrypted. Keep it as safe as the key line and delete it once the website runs again.":"Die Datei ist nicht verschlüsselt. Bewahren Sie sie so sicher auf wie die Schlüsselzeile und löschen Sie sie, sobald die Website wieder läuft.","bck-mcp rescue page":"bck-mcp Rettungsseite","backup format":"Backup-Format","In German:":"Auf Englisch:","Newest version:":"Neueste Fassung:","bytes":"Bytes","%1$s s":"%1$s s","%1$s min":"%1$s Min.","%1$s h %2$s min":"%1$s Std. %2$s Min.","This is not a key line. A key line starts with bck_priv_.":"Das ist keine Schlüsselzeile. Sie beginnt mit bck_priv_.","The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there is 1.":"Die Schlüsselzeile ist unvollständig: Nach bck_priv_ müssen genau 56 Zeichen folgen (a bis z, 2 bis 7), es ist 1.","The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there are %1$s.":"Die Schlüsselzeile ist unvollständig: Nach bck_priv_ müssen genau 56 Zeichen folgen (a bis z, 2 bis 7), es sind %1$s.","The key line is incomplete or changed: the checksum at the end does not match. Please copy the whole line again.":"Die Schlüsselzeile ist unvollständig oder verändert: Die Prüfsumme am Ende stimmt nicht. Bitte die Zeile noch einmal vollständig kopieren.","The line belongs to key %1$s; the backup %2$s was sealed with key %3$s.":"Die Zeile gehört zu Schlüssel %1$s, das Backup %2$s wurde mit Schlüssel %3$s verschlossen.","This line cannot open the data key of the backup %1$s. header.json is damaged.":"Der Datenschlüssel des Backups %1$s lässt sich mit dieser Zeile nicht öffnen. header.json ist beschädigt.","%1$s is not a ZIP file or is incomplete.":"%1$s ist keine ZIP-Datei oder unvollständig.","%1$s is protected with a password. Please download the files from Google Drive again.":"%1$s ist mit einem Passwort geschützt. Bitte laden Sie die Dateien noch einmal aus Google Drive herunter.","%1$s uses a compression this page cannot read. Please unpack it and add the folder instead.":"%1$s ist auf eine Art gepackt, die diese Seite nicht lesen kann. Bitte entpacken Sie die Datei und fügen Sie stattdessen den Ordner hinzu.","1 file is not in a backup folder and was left out. Please add whole folders or the ZIP files from Google Drive.":"1 Datei liegt in keinem Backup-Ordner und wurde ausgelassen. Bitte fügen Sie ganze Ordner oder die ZIP-Dateien aus Google Drive hinzu.","%1$s files are not in a backup folder and were left out. Please add whole folders or the ZIP files from Google Drive.":"%1$s Dateien liegen in keinem Backup-Ordner und wurden ausgelassen. Bitte fügen Sie ganze Ordner oder die ZIP-Dateien aus Google Drive hinzu.","header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.":"header.json fehlt. Ohne diese Datei lässt sich das Backup nicht öffnen; Google Drive erhält sie als letzte Datei.","header.json cannot be read.":"header.json ist nicht lesbar.","This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.":"Diese Rettungsseite liest das Format %1$s, dieses Backup hat das Format %2$s. Bitte nehmen Sie die Rettungsseite einer neueren bck-mcp-Version.","The folder %1$s holds header.json of the backup %2$s.":"Im Ordner %1$s liegt header.json des Backups %2$s.","%1$s is missing in the backup %2$s.":"%1$s fehlt im Backup %2$s.","%1$s is not an encrypted backup file of bck-mcp, or it is damaged.":"%1$s ist keine verschlüsselte Backup-Datei von bck-mcp oder beschädigt.","%1$s ends too early. The file is incomplete.":"%1$s endet zu früh. Die Datei ist unvollständig.","%1$s is damaged (invalid record length).":"%1$s ist beschädigt (ungültige Satzlänge).","%1$s cannot be decrypted: the file was changed, swapped or belongs to another key.":"%1$s lässt sich nicht entschlüsseln: Die Datei wurde verändert, vertauscht oder gehört zu einem anderen Schlüssel.","%1$s: more data follows after the end of the file.":"%1$s: Nach dem Ende der Datei folgen weitere Daten.","%1$s does not match its checksum in header.json. The file was changed or is damaged.":"%1$s stimmt nicht mit seiner Prüfsumme in header.json überein. Die Datei wurde verändert oder ist beschädigt.","%1$s ends without an end mark. The file is incomplete.":"%1$s endet ohne Schlussmarke. Die Datei ist unvollständig.","%1$s of %2$s is decrypted but not readable.":"%1$s von %2$s ist entschlüsselt, aber nicht lesbar.","The TAR stream is damaged (the checksum of a header does not match).":"Der TAR-Strom ist beschädigt (Prüfsumme eines Kopfes stimmt nicht).","The backup holds more data than its content list says. Saving was stopped.":"Das Backup enthält mehr Daten als in seiner Inhaltsliste steht. Das Speichern wurde angehalten.","Cancelled.":"Abgebrochen.","The database of %1$s cannot be fully unpacked.":"Die Datenbank von %1$s lässt sich nicht vollständig entpacken.","The database in the backup %1$s does not match its checksum.":"Die Datenbank im Backup %1$s stimmt nicht mit ihrer Prüfsumme überein.","The file stream of %1$s does not end cleanly. The backup is incomplete.":"Der Dateistrom von %1$s endet nicht sauber. Das Backup ist unvollständig.","Daily backup":"Tagesbackup","Full backup":"Vollbackup","1 file missing:":"1 Datei fehlt:","%1$s files missing:":"%1$s Dateien fehlen:","Wrong size, the download was probably cut off: %1$s":"Falsche Größe, der Download wurde wohl abgeschnitten: %1$s","Needs the full backup of %1$s, which is not here. Please add the whole week folder.":"Braucht das Vollbackup vom %1$s, das hier fehlt. Bitte fügen Sie den ganzen Wochenordner hinzu.","The full backup of %1$s is incomplete.":"Das Vollbackup vom %1$s ist unvollständig.","Complete":"Vollständig","key %1$s":"Schlüssel %1$s","Not usable":"Nicht nutzbar","Problem":"Problem","No bck-mcp backup found in these files.":"In diesen Dateien ist kein bck-mcp-Backup.","1 day can be saved.":"1 Tag lässt sich speichern.","%1$s days can be saved.":"%1$s Tage lassen sich speichern.","The line belongs to key %1$s; the selected backup was sealed with key %2$s.":"Die Zeile gehört zu Schlüssel %1$s, das gewählte Backup wurde mit Schlüssel %2$s verschlossen.","The line fits: key %1$s.":"Die Zeile passt: Schlüssel %1$s.","The line is complete: key %1$s.":"Die Zeile ist vollständig: Schlüssel %1$s.","Add the backup files first (step 2).":"Fügen Sie zuerst die Backup-Dateien hinzu (Schritt 2).","Enter the key line that fits the selected backup (step 3).":"Geben Sie die Schlüsselzeile ein, die zum gewählten Backup passt (Schritt 3).","Saves %1$s as a TAR file.":"Speichert %1$s als TAR-Datei.","%1$s of %2$s · %3$s per second · about %4$s left":"%1$s von %2$s · %3$s pro Sekunde · noch etwa %4$s","Reading the content lists …":"Inhaltslisten werden gelesen …","The backup holds less data than its content list says (%1$s instead of %2$s bytes).":"Das Backup enthält weniger Daten als in seiner Inhaltsliste steht (%1$s statt %2$s Bytes).","Saved: %1$s, %2$s with %3$s files and the database, fully checked while decrypting. Duration %4$s.":"Gespeichert: %1$s, %2$s mit %3$s Dateien und der Datenbank, beim Entschlüsseln vollständig geprüft. Dauer %4$s.","If the browser did not save the file by itself, click \"Save the file\".":"Falls der Browser die Datei nicht von selbst gespeichert hat, klicken Sie auf „Datei speichern“.","Nothing was saved.":"Es wurde nichts gespeichert.","Reading the files …":"Dateien werden gelesen …","This browser is too old for the rescue page. Please use a current Chrome, Edge, Firefox or Safari.":"Dieser Browser ist zu alt für die Rettungsseite. Bitte nehmen Sie ein aktuelles Chrome, Edge, Firefox oder Safari.","The decryption could not be started in this browser. Please use a current Chrome, Edge, Firefox or Safari.":"Die Entschlüsselung ließ sich in diesem Browser nicht starten. Bitte nehmen Sie ein aktuelles Chrome, Edge, Firefox oder Safari.","Saved together with the full backup of %1$s":"Wird zusammen mit dem Vollbackup vom %1$s gespeichert","None of these days can be saved yet. See the notes for each backup.":"Noch lässt sich keiner dieser Tage speichern. Die Hinweise stehen bei jedem Backup.","Website %1$s":"Website %1$s","Files of the backup %1$s come from %2$s websites (%3$s) and lie in folders with the same name, so they cannot be told apart. Please add the files of one website at a time.":"Dateien des Backups %1$s stammen von %2$s Websites (%3$s) und liegen in gleichnamigen Ordnern, deshalb lassen sie sich nicht auseinanderhalten. Bitte fügen Sie immer nur die Dateien einer Website hinzu.","%1$s files of the backup %2$s lie in a folder without header.json and could belong to more than one website. They were left out.":"%1$s Dateien des Backups %2$s liegen in einem Ordner ohne header.json und können zu mehr als einer Website gehören. Sie wurden ausgelassen.","There are two different header.json files for the backup %1$s. Please reload the page and add the files from Google Drive again.":"Für das Backup %1$s gibt es zwei verschiedene header.json-Dateien. Bitte laden Sie die Seite neu und fügen Sie die Dateien aus Google Drive erneut hinzu.","Saves %1$s of the website %2$s as a TAR file.":"Speichert %1$s der Website %2$s als TAR-Datei."};
 </script>
 <script>
 /*
@@ -658,13 +660,30 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 	/* Backups found                                                        */
 	/* ------------------------------------------------------------------ */
 
-	var store = {}; // "<id>/<name>" => entry
+	// A backup is known by its website and its name. Backup names hold only date, time and kind, so
+	// two websites can have backups with the same name; header.json says which website a backup is.
+	var groups = {}; // folder path => { id, files: { name: [entries] } }
 	var loose = []; // files outside a backup folder
-	var backups = {}; // id => { id, header, files, missing, wrong, problem }
+	var backups = {}; // key (website + "\n" + name) => { key, id, site, header, files, missing, wrong, problem }
 	var notes = [];
 
 	async function readText(entry) {
 		return new Response(await entry.open()).text();
+	}
+
+	function keyOf(site, id) {
+		return String(site) + '\n' + String(id);
+	}
+
+	function groupOf(dir, id) {
+		if (!groups[dir]) {
+			groups[dir] = { id: id, files: {} };
+		}
+		return groups[dir];
+	}
+
+	function addEntry(g, e) {
+		(g.files[e.name] = g.files[e.name] || []).push(e);
 	}
 
 	async function add(list) {
@@ -672,7 +691,7 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 			var seg = e.path.split('/').filter(Boolean);
 			var id = seg.length > 1 ? seg[seg.length - 2] : '';
 			if (ID_RE.test(id)) {
-				store[id + '/' + e.name] = e;
+				addEntry(groupOf(seg.slice(0, -1).join('/'), id), e);
 			} else if (e.name === 'header.json' || /\.bck$/.test(e.name)) {
 				loose.push(e);
 			}
@@ -680,72 +699,136 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 		await rebuild();
 	}
 
+	// The different header.json files of a group (the same file added twice counts once).
+	async function headersOf(g) {
+		var out = [];
+		var list = g.files['header.json'] || [];
+		for (var i = 0; i < list.length; i++) {
+			var text = '';
+			try {
+				text = await readText(list[i]);
+			} catch (e) {
+				text = '';
+			}
+			if (!out.some(function (x) { return x.text === text; })) {
+				out.push({ text: text, entry: list[i] });
+			}
+		}
+		return out;
+	}
+
+	function headerOf(text) {
+		try {
+			var h = JSON.parse(text);
+			return h && typeof h === 'object' ? h : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
 	async function rebuild() {
 		notes = [];
+		var all = {};
+		Object.keys(groups).forEach(function (dir) { all[dir] = groups[dir]; });
 		// Single files without their folder: allowed when they belong to exactly one header.json.
 		var lh = loose.filter(function (e) { return e.name === 'header.json'; });
 		var left = loose.length;
 		if (lh.length === 1) {
-			try {
-				var h = JSON.parse(await readText(lh[0]));
-				if (ID_RE.test(String(h.id))) {
-					loose.forEach(function (e) {
-						if (!store[h.id + '/' + e.name]) {
-							store[h.id + '/' + e.name] = e;
-						}
-					});
-					left = 0;
-				}
-			} catch (e) {
-				left = loose.length;
+			var h0 = headerOf(await readText(lh[0]));
+			if (h0 && ID_RE.test(String(h0.id))) {
+				var lg = { id: String(h0.id), files: {} };
+				loose.forEach(function (e) { addEntry(lg, e); });
+				all['\u0000loose'] = lg;
+				left = 0;
 			}
 		}
 		if (left > 0) {
 			notes.push(left === 1 ? t('1 file is not in a backup folder and was left out. Please add whole folders or the ZIP files from Google Drive.') : f('%1$s files are not in a backup folder and were left out. Please add whole folders or the ZIP files from Google Drive.', num(left)));
 		}
 
-		var ids = {};
-		Object.keys(store).forEach(function (k) {
-			ids[k.slice(0, k.indexOf('/'))] = true;
-		});
+		// Folders with the same header.json hold the same backup (several ZIP files, or added twice).
+		// A folder with two different header.json files holds backups of two websites with the
+		// same name, as when the same week of two websites is downloaded without the website in
+		// its name: such files cannot be told apart.
 		var found = {};
-		var keys = Object.keys(ids);
-		for (var i = 0; i < keys.length; i++) {
-			var id = keys[i];
-			var b = { id: id, header: null, files: {}, missing: [], wrong: [], problem: '' };
-			Object.keys(store).forEach(function (k) {
-				if (k.indexOf(id + '/') === 0) {
-					b.files[k.slice(id.length + 1)] = store[k];
-				}
-			});
-			if (!b.files['header.json']) {
-				b.problem = t('header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.');
-			} else {
-				try {
-					b.header = JSON.parse(await readText(b.files['header.json']));
-				} catch (e) {
-					b.problem = t('header.json cannot be read.');
-				}
+		var clusters = []; // { text, header, id, groups: [] }
+		var bare = {}; // id => groups without header.json
+		var dirs = Object.keys(all);
+		for (var i = 0; i < dirs.length; i++) {
+			var g = all[dirs[i]];
+			var hs = await headersOf(g);
+			if (hs.length > 1) {
+				var sites = hs.map(function (x) { var p = headerOf(x.text); return p && p.site ? String(p.site) : '?'; });
+				var bad = { key: 'conflict\n' + dirs[i], id: g.id, site: '', header: null, files: {}, missing: [], wrong: [], problem: f('Files of the backup %1$s come from %2$s websites (%3$s) and lie in folders with the same name, so they cannot be told apart. Please add the files of one website at a time.', when(g.id), num(hs.length), sites.join(', ')) };
+				found[bad.key] = bad;
+				continue;
 			}
-			if (b.header) {
-				var h2 = b.header;
-				if (String(h2.format) !== FORMAT) {
-					b.problem = f('This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.', FORMAT, String(h2.format));
-				} else if (String(h2.id) !== id) {
-					b.problem = f('The folder %1$s holds header.json of the backup %2$s.', id, String(h2.id));
-				} else {
-					(h2.parts || []).forEach(function (p) {
-						var e = b.files[p.name];
-						if (!e) {
-							b.missing.push(p.name);
-						} else if (e.size !== Number(p.size)) {
-							b.wrong.push(p.name);
-						}
-					});
-				}
+			if (!hs.length) {
+				(bare[g.id] = bare[g.id] || []).push(g);
+				continue;
 			}
-			found[id] = b;
+			var c = clusters.filter(function (x) { return x.text === hs[0].text && x.id === g.id; })[0];
+			if (!c) {
+				c = { text: hs[0].text, header: headerOf(hs[0].text), id: g.id, groups: [] };
+				clusters.push(c);
+			}
+			c.groups.push(g);
 		}
+		// Folders without header.json belong to the one backup of the same name, if there is one.
+		Object.keys(bare).forEach(function (id) {
+			var same = clusters.filter(function (x) { return x.id === id; });
+			if (same.length === 1) {
+				same[0].groups = same[0].groups.concat(bare[id]);
+			} else if (same.length > 1) {
+				var n = 0;
+				bare[id].forEach(function (g2) { Object.keys(g2.files).forEach(function (k) { n += g2.files[k].length; }); });
+				notes.push(f('%1$s files of the backup %2$s lie in a folder without header.json and could belong to more than one website. They were left out.', num(n), when(id)));
+			} else {
+				clusters.push({ text: '', header: null, id: id, groups: bare[id] });
+			}
+		});
+
+		clusters.forEach(function (c) {
+			var h = c.header;
+			var site = h && h.site ? String(h.site) : '';
+			var b = { key: keyOf(site, c.id), id: c.id, site: site, header: h, files: {}, missing: [], wrong: [], problem: '' };
+			var cand = {};
+			c.groups.forEach(function (g3) {
+				Object.keys(g3.files).forEach(function (name) {
+					cand[name] = (cand[name] || []).concat(g3.files[name]);
+				});
+			});
+			if (!c.text && !cand['header.json']) {
+				b.problem = t('header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.');
+			} else if (!h) {
+				b.problem = t('header.json cannot be read.');
+			} else if (String(h.format) !== FORMAT) {
+				b.problem = f('This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.', FORMAT, String(h.format));
+			} else if (String(h.id) !== c.id) {
+				b.problem = f('The folder %1$s holds header.json of the backup %2$s.', c.id, String(h.id));
+			} else {
+				b.files['header.json'] = cand['header.json'][0];
+				(h.parts || []).forEach(function (p) {
+					var list = cand[p.name] || [];
+					var fit = list.filter(function (e) { return e.size === Number(p.size); })[0];
+					if (fit) {
+						b.files[p.name] = fit;
+					} else if (list.length) {
+						b.wrong.push(p.name);
+					} else {
+						b.missing.push(p.name);
+					}
+				});
+			}
+			if (found[b.key]) {
+				// Two different header.json files for the same backup of the same website.
+				var msg = f('There are two different header.json files for the backup %1$s. Please reload the page and add the files from Google Drive again.', when(c.id));
+				found[b.key].problem = msg;
+				b.key += '\n2';
+				b.problem = msg;
+			}
+			found[b.key] = b;
+		});
 		backups = found;
 		render();
 	}
@@ -754,8 +837,9 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 		return !!(b && b.header && !b.problem && !b.missing.length && !b.wrong.length);
 	}
 
+	// The full backup of a daily backup: same website, the name from base_id.
 	function baseOf(b) {
-		return b.header && b.header.kind === 'daily' ? backups[String(b.header.base_id)] : null;
+		return b.header && b.header.kind === 'daily' ? backups[keyOf(b.site, String(b.header.base_id))] : null;
 	}
 
 	// A state that can be saved: a complete full backup, or a complete daily backup with its complete full backup.
@@ -766,8 +850,14 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 		return b.header.kind !== 'daily' || complete(baseOf(b));
 	}
 
+	// Sorted by website, then newest first.
 	function list() {
-		return Object.keys(backups).sort().reverse().map(function (id) { return backups[id]; });
+		return Object.keys(backups).map(function (k) { return backups[k]; }).sort(function (a, b) {
+			if (a.site !== b.site) {
+				return a.site < b.site ? -1 : 1;
+			}
+			return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
+		});
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1420,28 +1510,33 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 		var box = $('found');
 		box.textContent = '';
 		$('found-wrap').hidden = !all.length && !notes.length;
-		var usableIds = all.filter(usable).map(function (b) { return b.id; });
+		var usableIds = all.filter(usable).map(function (b) { return b.key; });
 		if (usableIds.indexOf(selected) < 0) {
 			selected = usableIds.length ? usableIds[0] : '';
 		}
+		var lastSite = null;
 		all.forEach(function (b) {
+			if (b.site !== lastSite && b.site !== '') {
+				box.appendChild(el('h3', 'found__site', f('Website %1$s', b.site)));
+			}
+			lastSite = b.site;
 			var row = el('label', 'backup');
 			var ok = usable(b);
 			var radio = el('input');
 			radio.type = 'radio';
 			radio.name = 'state';
-			radio.value = b.id;
+			radio.value = b.key;
 			radio.disabled = !ok;
-			radio.checked = b.id === selected;
+			radio.checked = b.key === selected;
 			radio.addEventListener('change', function () {
-				selected = b.id;
+				selected = b.key;
 				update();
 			});
 			row.appendChild(radio);
 			var main = el('span', 'backup__main');
 			var title = el('span', 'backup__title', when(b.id));
 			main.appendChild(title);
-			var meta = el('span', 'backup__meta', kindLabel(b) + (b.header && b.header.site ? ' · ' + b.header.site : '') + (b.header && b.header.fingerprint ? ' · ' + f('key %1$s', b.header.fingerprint) : ''));
+			var meta = el('span', 'backup__meta', kindLabel(b) + (b.header && b.header.fingerprint ? ' · ' + f('key %1$s', b.header.fingerprint) : ''));
 			main.appendChild(meta);
 			var s = statusOf(b);
 			var line = el('span', 'backup__state');
@@ -1505,7 +1600,7 @@ window.BCK_L = {"bck-mcp rescue":"bck-mcp Rettung","Get your website's data back
 		}
 		var go = $('save');
 		go.disabled = !!job || !fits;
-		$('save-hint').textContent = !b ? t('Add the backup files first (step 2).') : (!fits ? t('Enter the key line that fits the selected backup (step 3).') : f('Saves %1$s as a TAR file.', when(b.id)));
+		$('save-hint').textContent = !b ? t('Add the backup files first (step 2).') : (!fits ? t('Enter the key line that fits the selected backup (step 3).') : (b.site ? f('Saves %1$s of the website %2$s as a TAR file.', when(b.id), b.site) : f('Saves %1$s as a TAR file.', when(b.id))));
 		var big = $('memory-note');
 		big.hidden = !(fits && typeof window.showSaveFilePicker !== 'function');
 	}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="generator" content="bck-mcp 0.8.0">
+<meta name="generator" content="bck-mcp 0.8.1">
 <title>bck-mcp rescue</title>
 <style>
 /* One column of four steps in the bck-mcp tokens (DESIGN.md), light like the WP-Admin. */
@@ -45,6 +45,8 @@ code { font: 13px var(--mono); background: var(--sunken); padding: 1px 5px; bord
 .note--warn { color: var(--warn-ink); }
 .sum { font-weight: 600; margin: 16px 0 8px; }
 .found { display: grid; gap: 8px; }
+.found__site { margin: 8px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.found__site:first-child { margin-top: 0; }
 .backup { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--hairline); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
 .backup input { margin-top: 5px; flex: none; }
 .backup--off { cursor: default; opacity: .85; }
@@ -72,7 +74,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 <body>
 <main class="page">
 <header>
-<p class="eyebrow">bck-mcp 0.8.0</p>
+<p class="eyebrow">bck-mcp 0.8.1</p>
 <h1>Get your website's data back</h1>
 <p class="lead">This page opens your bck-mcp backups on this computer and saves the day you choose as one file with the database and all files of the website.</p>
 <p class="offline">It works without internet. The key line and your data never leave this computer.</p>
@@ -137,7 +139,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 </section>
 </div>
 <footer class="foot">
-<p>bck-mcp rescue page 0.8.0 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
+<p>bck-mcp rescue page 0.8.1 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
 <p>In German: <code>bck-mcp-rettung.html</code> · Newest version: <code>github.com/mistermusiker/bck-mcp/releases</code></p>
 </footer>
 </main>
@@ -658,13 +660,30 @@ window.BCK_L = {};
 	/* Backups found                                                        */
 	/* ------------------------------------------------------------------ */
 
-	var store = {}; // "<id>/<name>" => entry
+	// A backup is known by its website and its name. Backup names hold only date, time and kind, so
+	// two websites can have backups with the same name; header.json says which website a backup is.
+	var groups = {}; // folder path => { id, files: { name: [entries] } }
 	var loose = []; // files outside a backup folder
-	var backups = {}; // id => { id, header, files, missing, wrong, problem }
+	var backups = {}; // key (website + "\n" + name) => { key, id, site, header, files, missing, wrong, problem }
 	var notes = [];
 
 	async function readText(entry) {
 		return new Response(await entry.open()).text();
+	}
+
+	function keyOf(site, id) {
+		return String(site) + '\n' + String(id);
+	}
+
+	function groupOf(dir, id) {
+		if (!groups[dir]) {
+			groups[dir] = { id: id, files: {} };
+		}
+		return groups[dir];
+	}
+
+	function addEntry(g, e) {
+		(g.files[e.name] = g.files[e.name] || []).push(e);
 	}
 
 	async function add(list) {
@@ -672,7 +691,7 @@ window.BCK_L = {};
 			var seg = e.path.split('/').filter(Boolean);
 			var id = seg.length > 1 ? seg[seg.length - 2] : '';
 			if (ID_RE.test(id)) {
-				store[id + '/' + e.name] = e;
+				addEntry(groupOf(seg.slice(0, -1).join('/'), id), e);
 			} else if (e.name === 'header.json' || /\.bck$/.test(e.name)) {
 				loose.push(e);
 			}
@@ -680,72 +699,136 @@ window.BCK_L = {};
 		await rebuild();
 	}
 
+	// The different header.json files of a group (the same file added twice counts once).
+	async function headersOf(g) {
+		var out = [];
+		var list = g.files['header.json'] || [];
+		for (var i = 0; i < list.length; i++) {
+			var text = '';
+			try {
+				text = await readText(list[i]);
+			} catch (e) {
+				text = '';
+			}
+			if (!out.some(function (x) { return x.text === text; })) {
+				out.push({ text: text, entry: list[i] });
+			}
+		}
+		return out;
+	}
+
+	function headerOf(text) {
+		try {
+			var h = JSON.parse(text);
+			return h && typeof h === 'object' ? h : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
 	async function rebuild() {
 		notes = [];
+		var all = {};
+		Object.keys(groups).forEach(function (dir) { all[dir] = groups[dir]; });
 		// Single files without their folder: allowed when they belong to exactly one header.json.
 		var lh = loose.filter(function (e) { return e.name === 'header.json'; });
 		var left = loose.length;
 		if (lh.length === 1) {
-			try {
-				var h = JSON.parse(await readText(lh[0]));
-				if (ID_RE.test(String(h.id))) {
-					loose.forEach(function (e) {
-						if (!store[h.id + '/' + e.name]) {
-							store[h.id + '/' + e.name] = e;
-						}
-					});
-					left = 0;
-				}
-			} catch (e) {
-				left = loose.length;
+			var h0 = headerOf(await readText(lh[0]));
+			if (h0 && ID_RE.test(String(h0.id))) {
+				var lg = { id: String(h0.id), files: {} };
+				loose.forEach(function (e) { addEntry(lg, e); });
+				all['\u0000loose'] = lg;
+				left = 0;
 			}
 		}
 		if (left > 0) {
 			notes.push(left === 1 ? t('1 file is not in a backup folder and was left out. Please add whole folders or the ZIP files from Google Drive.') : f('%1$s files are not in a backup folder and were left out. Please add whole folders or the ZIP files from Google Drive.', num(left)));
 		}
 
-		var ids = {};
-		Object.keys(store).forEach(function (k) {
-			ids[k.slice(0, k.indexOf('/'))] = true;
-		});
+		// Folders with the same header.json hold the same backup (several ZIP files, or added twice).
+		// A folder with two different header.json files holds backups of two websites with the
+		// same name, as when the same week of two websites is downloaded without the website in
+		// its name: such files cannot be told apart.
 		var found = {};
-		var keys = Object.keys(ids);
-		for (var i = 0; i < keys.length; i++) {
-			var id = keys[i];
-			var b = { id: id, header: null, files: {}, missing: [], wrong: [], problem: '' };
-			Object.keys(store).forEach(function (k) {
-				if (k.indexOf(id + '/') === 0) {
-					b.files[k.slice(id.length + 1)] = store[k];
-				}
-			});
-			if (!b.files['header.json']) {
-				b.problem = t('header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.');
-			} else {
-				try {
-					b.header = JSON.parse(await readText(b.files['header.json']));
-				} catch (e) {
-					b.problem = t('header.json cannot be read.');
-				}
+		var clusters = []; // { text, header, id, groups: [] }
+		var bare = {}; // id => groups without header.json
+		var dirs = Object.keys(all);
+		for (var i = 0; i < dirs.length; i++) {
+			var g = all[dirs[i]];
+			var hs = await headersOf(g);
+			if (hs.length > 1) {
+				var sites = hs.map(function (x) { var p = headerOf(x.text); return p && p.site ? String(p.site) : '?'; });
+				var bad = { key: 'conflict\n' + dirs[i], id: g.id, site: '', header: null, files: {}, missing: [], wrong: [], problem: f('Files of the backup %1$s come from %2$s websites (%3$s) and lie in folders with the same name, so they cannot be told apart. Please add the files of one website at a time.', when(g.id), num(hs.length), sites.join(', ')) };
+				found[bad.key] = bad;
+				continue;
 			}
-			if (b.header) {
-				var h2 = b.header;
-				if (String(h2.format) !== FORMAT) {
-					b.problem = f('This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.', FORMAT, String(h2.format));
-				} else if (String(h2.id) !== id) {
-					b.problem = f('The folder %1$s holds header.json of the backup %2$s.', id, String(h2.id));
-				} else {
-					(h2.parts || []).forEach(function (p) {
-						var e = b.files[p.name];
-						if (!e) {
-							b.missing.push(p.name);
-						} else if (e.size !== Number(p.size)) {
-							b.wrong.push(p.name);
-						}
-					});
-				}
+			if (!hs.length) {
+				(bare[g.id] = bare[g.id] || []).push(g);
+				continue;
 			}
-			found[id] = b;
+			var c = clusters.filter(function (x) { return x.text === hs[0].text && x.id === g.id; })[0];
+			if (!c) {
+				c = { text: hs[0].text, header: headerOf(hs[0].text), id: g.id, groups: [] };
+				clusters.push(c);
+			}
+			c.groups.push(g);
 		}
+		// Folders without header.json belong to the one backup of the same name, if there is one.
+		Object.keys(bare).forEach(function (id) {
+			var same = clusters.filter(function (x) { return x.id === id; });
+			if (same.length === 1) {
+				same[0].groups = same[0].groups.concat(bare[id]);
+			} else if (same.length > 1) {
+				var n = 0;
+				bare[id].forEach(function (g2) { Object.keys(g2.files).forEach(function (k) { n += g2.files[k].length; }); });
+				notes.push(f('%1$s files of the backup %2$s lie in a folder without header.json and could belong to more than one website. They were left out.', num(n), when(id)));
+			} else {
+				clusters.push({ text: '', header: null, id: id, groups: bare[id] });
+			}
+		});
+
+		clusters.forEach(function (c) {
+			var h = c.header;
+			var site = h && h.site ? String(h.site) : '';
+			var b = { key: keyOf(site, c.id), id: c.id, site: site, header: h, files: {}, missing: [], wrong: [], problem: '' };
+			var cand = {};
+			c.groups.forEach(function (g3) {
+				Object.keys(g3.files).forEach(function (name) {
+					cand[name] = (cand[name] || []).concat(g3.files[name]);
+				});
+			});
+			if (!c.text && !cand['header.json']) {
+				b.problem = t('header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.');
+			} else if (!h) {
+				b.problem = t('header.json cannot be read.');
+			} else if (String(h.format) !== FORMAT) {
+				b.problem = f('This rescue page reads the format %1$s, this backup has the format %2$s. Please use the rescue page of a newer bck-mcp version.', FORMAT, String(h.format));
+			} else if (String(h.id) !== c.id) {
+				b.problem = f('The folder %1$s holds header.json of the backup %2$s.', c.id, String(h.id));
+			} else {
+				b.files['header.json'] = cand['header.json'][0];
+				(h.parts || []).forEach(function (p) {
+					var list = cand[p.name] || [];
+					var fit = list.filter(function (e) { return e.size === Number(p.size); })[0];
+					if (fit) {
+						b.files[p.name] = fit;
+					} else if (list.length) {
+						b.wrong.push(p.name);
+					} else {
+						b.missing.push(p.name);
+					}
+				});
+			}
+			if (found[b.key]) {
+				// Two different header.json files for the same backup of the same website.
+				var msg = f('There are two different header.json files for the backup %1$s. Please reload the page and add the files from Google Drive again.', when(c.id));
+				found[b.key].problem = msg;
+				b.key += '\n2';
+				b.problem = msg;
+			}
+			found[b.key] = b;
+		});
 		backups = found;
 		render();
 	}
@@ -754,8 +837,9 @@ window.BCK_L = {};
 		return !!(b && b.header && !b.problem && !b.missing.length && !b.wrong.length);
 	}
 
+	// The full backup of a daily backup: same website, the name from base_id.
 	function baseOf(b) {
-		return b.header && b.header.kind === 'daily' ? backups[String(b.header.base_id)] : null;
+		return b.header && b.header.kind === 'daily' ? backups[keyOf(b.site, String(b.header.base_id))] : null;
 	}
 
 	// A state that can be saved: a complete full backup, or a complete daily backup with its complete full backup.
@@ -766,8 +850,14 @@ window.BCK_L = {};
 		return b.header.kind !== 'daily' || complete(baseOf(b));
 	}
 
+	// Sorted by website, then newest first.
 	function list() {
-		return Object.keys(backups).sort().reverse().map(function (id) { return backups[id]; });
+		return Object.keys(backups).map(function (k) { return backups[k]; }).sort(function (a, b) {
+			if (a.site !== b.site) {
+				return a.site < b.site ? -1 : 1;
+			}
+			return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
+		});
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1420,28 +1510,33 @@ window.BCK_L = {};
 		var box = $('found');
 		box.textContent = '';
 		$('found-wrap').hidden = !all.length && !notes.length;
-		var usableIds = all.filter(usable).map(function (b) { return b.id; });
+		var usableIds = all.filter(usable).map(function (b) { return b.key; });
 		if (usableIds.indexOf(selected) < 0) {
 			selected = usableIds.length ? usableIds[0] : '';
 		}
+		var lastSite = null;
 		all.forEach(function (b) {
+			if (b.site !== lastSite && b.site !== '') {
+				box.appendChild(el('h3', 'found__site', f('Website %1$s', b.site)));
+			}
+			lastSite = b.site;
 			var row = el('label', 'backup');
 			var ok = usable(b);
 			var radio = el('input');
 			radio.type = 'radio';
 			radio.name = 'state';
-			radio.value = b.id;
+			radio.value = b.key;
 			radio.disabled = !ok;
-			radio.checked = b.id === selected;
+			radio.checked = b.key === selected;
 			radio.addEventListener('change', function () {
-				selected = b.id;
+				selected = b.key;
 				update();
 			});
 			row.appendChild(radio);
 			var main = el('span', 'backup__main');
 			var title = el('span', 'backup__title', when(b.id));
 			main.appendChild(title);
-			var meta = el('span', 'backup__meta', kindLabel(b) + (b.header && b.header.site ? ' · ' + b.header.site : '') + (b.header && b.header.fingerprint ? ' · ' + f('key %1$s', b.header.fingerprint) : ''));
+			var meta = el('span', 'backup__meta', kindLabel(b) + (b.header && b.header.fingerprint ? ' · ' + f('key %1$s', b.header.fingerprint) : ''));
 			main.appendChild(meta);
 			var s = statusOf(b);
 			var line = el('span', 'backup__state');
@@ -1505,7 +1600,7 @@ window.BCK_L = {};
 		}
 		var go = $('save');
 		go.disabled = !!job || !fits;
-		$('save-hint').textContent = !b ? t('Add the backup files first (step 2).') : (!fits ? t('Enter the key line that fits the selected backup (step 3).') : f('Saves %1$s as a TAR file.', when(b.id)));
+		$('save-hint').textContent = !b ? t('Add the backup files first (step 2).') : (!fits ? t('Enter the key line that fits the selected backup (step 3).') : (b.site ? f('Saves %1$s of the website %2$s as a TAR file.', when(b.id), b.site) : f('Saves %1$s as a TAR file.', when(b.id))));
 		var big = $('memory-note');
 		big.hidden = !(fits && typeof window.showSaveFilePicker !== 'function');
 	}

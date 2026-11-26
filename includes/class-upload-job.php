@@ -3,7 +3,9 @@
  * Upload job: brings finished local backups into Google Drive.
  *
  * Layout in Drive, below bck-mcp/<site>/:
- *   week-2026-11-22/                  one week, named after its full backup (normally the Sunday)
+ *   week-2026-11-22-example.com/      one week, named after its full backup (normally the Sunday)
+ *                                     and the site, so a ZIP download from Drive names the site;
+ *                                     before 0.8.1 without the site (week-2026-11-22)
  *     2026-11-22-01-00-full-backup/   the backup: header.json, manifest.bck, database.bck,
  *                                     files-0001.bck ...
  *     2026-11-23-01-00-daily-backup/  a daily backup sits next to its full backup
@@ -269,25 +271,40 @@ class Upload_Job {
 	/**
 	 * Folder path of a backup in Drive: week, backup.
 	 *
-	 * Folders below the site folder: one per week (named after the day of its full backup), then
-	 * one per backup, e.g. week-2026-11-22/2026-11-23-01-00-daily-backup.
+	 * Folders below the site folder: one per week (named after the day of its full backup and the
+	 * site), then one per backup, e.g. week-2026-11-22-example.com/2026-11-23-01-00-daily-backup.
+	 * A daily backup goes into the folder its full backup went to, even if that folder still has
+	 * the name without the site.
 	 *
 	 * @param array $header Header of the backup.
 	 * @return array Two folder names.
 	 */
 	public static function path( $header ) {
-		$full = 'full' === $header['kind'] ? (string) $header['id'] : (string) $header['base_id'];
-		return array( self::week( $full ), (string) $header['id'] );
+		$id = (string) $header['id'];
+		if ( 'full' === $header['kind'] ) {
+			return array( self::week( $id ), $id );
+		}
+		$base = (string) $header['base_id'];
+		$idx  = self::index();
+		if ( isset( $idx[ $base ]['path'] ) ) {
+			$week = explode( '/', (string) $idx[ $base ]['path'] );
+			if ( 2 === count( $week ) && 0 === strpos( $week[0], 'week-' ) ) {
+				return array( $week[0], $id );
+			}
+		}
+		return array( self::week( $base ), $id );
 	}
 
 	/**
-	 * Name of the week folder of a full backup.
+	 * Name of the week folder of a full backup: day of the full backup and site, e.g.
+	 * week-2026-11-22-example.com. It starts with the day, so the folders sort by date, also next
+	 * to folders from before 0.8.1 (week-2026-11-22) and in hubs of older versions.
 	 *
 	 * @param string $full Id of the full backup.
 	 * @return string
 	 */
 	public static function week( $full ) {
-		return 'week-' . substr( (string) $full, 0, 10 );
+		return 'week-' . substr( (string) $full, 0, 10 ) . '-' . Google::site_label();
 	}
 
 	/**

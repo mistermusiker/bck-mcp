@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.1 - 2026-11-26
+
+- Rescue page: a backup is known by its website and its name. Backup names hold only date, time and kind, so two websites can have backups with the same name; a daily backup is now saved only together with the full backup of its own website, never with a full backup of the same name from another website. Files of two websites that lie in folders of the same name are refused with a note to add one website at a time. With backups of several websites, each website gets a heading, and the line above "Save" names the website.
+- Week folders in Google Drive carry the website: `week-2026-11-29-example.com` instead of `week-2026-11-29`, so a ZIP file downloaded from Google Drive names the website. It applies from the next full backup on; daily backups of the running week still go into the folder of their full backup. Older week folders keep their names.
+
 ## 0.8.0 - 2026-11-25
 
 - Rescue page: one HTML file, in English (`bck-mcp-rescue.html`) and German (`bck-mcp-rettung.html`), that opens the backups on your own computer, without internet and without any website. Drag in the week folder or the ZIP files from Google Drive, enter the key line, choose the day and save. You get the same TAR file as the download in the WP-Admin: `database.sql` and the folder `files`, a daily backup together with its full backup. Every file is checked against its SHA-256 from `header.json`, every message is authenticated while decrypting, and the database must match its checksum. The key line stays in the page; the page has no network access. Chrome and Edge write the file straight to the disk; other browsers keep it in memory until it is saved.
