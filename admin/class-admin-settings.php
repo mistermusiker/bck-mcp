@@ -1,8 +1,8 @@
 <?php
 /**
  * Page "Settings": what is set up once, in the order of the setup. Key, Google Drive, schedule
- * with notifications, the external cron job for an on-time start, the hub (this site as the
- * hub, or its link to one), and how long automatic updates wait.
+ * with notifications and the cron job for an on-time start, the hub (this site as the hub, or
+ * its link to one), and how long automatic updates wait.
  *
  * @package BCK_MCP
  */
@@ -37,7 +37,7 @@ class Admin_Settings {
 	}
 
 	/**
-	 * The five status cards: key, Google Drive, schedule, external cron job, hub.
+	 * The five status cards: key, Google Drive, schedule, on-time start, hub.
 	 *
 	 * @return array Cards for Ui::stats().
 	 */
@@ -124,21 +124,21 @@ class Admin_Settings {
 			$cards[] = array(
 				'state' => 'ok',
 				'icon'  => 'clock',
-				'label' => __( 'External cron job', 'bck-mcp' ),
+				'label' => __( 'On-time start', 'bck-mcp' ),
 				'value' => __( 'By the hub', 'bck-mcp' ),
 				'text'  => __( 'it wakes the site every 5 minutes', 'bck-mcp' ),
 			);
 		} elseif ( $quiet && Crontab::settings()['enabled'] ) {
 			$cards[] = array(
 				'icon'  => 'clock',
-				'label' => __( 'External cron job', 'bck-mcp' ),
+				'label' => __( 'On-time start', 'bck-mcp' ),
 				'value' => _x( 'Added', 'cron job state', 'bck-mcp' ),
 				'text'  => __( 'the first call comes in a few minutes', 'bck-mcp' ),
 			);
 		} elseif ( $quiet ) {
 			$cards[] = array(
 				'icon'  => 'clock',
-				'label' => __( 'External cron job', 'bck-mcp' ),
+				'label' => __( 'On-time start', 'bck-mcp' ),
 				'value' => _x( 'Not set up', 'cron job state', 'bck-mcp' ),
 				'text'  => __( 'optional, for an on-time start', 'bck-mcp' ),
 			);
@@ -146,7 +146,7 @@ class Admin_Settings {
 			$cards[] = array(
 				'state' => 'ok' === $cron['status'] ? 'ok' : 'warn',
 				'icon'  => 'clock',
-				'label' => __( 'External cron job', 'bck-mcp' ),
+				'label' => __( 'On-time start', 'bck-mcp' ),
 				'value' => 'ok' === $cron['status'] ? _x( 'Set up', 'cron job state', 'bck-mcp' ) : _x( 'With gaps', 'cron job state', 'bck-mcp' ),
 				'text'  => 'ok' === $cron['status'] ? __( 'calls regularly', 'bck-mcp' ) : __( 'gaps of more than 15 minutes', 'bck-mcp' ),
 			);
@@ -156,7 +156,7 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Row of the external cron job from the tick statistics.
+	 * Row of the cron job on the server from the tick statistics.
 	 *
 	 * @return array|null
 	 */
@@ -271,7 +271,8 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Section "Schedule and notifications" with the main switch.
+	 * Section "Schedule and notifications" with the main switch, the sentence that says when
+	 * the backup starts and, folded, how to set up a cron job on the server.
 	 *
 	 * @return string HTML.
 	 */
@@ -282,22 +283,15 @@ class Admin_Settings {
 			. '<div><label class="bck-toggle"><input type="checkbox" id="bck-schedule-toggle"' . checked( (bool) $s['enabled'], true, false ) . '>'
 			. '<span class="bck-toggle-slider" aria-hidden="true"></span><span class="bck-toggle-label">' . ( $s['enabled'] ? esc_html__( 'Schedule is on', 'bck-mcp' ) : esc_html__( 'Schedule is off', 'bck-mcp' ) ) . '</span></label></div>'
 			. '<p class="bck-toggle-desc">' . esc_html__( 'A backup every night: a full backup on Sundays, on the other days a daily backup with everything that is new since the full backup. Then the plugin uploads it to Google Drive and checks every file. When the schedule is off, backups are only made by hand.', 'bck-mcp' ) . '</p>';
-		if ( $s['enabled'] && $next ) {
-			if ( $next['due'] ) {
-				$text = __( "Today's run is due and starts with the next call (WP-Cron or external cron job).", 'bck-mcp' );
-			} else {
-				$day  = wp_date( 'D', $next['time'] );
-				$when = wp_date( _x( 'Y-m-d H:i', 'date and time format', 'bck-mcp' ), $next['time'] );
-				/* translators: 1: weekday, short, 2: date and time */
-				$text = 'full' === $next['kind'] ? sprintf( __( 'Next run: %1$s %2$s, full backup.', 'bck-mcp' ), $day, $when ) : sprintf( __( 'Next run: %1$s %2$s, daily backup.', 'bck-mcp' ), $day, $when );
-			}
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', __( 'Schedule on', 'bck-mcp' ) ), esc_html( $text ) );
+		$p = Crontab::probe();
+		if ( $s['enabled'] ) {
+			$h .= self::start_line( (string) $s['time'], $next, self::on_time( $p ) );
 			$by = Schedule::set_by_text();
 			if ( '' !== $by ) {
-				$h .= Ui::status_item( Ui::chip( 'info', __( 'Hub', 'bck-mcp' ) ), esc_html( $by . ' ' . __( 'You can change it or switch it off here.', 'bck-mcp' ) ) );
+				$h .= '<p class="bck-hint">' . esc_html( $by . ' ' . __( 'You can change it or switch it off here.', 'bck-mcp' ) ) . '</p>';
 			}
-			$h .= '</ul>';
 		}
+		$h .= self::cron_fold( $p );
 		$h .= '<div class="bck-form"><table class="bck-fields"><tr><th><label for="bck-schedule-time">' . esc_html_x( 'Time', 'time of day', 'bck-mcp' ) . '</label></th><td><input type="time" id="bck-schedule-time" value="' . esc_attr( $s['time'] ) . '" step="60"></td></tr>'
 			. '<tr><th><label for="bck-schedule-mail">' . esc_html__( 'Send notifications about problems to', 'bck-mcp' ) . '</label></th><td><input type="email" id="bck-schedule-mail" class="regular-text" value="' . esc_attr( $s['mail'] ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">'
 			. '<p class="bck-hint">' . esc_html__( 'Leave empty to use the address from the WordPress settings. A mail is sent when the third attempt of a night fails, when the upload fails three times in a row, or when no backup has reached Google Drive for 26 hours. At most one mail a day for each problem.', 'bck-mcp' ) . '</p></td></tr></table></div>'
@@ -307,64 +301,104 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Section "External cron job": the cron job the plugin can enter itself (or remove),
-	 * otherwise the address for one set up by hand; below, the calls of the last 24 hours.
+	 * Does the nightly backup start on time? Yes when a cron job is in the cron job list of this
+	 * web space, when one called in the last 15 minutes, or when the hub calls this site.
 	 *
+	 * @param array $p Result of Crontab::probe().
+	 * @return bool
+	 */
+	private static function on_time( $p ) {
+		if ( ! empty( $p['present'] ) || Probes::woken_by_hub() ) {
+			return true;
+		}
+		return Probes::last_tick( 'cron' ) > time() - 15 * MINUTE_IN_SECONDS;
+	}
+
+	/**
+	 * The one sentence of the schedule: when the backup starts.
+	 *
+	 * @param string     $time    Time of day, e.g. 01:00.
+	 * @param array|null $next    Next run from Schedule::next_run().
+	 * @param bool       $on_time Whether something calls the site on time.
 	 * @return string HTML.
 	 */
-	private static function cron_section() {
-		$c = Crontab::settings();
-		$p = Crontab::probe();
-		$h = Ui::open( 'bck-cron', __( 'External cron job', 'bck-mcp' ) )
-			/* translators: %s: minutes between two calls */
-			. Ui::lead( sprintf( _n( 'WP-Cron checks only on a page view whether a backup is due. If nobody visits the site at night, the run starts later. A cron job at your host calls the site every %s minute and starts the due run on time. A call cannot trigger anything else.', 'WP-Cron checks only on a page view whether a backup is due. If nobody visits the site at night, the run starts later. A cron job at your host calls the site every %s minutes and starts the due run on time. A call cannot trigger anything else.', Crontab::EVERY, 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) ) );
-		if ( $p['present'] && $c['enabled'] ) {
-			if ( $c['since'] ) {
-				/* translators: 1: date, 2: time, e.g. 14:05 */
-				$text = sprintf( __( 'Added to the cron job list of this web space by the plugin on %1$s at %2$s. When the plugin is deactivated, it takes the line out again.', 'bck-mcp' ), wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $c['since'] ), wp_date( 'H:i', (int) $c['since'] ) );
-			} else {
-				$text = __( 'Added to the cron job list of this web space by the plugin. When the plugin is deactivated, it takes the line out again.', 'bck-mcp' );
-			}
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', _x( 'added', 'cron job state', 'bck-mcp' ) ), esc_html( $text ) ) . '</ul>'
-				. '<div class="bck-actions"><button type="button" class="button" id="bck-cron-remove">' . esc_html__( 'Remove cron job', 'bck-mcp' ) . '</button></div>';
-		} elseif ( $p['present'] ) {
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', __( 'set up at the host', 'bck-mcp' ) ), esc_html__( 'The cron job list of this web space contains a call of this site, set up in the customer area of the host. You can change or remove it there.', 'bck-mcp' ) ) . '</ul>';
-		} elseif ( Probes::woken_by_hub() ) {
-			$link = Hub_Link::get();
-			if ( $link ) {
-				/* translators: %s: name of the hub site */
-				$text = sprintf( __( 'The hub %s wakes this site every 5 minutes. A cron job of its own is not needed. It does no harm either and keeps the schedule on time if the hub ever fails.', 'bck-mcp' ), $link['hub_label'] );
-			} else {
-				$text = __( 'The hub wakes this site every 5 minutes. A cron job of its own is not needed. It does no harm either and keeps the schedule on time if the hub ever fails.', 'bck-mcp' );
-			}
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'ok', __( 'by the hub', 'bck-mcp' ) ), esc_html( $text ) ) . '</ul>';
-		} elseif ( $p['ok'] ) {
-			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'info', _x( 'not set up', 'cron job state', 'bck-mcp' ) ), esc_html__( 'The plugin can add the cron job to the cron job list of this web space itself. Other entries stay untouched; on deactivation it takes its line out again.', 'bck-mcp' ) ) . '</ul>'
-				. '<div class="bck-actions"><button type="button" class="button button-primary" id="bck-cron-install">' . esc_html__( 'Set up cron job', 'bck-mcp' ) . '</button></div>';
+	private static function start_line( $time, $next, $on_time ) {
+		$at = '<strong>' . esc_html( $time ) . '</strong>';
+		if ( $on_time ) {
+			/* translators: %s: time, e.g. 01:00 */
+			$line = sprintf( esc_html__( 'The backup starts every night at %s.', 'bck-mcp' ), $at );
 		} else {
-			/* translators: %s: minutes between two calls */
-			$text = $p['why'] . ' ' . sprintf( _n( 'Then set up the cron job in the customer area of your host (often under "Cron jobs", if your plan offers them) or with a service such as cron-job.org: call this address every %s minute.', 'Then set up the cron job in the customer area of your host (often under "Cron jobs", if your plan offers them) or with a service such as cron-job.org: call this address every %s minutes.', Crontab::EVERY, 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) );
-			$h   .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'info', __( 'by hand', 'bck-mcp' ) ), esc_html( $text ) ) . '</ul>';
+			/* translators: %s: time, e.g. 01:00 */
+			$line = sprintf( esc_html__( 'The backup is planned for %s. Without a cron job it only starts when someone opens the website after that.', 'bck-mcp' ), $at );
 		}
-		if ( '' !== $c['error'] ) {
-			$h .= '<p class="bck-alert">' . esc_html( $c['error'] ) . '</p>';
+		if ( $next && ! empty( $next['due'] ) ) {
+			$line .= ' ' . esc_html__( "Today's backup is due and starts with the next call of the website.", 'bck-mcp' );
 		}
-		$h .= '<div class="bck-copyline"><code id="bck-tick-url">' . esc_html( Probes::tick_url() ) . '</code> <button type="button" class="button button-small" id="bck-copy-url">' . esc_html__( 'Copy', 'bck-mcp' ) . '</button></div>'
-			. '<div class="bck-result">' . Admin::rows_html( Probes::tick_rows() ) . '</div>';
-		$starts = array();
-		foreach ( Runs::latest( 20 ) as $r ) {
-			if ( 'schedule' === $r['trigger'] && 1 === (int) $r['attempt'] && in_array( $r['kind'], array( 'full', 'daily' ), true ) ) {
-				$starts[] = wp_date( _x( 'm/d', 'short date format', 'bck-mcp' ), (int) $r['start'] ) . ' ' . wp_date( 'H:i', (int) $r['start'] );
+		return '<p class="bck-start-line">' . $line . '</p>';
+	}
+
+	/**
+	 * Fold-out "Set up a cron job on the server" below the sentence of the schedule. With a cron
+	 * job it only says so, with the last call. On a site the hub calls, no cron job is needed.
+	 * Otherwise it explains how to set one up at the host: the address, the interval and, for
+	 * hosts that want a command, the line. Where the plugin can enter the cron job itself, the
+	 * button for that comes first.
+	 *
+	 * @param array $p Result of Crontab::probe().
+	 * @return string HTML.
+	 */
+	private static function cron_fold( $p ) {
+		$c    = Crontab::settings();
+		$last = Probes::last_tick( 'cron' );
+		$body = '';
+		if ( ! empty( $p['present'] ) || $last > time() - DAY_IN_SECONDS ) {
+			$text = ! empty( $p['present'] ) ? __( 'A cron job is set up on this server.', 'bck-mcp' ) : __( 'A cron job calls this website.', 'bck-mcp' );
+			if ( $last ) {
+				/* translators: %s: day and time, e.g. today at 11:09 */
+				$text .= ' ' . sprintf( __( 'Last call: %s.', 'bck-mcp' ), Hub::when( $last ) );
+			} else {
+				$text .= ' ' . __( 'The first call comes in a few minutes.', 'bck-mcp' );
 			}
-			if ( count( $starts ) >= 5 ) {
-				break;
+			$body .= '<p>' . esc_html( $text ) . '</p>';
+			if ( ! empty( $p['present'] ) && $c['enabled'] ) {
+				$body .= '<p class="bck-hint">' . esc_html__( 'The plugin added it to the cron job list of this web space. When the plugin is deactivated, it takes the line out again.', 'bck-mcp' ) . '</p>'
+					. '<div class="bck-actions"><button type="button" class="button" id="bck-cron-remove">' . esc_html__( 'Remove cron job', 'bck-mcp' ) . '</button></div>';
+			} elseif ( ! empty( $p['present'] ) ) {
+				$body .= '<p class="bck-hint">' . esc_html__( 'It was set up in the customer area of the host. You can change or remove it there.', 'bck-mcp' ) . '</p>';
 			}
+		} elseif ( Probes::woken_by_hub() ) {
+			$body .= '<p>' . esc_html__( 'The hub calls this website every 5 minutes. A cron job of its own is not needed.', 'bck-mcp' ) . '</p>';
+		} else {
+			/* translators: %s: minutes between two calls, e.g. 5 */
+			$body .= '<p>' . esc_html( sprintf( __( 'WordPress starts the backup only when someone opens the website. A cron job on the server opens it every %s minutes. Then the backup starts on time.', 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) ) ) . '</p>';
+			if ( ! empty( $p['ok'] ) ) {
+				$body .= '<div class="bck-fold-self"><p>' . esc_html__( 'The plugin can add the cron job on this server itself.', 'bck-mcp' ) . '</p>'
+					. '<button type="button" class="button button-primary" id="bck-cron-install">' . esc_html__( 'Set up cron job', 'bck-mcp' ) . '</button></div>'
+					. '<p>' . esc_html__( 'Or set it up by hand:', 'bck-mcp' ) . '</p>';
+			}
+			$copy  = esc_html__( 'Copy', 'bck-mcp' );
+			$done  = esc_attr__( 'Copied', 'bck-mcp' );
+			$body .= '<ol class="bck-steps">'
+				. '<li>' . esc_html__( 'In the customer area of your host, open “Cron jobs” and create a new cron job.', 'bck-mcp' ) . '</li>'
+				. '<li>' . esc_html__( 'Enter this address (URL):', 'bck-mcp' )
+				. '<div class="bck-copyline"><code id="bck-tick-url">' . esc_html( Probes::tick_url() ) . '</code><button type="button" class="button button-small" data-copy="bck-tick-url" data-done="' . $done . '">' . $copy . '</button></div></li>'
+				/* translators: %s: minutes between two calls, e.g. 5 */
+				. '<li>' . esc_html( sprintf( __( 'Choose “every %s minutes” as the interval and save.', 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) ) ) . '</li>'
+				. '</ol>';
+			try {
+				$line  = Crontab::line( 'curl', 'curl' );
+				$body .= '<p>' . esc_html__( 'If the host asks for a command instead of an address, use this line:', 'bck-mcp' ) . '</p>'
+					. '<div class="bck-copyline"><code id="bck-cron-line">' . esc_html( $line ) . '</code><button type="button" class="button button-small" data-copy="bck-cron-line" data-done="' . $done . '">' . $copy . '</button></div>';
+			} catch ( \Throwable $e ) {
+				// An address that does not fit into a cron job line: the steps above are enough.
+				unset( $e );
+			}
+			$body .= '<p class="bck-hint">' . esc_html__( 'The call only starts a backup that is due, nothing else. As soon as the first call arrives, it shows here.', 'bck-mcp' ) . '</p>';
 		}
-		if ( $starts ) {
-			/* translators: 1: planned time, e.g. 01:00, 2: list of start times */
-			$h .= '<p class="bck-hint">' . esc_html( sprintf( __( 'Start of the last nightly runs (planned %1$s): %2$s.', 'bck-mcp' ), Schedule::settings()['time'], implode( ', ', $starts ) ) ) . '</p>';
+		if ( '' !== (string) $c['error'] ) {
+			$body .= '<p class="bck-alert">' . esc_html( $c['error'] ) . '</p>';
 		}
-		return $h . Ui::close();
+		return '<details class="bck-fold" id="bck-cron"><summary>' . esc_html__( 'Set up a cron job on the server', 'bck-mcp' ) . '</summary><div class="bck-fold-box">' . $body . '</div></details>';
 	}
 
 	/**
@@ -446,7 +480,6 @@ class Admin_Settings {
 			echo self::key_section();
 			echo Admin_Google::connection_section();
 			echo self::schedule_section();
-			echo self::cron_section();
 			echo Admin_Hub::settings_section();
 			echo self::updates_section();
 			// phpcs:enable

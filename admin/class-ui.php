@@ -208,6 +208,30 @@ class Ui {
 	}
 
 	/**
+	 * One row of a list of facts: the name, what holds, and what can be done about it.
+	 *
+	 * @param string $name    Name of the row.
+	 * @param string $html    HTML of the value (escaped by the caller).
+	 * @param string $actions HTML of the buttons or ''.
+	 * @return string
+	 */
+	public static function row( $name, $html, $actions = '' ) {
+		return '<div class="bck-row"><div class="bck-row-name">' . esc_html( $name ) . '</div>'
+			. '<div class="bck-row-value">' . $html . '</div>'
+			. '<div class="bck-row-act">' . $actions . '</div></div>';
+	}
+
+	/**
+	 * List around rows from row().
+	 *
+	 * @param string $html Rows.
+	 * @return string
+	 */
+	public static function rows( $html ) {
+		return '<div class="bck-rows">' . $html . '</div>';
+	}
+
+	/**
 	 * Table in a wrapper that scrolls sideways inside its card.
 	 *
 	 * @param string $inner HTML inside the table element.

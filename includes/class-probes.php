@@ -194,7 +194,7 @@ class Probes {
 		$ticks   = get_option( OPTION_TICKS, array() );
 		$rows    = array();
 		$sources = array(
-			'cron'    => __( 'External cron job', 'bck-mcp' ),
+			'cron'    => __( 'Cron job on the server', 'bck-mcp' ),
 			'hub'     => __( 'Wake call from the hub', 'bck-mcp' ),
 			'wp-cron' => 'WP-Cron',
 		);

@@ -267,7 +267,7 @@ class Admin_Google {
 			$h .= '<p class="bck-alert">' . esc_html( $s['last_error'] ) . '</p>';
 		}
 		if ( $connected ) {
-			$h .= '<div class="bck-actions"><button type="button" class="button" id="bck-google-check">' . esc_html__( 'Check connection', 'bck-mcp' ) . '</button>'
+			$h .= '<div class="bck-actions"><button type="button" class="button" id="bck-google-check">' . esc_html__( 'Test connection', 'bck-mcp' ) . '</button>'
 				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="bck-disconnect">'
 				. '<input type="hidden" name="action" value="bck_mcp_google_disconnect">' . wp_nonce_field( 'bck_mcp_google_disconnect', '_wpnonce', true, false )
 				. '<button type="submit" class="button">' . esc_html__( 'Disconnect', 'bck-mcp' ) . '</button></form></div>';

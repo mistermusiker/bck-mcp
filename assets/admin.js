@@ -1,6 +1,6 @@
 /**
- * bck-mcp - page "Diagnostics" (server tests, report) and the address of the cron job on the
- * page "Settings".
+ * bck-mcp - page "Diagnostics" (server tests, report) and the copy buttons for the address and
+ * the line of the cron job on the page "Settings".
  *
  * @package BCK_MCP
  */
@@ -313,6 +313,30 @@
 		}
 	}
 
+	/* Copy the line next to the button; the button says "Copied" for a moment. Without the
+	   clipboard the line is selected, ready for Ctrl+C. */
+	function copyLine(button) {
+		var source = $(button.getAttribute('data-copy'));
+		if (!source) { return; }
+		var label = button.textContent;
+		function select() {
+			var range = document.createRange();
+			range.selectNodeContents(source);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+		}
+		function done() {
+			button.textContent = button.getAttribute('data-done') || label;
+			setTimeout(function () { button.textContent = label; }, 1500);
+		}
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(source.textContent).then(done, select);
+		} else {
+			select();
+		}
+	}
+
 	document.addEventListener('click', function (e) {
 		var button = e.target.closest('.bck-run');
 		if (button) {
@@ -326,8 +350,9 @@
 			runAll(e.target);
 			return;
 		}
-		if (e.target.id === 'bck-copy-url') {
-			copyText($('bck-tick-url').textContent, null, __('The address for the cron job is on the clipboard.', 'bck-mcp'));
+		var copy = e.target.closest('[data-copy]');
+		if (copy) {
+			copyLine(copy);
 			return;
 		}
 		if (e.target.id === 'bck-report') {

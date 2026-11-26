@@ -345,7 +345,7 @@ class Admin_Setup {
 			if ( $next && ! $next['due'] ) {
 				list( $day, $time ) = self::date_time( (int) $next['time'] );
 				/* translators: 1: date, 2: time, e.g. 01:30 */
-				$text .= ' ' . sprintf( __( 'Next run: %1$s at %2$s.', 'bck-mcp' ), $day, $time );
+				$text .= ' ' . sprintf( __( 'Next backup: %1$s at %2$s.', 'bck-mcp' ), $day, $time );
 			}
 			$items = Ui::status_item( Ui::chip( 'ok', __( 'on', 'bck-mcp' ) ), esc_html( $text ) );
 			if ( $cron['present'] ) {
@@ -396,7 +396,7 @@ class Admin_Setup {
 		} else {
 			$h .= '<tr><th>' . esc_html__( 'On-time start', 'bck-mcp' ) . '</th><td><span class="bck-setup-fact">'
 				/* translators: %s: reason */
-				. esc_html( sprintf( __( 'The plugin cannot add a cron job here itself: %s', 'bck-mcp' ), $cron['why'] ) . ' ' . __( 'A run then starts with the first page view after the set time. Other ways are listed later under Settings, at “External cron job”.', 'bck-mcp' ) )
+				. esc_html( sprintf( __( 'The plugin cannot add a cron job here itself: %s', 'bck-mcp' ), $cron['why'] ) . ' ' . __( 'A run then starts with the first page view after the set time. Other ways are listed later under Settings, Schedule.', 'bck-mcp' ) )
 				. '</span></td></tr>';
 		}
 		$h .= '</table></div>'
@@ -563,7 +563,7 @@ class Admin_Setup {
 						$out['cron'] = 'error';
 						/* translators: %s: error message */
 						$out['cron_message'] = sprintf( __( 'The schedule is on. But the plugin could not add the cron job: %s', 'bck-mcp' ), $e->getMessage() )
-							. "\n\n" . __( 'Without a cron job, a run starts with the first page view after the set time. How a cron job still works is described under Settings, at “External cron job”.', 'bck-mcp' );
+							. "\n\n" . __( 'Without a cron job, a run starts with the first page view after the set time. How to set up a cron job is described under Settings, Schedule.', 'bck-mcp' );
 					}
 				}
 				return $out;

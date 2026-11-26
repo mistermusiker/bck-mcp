@@ -638,10 +638,10 @@
 			t.textContent = _x('Checking …', 'Google Drive check', 'bck-mcp');
 			post('drive_check')
 				.then(function (r) {
-					window.bckAlert({ title: __('Google Drive checked', 'bck-mcp'), message: r.message, type: r.ok === false ? 'error' : 'success', onClose: function () { location.reload(); } });
+					window.bckAlert({ title: __('Backups in Google Drive checked', 'bck-mcp'), message: r.message, type: r.ok === false ? 'error' : 'success', onClose: function () { location.reload(); } });
 				})
 				.catch(function (e) { fail(__('Check not possible', 'bck-mcp'))(e); })
-				.then(function () { t.disabled = false; t.textContent = __('Check Google Drive', 'bck-mcp'); });
+				.then(function () { t.disabled = false; t.textContent = __('Check backups in Google Drive', 'bck-mcp'); });
 			return;
 		}
 		if (t.id === 'bck-upload-start') {

@@ -1,8 +1,8 @@
 <?php
 /**
  * Menu of bck-mcp, the assets of all pages, notices shared by all pages, and the page
- * "Diagnostics" with the server tests, the test uploads to Google Drive and the tests with real
- * backups.
+ * "Diagnostics" with the server tests, the test uploads to Google Drive, the tests with real
+ * backups and the calls that start a due backup.
  *
  * @package BCK_MCP
  */
@@ -84,8 +84,9 @@ class Admin {
 	}
 
 	/**
-	 * Menu: Backups (the main page), All sites (only on the hub), Settings, Diagnostics. MCP
-	 * Server adds itself.
+	 * Menu: Backups, Settings, Diagnostics; MCP Server adds itself. On the hub, All sites comes
+	 * first: WordPress links the menu "bck-mcp" to its first item, so a click on it opens the
+	 * overview of all sites there and the backups of this site everywhere else.
 	 */
 	public static function menu() {
 		$main = Admin_Backup::SLUG;
@@ -106,7 +107,8 @@ class Admin {
 		}
 		self::$hooks[ Admin_Setup::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Setup', 'bck-mcp' ), $label, self::CAP, Admin_Setup::SLUG, array( __NAMESPACE__ . '\\Admin_Setup', 'render' ) );
 		if ( Hub::enabled() ) {
-			self::$hooks[ Admin_Hub::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp All sites', 'bck-mcp' ), __( 'All sites', 'bck-mcp' ), self::CAP, Admin_Hub::SLUG, array( __NAMESPACE__ . '\\Admin_Hub', 'render' ) );
+			// Position 0 puts the item in front of Backups.
+			self::$hooks[ Admin_Hub::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp All sites', 'bck-mcp' ), __( 'All sites', 'bck-mcp' ), self::CAP, Admin_Hub::SLUG, array( __NAMESPACE__ . '\\Admin_Hub', 'render' ), 0 );
 		}
 		self::$hooks[ Admin_Settings::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Settings', 'bck-mcp' ), __( 'Settings', 'bck-mcp' ), self::CAP, Admin_Settings::SLUG, array( __NAMESPACE__ . '\\Admin_Settings', 'render' ) );
 		self::$hooks[ self::SLUG ]           = (string) add_submenu_page( $main, __( 'bck-mcp Diagnostics', 'bck-mcp' ), __( 'Diagnostics', 'bck-mcp' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
@@ -457,6 +459,32 @@ class Admin {
 	}
 
 	/**
+	 * Section "Calls for the schedule": who called the site in the last 24 hours (cron job on the
+	 * server, hub, WP-Cron) and when the last nightly backups started.
+	 *
+	 * @return string HTML.
+	 */
+	private static function calls_section() {
+		$h = Ui::open( 'bck-calls', __( 'Calls for the schedule', 'bck-mcp' ) )
+			. Ui::lead( __( 'A backup that is due starts with the next call of the website. Here you see who called it in the last 24 hours: the cron job on the server, the hub, or WP-Cron on page views.', 'bck-mcp' ) )
+			. '<div class="bck-result">' . self::rows_html( Probes::tick_rows() ) . '</div>';
+		$starts = array();
+		foreach ( Runs::latest( 20 ) as $r ) {
+			if ( 'schedule' === $r['trigger'] && 1 === (int) $r['attempt'] && in_array( $r['kind'], array( 'full', 'daily' ), true ) ) {
+				$starts[] = Ui::short_date_time( (int) $r['start'] );
+			}
+			if ( count( $starts ) >= 5 ) {
+				break;
+			}
+		}
+		if ( $starts ) {
+			/* translators: 1: planned time, e.g. 01:00, 2: list of start times */
+			$h .= '<p class="bck-hint">' . esc_html( sprintf( __( 'Start of the last nightly runs (planned %1$s): %2$s.', 'bck-mcp' ), Schedule::settings()['time'], implode( ', ', $starts ) ) ) . '</p>';
+		}
+		return $h . Ui::close();
+	}
+
+	/**
 	 * The page "Diagnostics".
 	 */
 	public static function render() {
@@ -569,6 +597,7 @@ class Admin {
 			<textarea id="bck-report-text" rows="12" readonly hidden></textarea>
 			<?php
 			echo Ui::close();
+			echo self::calls_section();
 			echo Admin_Backup::verify_template( $local );
 			// phpcs:enable
 			?>

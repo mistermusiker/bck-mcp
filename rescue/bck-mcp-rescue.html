@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="generator" content="bck-mcp 0.8.3">
+<meta name="generator" content="bck-mcp 0.8.4">
 <title>bck-mcp rescue</title>
 <style>
 /* One column of four steps in the bck-mcp tokens (DESIGN.md), light like the WP-Admin. */
@@ -61,7 +61,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 .keystate { margin: 8px 0 0; font-size: 14px; min-height: 1.5em; }
 .keystate--ok { color: var(--ok-ink); font-weight: 600; } .keystate--bad { color: var(--bad-ink); }
 .bar { height: 10px; background: var(--sunken); border-radius: 999px; overflow: hidden; margin-top: 16px; }
-#bar { height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+#bar { height: 100%; width: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left center; transition: transform .2s; }
 .result { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
 .result--ok { background: var(--ok-bg); color: var(--ok-ink); } .result--bad { background: var(--bad-bg); color: var(--bad-ink); }
 #save-link { margin-top: 12px; }
@@ -74,7 +74,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 <body>
 <main class="page">
 <header>
-<p class="eyebrow">bck-mcp 0.8.3</p>
+<p class="eyebrow">bck-mcp 0.8.4</p>
 <h1>Get your website's data back</h1>
 <p class="lead">This page opens your bck-mcp backups on this computer and saves the day you choose as one file with the database and all files of the website.</p>
 <p class="offline">It works without internet. The key line and your data never leave this computer.</p>
@@ -139,7 +139,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 </section>
 </div>
 <footer class="foot">
-<p>bck-mcp rescue page 0.8.3 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
+<p>bck-mcp rescue page 0.8.4 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
 <p>In German: <code>bck-mcp-rettung.html</code> · Newest version: <code>github.com/mistermusiker/bck-mcp/releases</code></p>
 </footer>
 </main>
@@ -1607,7 +1607,7 @@ window.BCK_L = {};
 
 	function progress(sent, total, t0) {
 		var pct = total ? Math.floor(sent * 100 / total) : 0;
-		$('bar').style.width = pct + '%';
+		$('bar').style.transform = 'scaleX(' + (pct / 100) + ')';
 		$('bar-wrap').setAttribute('aria-valuenow', String(pct));
 		var secs = (performance.now() - t0) / 1000;
 		var rate = secs > 0 ? sent / secs : 0;

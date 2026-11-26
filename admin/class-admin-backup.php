@@ -1,7 +1,8 @@
 <?php
 /**
- * Page "Backups", the main page of bck-mcp: the state at a glance, all backups (on the server
- * and in Google Drive) grouped by full backup, starting a backup by hand, and the recent runs.
+ * Page "Backups": the state of this site at a glance, its backups (on the server and in
+ * Google Drive) grouped by full backup, starting a backup by hand, and the recent runs. It is
+ * the first page of the menu, except on the hub, where All sites comes first.
  * The key and the schedule are set on the page Settings, the tests live on the page
  * Diagnostics; their AJAX handlers stay here.
  *
@@ -200,7 +201,7 @@ class Admin_Backup {
 			/* translators: %s: number of backups waiting for the upload */
 			$upload = '<button type="button" class="button" id="bck-upload-start"' . disabled( $running, true, false ) . '>' . esc_html( sprintf( __( 'Upload (%s)', 'bck-mcp' ), number_format_i18n( count( $waiting ) ) ) ) . '</button>';
 		}
-		$actions = ( $connected ? '<button type="button" class="button" id="bck-drive-check">' . esc_html__( 'Check Google Drive', 'bck-mcp' ) . '</button>' : '' )
+		$actions = ( $connected ? '<button type="button" class="button" id="bck-drive-check">' . esc_html__( 'Check backups in Google Drive', 'bck-mcp' ) . '</button>' : '' )
 			. $upload
 			. '<button type="button" class="button" data-backup="daily"' . disabled( ! $active || ! $full || $running, true, false ) . '>' . esc_html__( 'Daily backup now', 'bck-mcp' ) . '</button>'
 			. '<button type="button" class="button button-primary" data-backup="full"' . disabled( ! $active || $running, true, false ) . '>' . esc_html__( 'Full backup now', 'bck-mcp' ) . '</button>'
@@ -217,7 +218,7 @@ class Admin_Backup {
 			}
 			echo Ui::stats( self::stat_cards( $active, Keys::pending(), $job ) );
 			echo self::hints_section();
-			echo Ui::open( 'bck-backups-card', __( 'All backups', 'bck-mcp' ), $actions )
+			echo Ui::open( 'bck-backups-card', __( 'Backups of this site', 'bck-mcp' ), $actions )
 				. Ui::lead( __( 'A full backup on Sundays, on the other days a daily backup with everything that is new or changed since the full backup. Every backup goes to Google Drive right after it is made and is checked there. Only the current week stays on the server; older backups are only in Google Drive.', 'bck-mcp' ) );
 			?>
 			<p class="bck-progress" id="bck-job-progress" <?php echo $running ? '' : 'hidden'; ?>><?php echo esc_html( $running ? $job['text'] : '' ); ?></p>
@@ -260,7 +261,7 @@ class Admin_Backup {
 	}
 
 	/**
-	 * The four status cards at the top: last run, Google Drive, next run, setup.
+	 * The four status cards at the top: last backup, Google Drive, next backup, setup.
 	 *
 	 * @param array|null $active  Active key.
 	 * @param string     $pending Fingerprint of a key waiting for its check, or ''.
@@ -281,14 +282,14 @@ class Admin_Backup {
 		if ( 'running' === $job['status'] ) {
 			$cards[] = array(
 				'icon'  => 'update',
-				'label' => __( 'Last run', 'bck-mcp' ),
+				'label' => __( 'Last backup', 'bck-mcp' ),
 				'value' => __( 'Running now', 'bck-mcp' ),
 				'text'  => __( 'A job is in progress', 'bck-mcp' ),
 			);
 		} elseif ( ! $run ) {
 			$cards[] = array(
 				'icon'  => 'backup',
-				'label' => __( 'Last run', 'bck-mcp' ),
+				'label' => __( 'Last backup', 'bck-mcp' ),
 				'value' => _x( 'None yet', 'last run', 'bck-mcp' ),
 			);
 		} else {
@@ -303,7 +304,7 @@ class Admin_Backup {
 			$cards[] = array(
 				'state' => $m[0],
 				'icon'  => $m[1],
-				'label' => __( 'Last run', 'bck-mcp' ),
+				'label' => __( 'Last backup', 'bck-mcp' ),
 				'value' => Ui::short_date_time( (int) $run['start'] ),
 				'text'  => self::kind_label( $run['kind'] ) . ', ' . self::result_word( (string) $run['status'] ) . ( '' !== $late ? ', ' . $late : '' ),
 			);
@@ -375,7 +376,7 @@ class Admin_Backup {
 			}
 			$cards[] = array(
 				'icon'  => 'calendar-alt',
-				'label' => __( 'Next run', 'bck-mcp' ),
+				'label' => __( 'Next backup', 'bck-mcp' ),
 				'value' => $next['due'] ? __( 'Due', 'bck-mcp' ) : $label,
 				'text'  => $next['due'] ? __( 'Starts with the next trigger', 'bck-mcp' ) : ( 'full' === $next['kind'] ? __( 'Full backup', 'bck-mcp' ) : __( 'Daily backup', 'bck-mcp' ) ),
 			);
@@ -383,7 +384,7 @@ class Admin_Backup {
 			$cards[] = array(
 				'state' => 'warn',
 				'icon'  => 'calendar-alt',
-				'label' => __( 'Next run', 'bck-mcp' ),
+				'label' => __( 'Next backup', 'bck-mcp' ),
 				'value' => __( 'Schedule off', 'bck-mcp' ),
 				'text'  => __( 'Backups are only made by hand', 'bck-mcp' ),
 			);

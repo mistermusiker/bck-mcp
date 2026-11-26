@@ -2,6 +2,13 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.4 - 2026-11-26
+
+- On the hub, a click on "bck-mcp" in the menu opens All sites first. What belongs to the hub itself (morning check, hub mails, switching the hub off) moved from Settings to that page; the address of the hub mails is changed in a dialog. The button "Open All sites" is gone.
+- Schedule: one sentence says when the backup starts. The section "External cron job" is gone. Below the sentence, "Set up a cron job on the server" folds open and explains what to enter at the host: the address, the interval and, for hosts that want a command, the line. Where the plugin can add the cron job itself, that button comes first.
+- The calls of the last 24 hours (cron job on the server, hub, WP-Cron) moved from Settings to Diagnostics, section "Calls for the schedule".
+- Clearer names: "Backups of this site" instead of "All backups", "Last backup" and "Next backup" instead of "Last run" and "Next run", "Check backups in Google Drive", "Test connection".
+
 ## 0.8.3 - 2026-11-26
 
 - New key, button "Print": prints the emergency sheet with the new key line, to keep in a safe. The sheet loads in a hidden frame of the page, gets the line there and is printed; the line is not sent to the server again. The sheet says that backups from now on use the new key and older ones still need the previous key line.

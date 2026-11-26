@@ -201,7 +201,7 @@
 			post('google_check')
 				.then(function (d) {
 					b.disabled = false;
-					window.bckAlert({ title: __('Connection checked', 'bck-mcp'), message: d.message, type: 'success' });
+					window.bckAlert({ title: __('Connection tested', 'bck-mcp'), message: d.message, type: 'success' });
 				})
 				.catch(function (err) {
 					b.disabled = false;

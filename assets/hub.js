@@ -1,6 +1,7 @@
 /**
- * bck-mcp - hub: page "All sites" (ask again, details, back up now, add and remove sites) and
- * section "Hub" in the settings (switch on, connect, rights, disconnect, accept a key).
+ * bck-mcp - hub: page "All sites" (ask again, details, back up now, add and remove sites, the
+ * mails of the hub, switching it off) and section "Hub" in the settings (switch on, connect,
+ * rights, disconnect, accept a key).
  *
  * @package BCK_MCP
  */
@@ -664,14 +665,39 @@
 		});
 	}
 
-	var mailSave = $('bck-hub-mail-save');
-	if (mailSave) {
-		mailSave.addEventListener('click', function () {
-			mailSave.disabled = true;
-			post('mail', { mail: $('bck-hub-mail').value })
-				.then(function (r) { window.bckAlert({ title: __('Saved', 'bck-mcp'), message: r.message, type: 'success' }); })
-				.catch(fail(__('Saving failed', 'bck-mcp')))
-				.then(function () { mailSave.disabled = false; });
+	/* Address of the hub mails: shown on the page, changed in a dialog. */
+	var mailChange = $('bck-hub-mail-change');
+	if (mailChange) {
+		mailChange.addEventListener('click', function () {
+			var d = window.bckDialog({
+				title: __('Hub mails', 'bck-mcp'),
+				html:
+					'<label class="bck-hub-dlabel" for="bck-hub-mail">' + esc(__('Send hub mails to', 'bck-mcp')) + '</label>' +
+					'<input type="email" id="bck-hub-mail" class="bck-dialog-input bck-hub-input" value="' + esc(mailChange.getAttribute('data-mail') || '') + '" placeholder="' + esc(mailChange.getAttribute('data-default') || '') + '">' +
+					'<p class="bck-dialog-meta bck-hub-after">' + esc(__('Weekly summary and notifications. Leave empty for the address from the WordPress settings.', 'bck-mcp')) + '</p>' +
+					'<p class="bck-dialog-error"></p>',
+				focus: '#bck-hub-mail',
+				buttons: [
+					{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+					{
+						text: __('Save', 'bck-mcp'),
+						kind: 'primary',
+						onClick: function (dd, b) {
+							b.disabled = true;
+							setError(dd, '');
+							post('mail', { mail: dd.body.querySelector('#bck-hub-mail').value })
+								.then(function () { window.location.reload(); })
+								.catch(function (e) { b.disabled = false; setError(dd, e.message); });
+						}
+					}
+				]
+			});
+			d.body.querySelector('#bck-hub-mail').addEventListener('keydown', function (e) {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					d.button(1).click();
+				}
+			});
 		});
 	}
 
@@ -684,7 +710,12 @@
 					__('The connections stay stored. If you switch the hub on again, everything continues.', 'bck-mcp'),
 				confirmText: __('Switch off', 'bck-mcp'),
 				onConfirm: function () {
-					post('disable', {}).then(function () { window.location.reload(); }).catch(fail(__('Switching off failed', 'bck-mcp')));
+					post('disable', {})
+						.then(function (r) {
+							// The page All sites is gone then; the settings offer the way back on.
+							if (r && r.url) { window.location.href = r.url; } else { window.location.reload(); }
+						})
+						.catch(fail(__('Switching off failed', 'bck-mcp')));
 				}
 			});
 		});

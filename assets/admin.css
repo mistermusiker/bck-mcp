@@ -274,6 +274,34 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-wrap .bck-code code { background: none; color: var(--bck-console-ink); padding: 0; }
 .bck-hidden { display: none; }
 
+/* Fold-out below a sentence: closed it is one blue line, open it shows a sunken box. */
+.bck-start-line { font-size: 15px; color: var(--bck-ink); }
+.bck-start-line strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bck-fold > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--bck-admin-blue); list-style: none; border-radius: 3px; }
+.bck-fold > summary::-webkit-details-marker { display: none; }
+.bck-fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.bck-fold[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.bck-fold > summary:hover { color: var(--bck-admin-blue-deep); }
+.bck-fold > summary:focus-visible { outline: 2px solid var(--bck-admin-blue); outline-offset: 2px; }
+.bck-fold-box { margin-top: 12px; padding: 16px 18px; background: var(--bck-sunken); border-radius: 6px; display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.bck-fold-box > *, .bck-fold-box p { margin: 0; }
+.bck-fold-box .bck-copyline { margin-top: 6px; }
+.bck-fold-box .bck-copyline code { min-width: 0; padding: 4px 8px; background: var(--bck-paper); border: 1px solid var(--bck-hairline); border-radius: 4px; font-family: var(--bck-mono); font-size: 12.5px; word-break: break-all; }
+.bck-fold-self { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.bck-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.bck-steps li { margin: 0; }
+
+/* List of facts: name, what holds, what can be done. */
+.bck-rows { display: flex; flex-direction: column; }
+.bck-row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--bck-hairline); }
+.bck-row:first-child { border-top: 0; padding-top: 0; }
+.bck-row:last-child { padding-bottom: 0; }
+.bck-row-name { font-weight: 600; color: var(--bck-ink); }
+.bck-row-value { min-width: 0; }
+.bck-row-value .bck-sub { margin-top: 4px; font-size: 13px; max-width: 680px; }
+.bck-row-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.bck-row-act:empty { display: none; }
+
 /* Switch: outlined when off, filled when on, so both positions are clear without colour */
 .bck-toggle-form { margin: 0; }
 .bck-toggle { position: relative; display: inline-flex; align-items: center; gap: 16px; cursor: pointer; }
@@ -475,4 +503,9 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 @media (prefers-reduced-motion: reduce) {
 	.bck-wrap *, .bck-wrap *::before { transition: none !important; }
 	.bck-hub-pulse { animation: none; }
+}
+
+@media (max-width: 782px) {
+	.bck-row { grid-template-columns: 1fr; }
+	.bck-row-act { justify-content: flex-start; }
 }

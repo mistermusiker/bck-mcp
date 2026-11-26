@@ -979,7 +979,7 @@ class Selftest {
 	 */
 	public static function cronjob() {
 		$rows = array();
-		$else = __( 'Then set up the cron job in the customer area of your host, if your plan offers it, or with a service such as cron-job.org. The address is under Settings, "External cron job".', 'bck-mcp' );
+		$else = __( 'Then set up the cron job in the customer area of your host, if your plan offers it, or with a service such as cron-job.org. The address is under Settings, Schedule.', 'bck-mcp' );
 
 		if ( 'Windows' === PHP_OS_FAMILY ) {
 			$rows[] = self::row( __( 'Operating system', 'bck-mcp' ), 'Windows', 'info' );
@@ -1057,12 +1057,12 @@ class Selftest {
 		);
 
 		if ( $ours ) {
-			return self::cron_verdict( $rows, 'done', __( 'The cron job list already contains a call of the tick address of this site. Whether it runs is shown by the last call under Settings, "External cron job".', 'bck-mcp' ) );
+			return self::cron_verdict( $rows, 'done', __( 'The cron job list already contains a call of the tick address of this site. Whether it runs is shown by the last call under Settings, Schedule.', 'bck-mcp' ) );
 		}
 		if ( '' === $use ) {
 			return self::cron_verdict( $rows, 'no', __( 'A program that calls the address is missing.', 'bck-mcp' ) . ' ' . $else );
 		}
-		return self::cron_verdict( $rows, 'yes', __( 'The plugin can set up the cron job itself: under Settings, "External cron job", or when you turn the schedule on in Setup. Entries of other sites in the same list stay untouched.', 'bck-mcp' ) );
+		return self::cron_verdict( $rows, 'yes', __( 'The plugin can set up the cron job itself: under Settings, Schedule, or when you turn the schedule on in Setup. Entries of other sites in the same list stay untouched.', 'bck-mcp' ) );
 	}
 
 	/**

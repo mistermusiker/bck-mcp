@@ -1,7 +1,8 @@
 <?php
 /**
- * Page "All sites" of the hub and the section "Hub" on the settings page of every site (switch
- * the hub on, or show and change the link to a hub).
+ * Page "All sites" of the hub, the first page of the menu there: the sites and, below them, the
+ * hub itself (morning check, mails, switching it off). And the section "Hub" on the settings
+ * page of every site (switch the hub on, or show and change the link to a hub).
  *
  * Rules for the page: answer "is everything fine?" first; every state as a whole sentence with
  * colour, symbol and word; every warning says whether something is lost and what to do; buttons
@@ -240,6 +241,40 @@ class Admin_Hub {
 	}
 
 	/**
+	 * Section "Hub" below the sites: what the hub does every morning, where its mails go and the
+	 * button that switches it off. Changes are made in dialogs.
+	 *
+	 * @return string HTML.
+	 */
+	private static function hub_section() {
+		$hs    = Hub::settings();
+		$n     = count( Hub::ids() ) - 1;
+		$state = __( 'This site is the hub.', 'bck-mcp' );
+		if ( $n ) {
+			/* translators: %s: number of connected sites */
+			$state = sprintf( _n( 'This site is the hub for %s more site.', 'This site is the hub for %s more sites.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
+		}
+		/* translators: %s: time of the morning check, e.g. 07:00 */
+		$check = esc_html( sprintf( __( 'Every morning at %s the hub checks every site, also in Google Drive itself, and sends a mail when one falls silent. A weekly summary arrives on Mondays.', 'bck-mcp' ), Hub::CHECK_AT ) )
+			. '<span class="bck-sub">' . esc_html__( 'It also calls the connected sites every 5 minutes so that their nightly backup starts on time; for this only the hub needs a cron job.', 'bck-mcp' ) . '</span>';
+		/* translators: %s: mail address */
+		$mail = sprintf( esc_html__( 'to %s', 'bck-mcp' ), '<strong>' . esc_html( Hub::recipient() ) . '</strong>' )
+			. '<span class="bck-sub">' . esc_html__( 'Weekly summary and notifications. The sites keep sending their own notifications themselves, to their own recipients.', 'bck-mcp' ) . '</span>';
+		$rows = Ui::row( __( 'Morning check', 'bck-mcp' ), $check )
+			. Ui::row(
+				__( 'Hub mails', 'bck-mcp' ),
+				$mail,
+				'<button type="button" class="button" id="bck-hub-mail-change" data-mail="' . esc_attr( (string) $hs['mail'] ) . '" data-default="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</button>'
+			)
+			. Ui::row(
+				__( 'Hub', 'bck-mcp' ),
+				esc_html( $state ),
+				'<button type="button" class="button" id="bck-hub-disable">' . esc_html__( 'Switch hub off', 'bck-mcp' ) . '</button>'
+			);
+		return Ui::open( 'bck-hub', __( 'Hub', 'bck-mcp' ) ) . Ui::rows( $rows ) . Ui::close();
+	}
+
+	/**
 	 * The page.
 	 */
 	public static function render() {
@@ -278,6 +313,7 @@ class Admin_Hub {
 		}
 		echo '<p class="bck-hint">' . esc_html__( 'While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and test decryption are also only available there.', 'bck-mcp' ) . '</p>';
 		echo Ui::close();
+		echo self::hub_section();
 		// phpcs:enable
 		echo '</div>';
 	}
@@ -335,7 +371,6 @@ class Admin_Hub {
 	public static function settings_section() {
 		$h = Ui::open( 'bck-hub', __( 'Hub', 'bck-mcp' ) );
 		if ( Hub::enabled() ) {
-			$hs    = Hub::settings();
 			$n     = count( Hub::ids() ) - 1;
 			$first = __( 'This site is the hub.', 'bck-mcp' );
 			if ( $n ) {
@@ -344,15 +379,9 @@ class Admin_Hub {
 			}
 			$h .= '<ul class="bck-status">' . Ui::status_item(
 				Ui::chip( 'ok', __( 'Hub on', 'bck-mcp' ) ),
-				esc_html( $first ) . ' '
-				/* translators: %s: time of the morning check, e.g. 07:00 */
-				. esc_html( sprintf( __( 'Every morning at %s it checks every site, also in Google Drive itself, and sends a mail when one falls silent. A weekly summary arrives on Mondays. It also nudges the connected sites every 5 minutes so that their nightly run starts on time; for this only the hub needs a cron job.', 'bck-mcp' ), Hub::CHECK_AT ) )
+				esc_html( $first ) . ' ' . esc_html__( 'The morning check, the hub mails and switching the hub off are on the page All sites.', 'bck-mcp' )
 			) . '</ul>'
-				. '<div class="bck-form"><table class="bck-fields"><tr><th><label for="bck-hub-mail">' . esc_html__( 'Send hub mails to', 'bck-mcp' ) . '</label></th><td><input type="email" id="bck-hub-mail" class="regular-text" value="' . esc_attr( $hs['mail'] ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">'
-				. '<p class="bck-hint">' . esc_html__( 'Weekly summary and notifications. Leave empty for the address from the WordPress settings. The sites keep sending their own notifications themselves, to their own recipients.', 'bck-mcp' ) . '</p></td></tr></table></div>'
-				. '<div class="bck-actions"><a class="button button-primary" href="' . esc_url( Admin::url( self::SLUG ) ) . '">' . esc_html__( 'Open All sites', 'bck-mcp' ) . '</a>'
-				. '<button type="button" class="button" id="bck-hub-mail-save">' . esc_html__( 'Save', 'bck-mcp' ) . '</button>'
-				. '<button type="button" class="button" id="bck-hub-disable">' . esc_html__( 'Switch hub off', 'bck-mcp' ) . '</button></div>';
+				. '<div class="bck-actions"><a class="button" href="' . esc_url( Admin::url( self::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Go to All sites', 'bck-mcp' ) . '</a></div>';
 		} elseif ( Hub_Link::get() ) {
 			$link  = Hub_Link::get();
 			$right = self::rights_text( $link );
@@ -677,7 +706,11 @@ class Admin_Hub {
 		self::answer(
 			function () {
 				Hub::disable();
-				return array( 'ok' => true );
+				// The page All sites is gone from the menu then; the way back on is in the settings.
+				return array(
+					'ok'  => true,
+					'url' => Admin::url( Admin_Settings::SLUG, 'bck-hub' ),
+				);
 			}
 		);
 	}
