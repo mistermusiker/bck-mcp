@@ -1,6 +1,6 @@
 /**
- * bck-mcp - page "Backups" (back up now, upload, download, delete, weeks and details that fold open), key,
- * schedule and the waiting time of updates on the page "Settings", the key line check, opening
+ * bck-mcp - page "Backups" (back up now, upload, download, delete, weeks and details that fold open), key
+ * and the dialogs for schedule, notifications and updates on the page "Settings", the key line check, opening
  * a backup as a test and the check in Google Drive on the page "Restore", and the
  * interrupted-step test on the page "Diagnostics".
  *
@@ -421,16 +421,140 @@
 	/* ---------------------------------------------------------------- */
 
 	/* The switch saves at once, "Save" takes over the time and the address. */
-	function saveSchedule(control) {
-		var toggle = $('bck-schedule-toggle');
-		control.disabled = true;
-		post('schedule_save', { enabled: toggle && toggle.checked ? '1' : '0', time: $('bck-schedule-time').value, mail: $('bck-schedule-mail').value })
+	/*
+	 * Settings: schedule, notifications and the waiting time of updates are changed in dialogs.
+	 * Schedule and notifications save the same three values; each dialog changes its part and
+	 * sends the others as they are.
+	 */
+	function scheduleFields(button, changes) {
+		var f = {
+			enabled: button.getAttribute('data-enabled') === '1' ? '1' : '0',
+			time: button.getAttribute('data-time') || '',
+			mail: button.getAttribute('data-mail') || ''
+		};
+		Object.keys(changes).forEach(function (k) { f[k] = changes[k]; });
+		return f;
+	}
+
+	function saveFrom(d, b, action, fields) {
+		var error = d.body.querySelector('.bck-dialog-error');
+		b.disabled = true;
+		error.textContent = '';
+		post(action, fields)
 			.then(function () { location.reload(); })
 			.catch(function (e) {
-				control.disabled = false;
-				if (control === toggle) { toggle.checked = !toggle.checked; }
-				fail(__('Not saved', 'bck-mcp'))(e);
+				b.disabled = false;
+				error.textContent = e.message;
 			});
+	}
+
+	function onEnter(d, selector) {
+		var el = d.body.querySelector(selector);
+		if (el) {
+			el.addEventListener('keydown', function (e) {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					d.button(1).click();
+				}
+			});
+		}
+	}
+
+	/* Schedule: on or off, and the time. Switching it off asks once more. */
+	function scheduleDialog(button) {
+		var wasOn = button.getAttribute('data-enabled') === '1';
+		var d = window.bckDialog({
+			title: __('Schedule', 'bck-mcp'),
+			html:
+				'<label class="bck-dialog-check bck-dialog-row"><input type="checkbox" id="bck-sd-on"' + (wasOn ? ' checked' : '') + '> ' + esc(__('Make a backup every night', 'bck-mcp')) + '</label>' +
+				'<label class="bck-hub-dlabel" for="bck-sd-time">' + esc(_x('Time', 'time of day', 'bck-mcp')) + '</label>' +
+				'<input type="time" id="bck-sd-time" class="bck-dialog-input bck-hub-input bck-hub-time" step="60" value="' + esc(button.getAttribute('data-time') || '') + '">' +
+				'<p class="bck-dialog-meta bck-hub-after">' + esc(button.getAttribute('data-about') || '') + '</p>' +
+				'<p class="bck-dialog-error"></p>',
+			focus: wasOn ? '#bck-sd-time' : '#bck-sd-on',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{
+					text: __('Save', 'bck-mcp'),
+					kind: 'primary',
+					onClick: function (dd, b) {
+						var on = dd.body.querySelector('#bck-sd-on').checked;
+						var fields = scheduleFields(button, { enabled: on ? '1' : '0', time: dd.body.querySelector('#bck-sd-time').value });
+						if (wasOn && !on) {
+							window.bckConfirm({
+								title: __('Switch the schedule off?', 'bck-mcp'),
+								message: __('Then no backup is made at night any more. Backups are only made when you start one by hand.', 'bck-mcp'),
+								confirmText: __('Switch off', 'bck-mcp'),
+								confirmClass: 'danger',
+								onConfirm: function () { saveFrom(dd, b, 'schedule_save', fields); }
+							});
+							return;
+						}
+						saveFrom(dd, b, 'schedule_save', fields);
+					}
+				}
+			]
+		});
+		var on = d.body.querySelector('#bck-sd-on');
+		var time = d.body.querySelector('#bck-sd-time');
+		var sync = function () { time.disabled = !on.checked; };
+		on.addEventListener('change', sync);
+		sync();
+		onEnter(d, '#bck-sd-time');
+	}
+
+	/* Notifications: the address the mails about problems go to. */
+	function mailDialog(button) {
+		var d = window.bckDialog({
+			title: __('Notifications', 'bck-mcp'),
+			html:
+				'<label class="bck-hub-dlabel" for="bck-md-mail">' + esc(__('Send notifications about problems to', 'bck-mcp')) + '</label>' +
+				'<input type="email" id="bck-md-mail" class="bck-dialog-input bck-hub-input" value="' + esc(button.getAttribute('data-mail') || '') + '" placeholder="' + esc(button.getAttribute('data-default') || '') + '">' +
+				'<p class="bck-dialog-meta bck-hub-after">' + esc(button.getAttribute('data-hint') || '') + '</p>' +
+				'<p class="bck-dialog-error"></p>',
+			focus: '#bck-md-mail',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{
+					text: __('Save', 'bck-mcp'),
+					kind: 'primary',
+					onClick: function (dd, b) {
+						saveFrom(dd, b, 'schedule_save', scheduleFields(button, { mail: dd.body.querySelector('#bck-md-mail').value }));
+					}
+				}
+			]
+		});
+		onEnter(d, '#bck-md-mail');
+	}
+
+	/* Updates: how long automatic updates wait. */
+	function updatesDialog(button) {
+		var options = [];
+		try { options = JSON.parse(button.getAttribute('data-options') || '[]'); } catch (err) { options = []; }
+		var current = button.getAttribute('data-delay');
+		var select = options.map(function (o) {
+			return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === current ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+		}).join('');
+		window.bckDialog({
+			title: __('Updates', 'bck-mcp'),
+			html:
+				'<p class="bck-dialog-meta">' + esc(button.getAttribute('data-about') || '') + '</p>' +
+				'<label class="bck-hub-dlabel" for="bck-ud-delay">' + esc(__('Waiting time for automatic updates', 'bck-mcp')) + '</label>' +
+				'<select id="bck-ud-delay" class="bck-dialog-select">' + select + '</select>' +
+				'<p class="bck-dialog-meta bck-hub-after">' + esc(button.getAttribute('data-hint') || '') + '</p>' +
+				'<p class="bck-dialog-error"></p>',
+			focus: '#bck-ud-delay',
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{
+					text: __('Save', 'bck-mcp'),
+					kind: 'primary',
+					onClick: function (dd, b) {
+						saveFrom(dd, b, 'updates_save', { delay: dd.body.querySelector('#bck-ud-delay').value });
+					}
+				}
+			]
+		});
 	}
 
 	/* Open a backup as a test: the form from the template in a dialog. */
@@ -660,18 +784,16 @@
 			});
 			return;
 		}
-		if (t.id === 'bck-schedule-save') {
-			saveSchedule(t);
+		if (t.id === 'bck-schedule-change') {
+			scheduleDialog(t);
 			return;
 		}
-		if (t.id === 'bck-updates-save') {
-			t.disabled = true;
-			post('updates_save', { delay: $('bck-update-delay').value })
-				.then(function () { location.reload(); })
-				.catch(function (e) {
-					t.disabled = false;
-					fail(__('Not saved', 'bck-mcp'))(e);
-				});
+		if (t.id === 'bck-mail-change') {
+			mailDialog(t);
+			return;
+		}
+		if (t.id === 'bck-updates-change') {
+			updatesDialog(t);
 			return;
 		}
 		if (t.id === 'bck-verify-open') {
@@ -725,12 +847,6 @@
 			return;
 		}
 	});
-
-	/* The schedule switch saves at once. */
-	var scheduleToggle = $('bck-schedule-toggle');
-	if (scheduleToggle) {
-		scheduleToggle.addEventListener('change', function () { saveSchedule(scheduleToggle); });
-	}
 
 	if (data.running) {
 		poll();

@@ -223,10 +223,11 @@ class Ui {
 	 * @param string $name    Name of the row.
 	 * @param string $html    HTML of the value (escaped by the caller).
 	 * @param string $actions HTML of the buttons or ''.
+	 * @param string $id      Element id or ''.
 	 * @return string
 	 */
-	public static function row( $name, $html, $actions = '' ) {
-		return '<div class="bck-row"><div class="bck-row-name">' . esc_html( $name ) . '</div>'
+	public static function row( $name, $html, $actions = '', $id = '' ) {
+		return '<div class="bck-row"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><div class="bck-row-name">' . esc_html( $name ) . '</div>'
 			. '<div class="bck-row-value">' . $html . '</div>'
 			. '<div class="bck-row-act">' . $actions . '</div></div>';
 	}

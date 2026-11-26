@@ -542,6 +542,7 @@ class Admin {
 			echo Ui::close();
 			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . Admin_Backup::runs_html() . Ui::close();
 			echo self::calls_section();
+			echo Admin_Google::tech_section();
 			// phpcs:enable
 			?>
 			<p class="bck-foot">

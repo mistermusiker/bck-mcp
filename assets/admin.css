@@ -301,6 +301,12 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-row-value .bck-sub { margin-top: 4px; font-size: 13px; max-width: 680px; }
 .bck-row-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .bck-row-act:empty { display: none; }
+.bck-row[id] { scroll-margin-top: 48px; }
+.bck-row-value > p { margin: 0; }
+.bck-row-value > .bck-alert { margin: 0 0 8px; }
+.bck-row-value > .bck-sub + .bck-alert { margin-top: 8px; }
+.bck-row-value > .bck-fold, .bck-row-value > .bck-more { margin-top: 8px; }
+.bck-row-act form { margin: 0; }
 
 /* One line that leads on to another page. */
 .bck-next-page { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
@@ -444,6 +450,9 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-wrap #bck-hub-add { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Hub: dialogs (attached to body, outside .bck-wrap; colours as in modal.js) */
+.bck-dialog-body .bck-dialog-row { margin: 0 0 14px; font-weight: 600; color: #1d2327; }
+.bck-dialog-body .bck-dialog-select { width: 100%; max-width: none; box-sizing: border-box; min-height: 38px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+.bck-dialog-body .bck-dialog-select:focus { border-color: #1e40af; box-shadow: 0 0 0 2px rgba(30, 64, 175, .15); outline: none; }
 .bck-hub-dlabel { display: block; margin: 0 0 6px; font-weight: 600; color: #1d2327; }
 .bck-dialog-body .bck-hub-input { font-family: inherit; }
 .bck-dialog-body .bck-hub-input.bck-hub-time { width: 130px; font-variant-numeric: tabular-nums; }
@@ -528,4 +537,13 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 @media (max-width: 782px) {
 	.bck-row { grid-template-columns: 1fr; }
 	.bck-row-act { justify-content: flex-start; }
+	/* Backups: on a phone each backup as a block, so nothing lies beyond the right edge */
+	.bck-backups thead { display: none; }
+	.bck-backups, .bck-backups tbody, .bck-backups td { display: block; width: auto; }
+	.bck-backups tr.bck-group-head, .bck-backups tr.bck-backup-detail { display: block; }
+	.bck-backups tr.bck-backup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px var(--bck-pad); border-bottom: 1px solid var(--bck-hairline); }
+	.bck-table.bck-backups tr.bck-backup-row > td { padding: 0; border-bottom: 0; white-space: normal; }
+	.bck-table.bck-backups tr.bck-backup-row > td:first-child, .bck-table.bck-backups tr.bck-backup-row > td.bck-row-actions { flex: 1 0 100%; text-align: left; }
+	.bck-backups .bck-row-buttons { justify-content: flex-start; gap: 16px; padding-top: 4px; }
+	.bck-group[data-closed] tr.bck-backup-row, .bck-group[data-closed] tr.bck-backup-detail { display: none; }
 }

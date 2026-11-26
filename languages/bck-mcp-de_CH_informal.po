@@ -11,11 +11,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: bck-mcp\n"
 
-#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:888 admin/class-admin-hub.php:183 assets/backup.js:517 assets/hub.js:301 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:888 admin/class-admin-hub.php:183 assets/backup.js:641 assets/hub.js:301 includes/class-backup-job.php:539
 msgid "Full backup"
 msgstr "Vollbackup"
 
-#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:892 admin/class-admin-hub.php:183 assets/backup.js:510 assets/hub.js:299 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:892 admin/class-admin-hub.php:183 assets/backup.js:634 assets/hub.js:299 includes/class-backup-job.php:539
 msgid "Daily backup"
 msgstr "Tagesbackup"
 
@@ -76,7 +76,7 @@ msgstr "Hochladen (%s)"
 msgid "Back up now"
 msgstr "Jetzt sichern"
 
-#: admin/class-admin-backup.php:179 assets/backup.js:111 assets/backup.js:200 assets/backup.js:327 assets/backup.js:450 assets/backup.js:521 assets/hub.js:305 assets/hub.js:378 assets/hub.js:453 assets/hub.js:532 assets/hub.js:644 assets/hub.js:681 assets/hub.js:736 assets/hub.js:850 assets/modal.js:103
+#: admin/class-admin-backup.php:179 assets/backup.js:111 assets/backup.js:200 assets/backup.js:327 assets/backup.js:476 assets/backup.js:517 assets/backup.js:548 assets/backup.js:574 assets/backup.js:645 assets/hub.js:305 assets/hub.js:378 assets/hub.js:453 assets/hub.js:532 assets/hub.js:644 assets/hub.js:681 assets/hub.js:736 assets/hub.js:850 assets/modal.js:103
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -225,7 +225,7 @@ msgstr "Aufräumen"
 msgid "Notes"
 msgstr "Hinweise"
 
-#: admin/class-admin-backup.php:399 admin/class-admin-settings.php:198 admin/class-admin-settings.php:264
+#: admin/class-admin-backup.php:399
 msgctxt "key state"
 msgid "active"
 msgstr "aktiv"
@@ -274,7 +274,7 @@ msgctxt "column"
 msgid "Type"
 msgstr "Art"
 
-#: admin/class-admin-backup.php:469 assets/backup.js:590
+#: admin/class-admin-backup.php:469 assets/backup.js:714
 msgctxt "column"
 msgid "Size"
 msgstr "Grösse"
@@ -540,12 +540,11 @@ msgstr "Ergebnis"
 msgid "Schedule, attempt %s"
 msgstr "Zeitplan, %s. Versuch"
 
-#: admin/class-admin-backup.php:789 admin/class-admin-settings.php:105 admin/class-admin-settings.php:115 assets/hub.js:827 includes/class-hub.php:1676
+#: admin/class-admin-backup.php:789 admin/class-admin-settings.php:181 assets/backup.js:467 assets/hub.js:827 includes/class-hub.php:1676
 msgid "Schedule"
 msgstr "Zeitplan"
 
-#. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
-#: admin/class-admin-backup.php:791 admin/class-admin-hub.php:271 admin/class-admin-hub.php:275 admin/class-admin-hub.php:342 admin/class-admin-hub.php:353 admin/class-admin-hub.php:361 admin/class-admin-hub.php:373 admin/class-admin-settings.php:468
+#: admin/class-admin-backup.php:791 admin/class-admin-hub.php:271 admin/class-admin-hub.php:275 admin/class-admin-hub.php:391
 msgid "Hub"
 msgstr "Zentrale"
 
@@ -577,7 +576,7 @@ msgid_plural "%s network errors retried"
 msgstr[0] "%s Störung überbrückt"
 msgstr[1] "%s Störungen überbrückt"
 
-#: admin/class-admin-backup.php:857 admin/class-admin-backup.php:962 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin.php:567
+#: admin/class-admin-backup.php:857 admin/class-admin-backup.php:962 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin.php:568
 msgid "You do not have permission to do this."
 msgstr "Keine Berechtigung."
 
@@ -667,7 +666,7 @@ msgstr "Die Zeile passt zu Schlüssel %s. Er ist jetzt aktiv, neue Backups werde
 msgid "The line matches key %s."
 msgstr "Die Zeile passt zu Schlüssel %s."
 
-#: admin/class-admin-backup.php:1149 assets/backup.js:689
+#: admin/class-admin-backup.php:1149 assets/backup.js:811
 msgid "Test mail"
 msgstr "Testmail"
 
@@ -706,7 +705,7 @@ msgstr "Der nächste Schritt endet ohne zu speichern. Die Aufgabe sollte danach 
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date
-#: admin/class-admin-google.php:56 admin/class-admin-hub.php:398 admin/class-admin-hub.php:425 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:48 admin/class-ui.php:88 includes/class-schedule.php:85
+#: admin/class-admin-google.php:56 admin/class-admin-hub.php:354 admin/class-admin-hub.php:381 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:48 admin/class-ui.php:88 includes/class-schedule.php:85
 msgctxt "date format"
 msgid "Y-m-d"
 msgstr "d.m.Y"
@@ -728,10 +727,9 @@ msgstr "Noch keine"
 msgid "about 1.5 GB"
 msgstr "rund 1,5 GB"
 
-#. translators: 1: key ID, e.g. MRM2-QBWM, 2: short date of the last check
 #. translators: %s: date and time of the backup, e.g. 11/20 01:04
 #. translators: 1: short weekday, e.g. Fri, 2: short date, e.g. 11/20, 3: time, e.g. 01:04
-#: admin/class-admin-google.php:79 admin/class-admin-mcp.php:278 admin/class-admin-settings.php:68 admin/class-ui.php:68 admin/class-ui.php:78 includes/class-hub.php:1213 includes/class-hub.php:1244 includes/class-hub.php:1997 includes/class-hub.php:2088
+#: admin/class-admin-google.php:79 admin/class-admin-mcp.php:278 admin/class-ui.php:68 admin/class-ui.php:78 includes/class-hub.php:1213 includes/class-hub.php:1244 includes/class-hub.php:1997 includes/class-hub.php:2088
 msgctxt "short date format"
 msgid "m/d"
 msgstr "d.m."
@@ -846,157 +844,119 @@ msgstr "Die Verbindung zu Google ist getrennt. Die Backups in Google Drive bleib
 msgid "The details of the Google app are missing in the plugin (includes/google-app.php)."
 msgstr "Die Angaben der Google-App fehlen im Plugin (includes/google-app.php)."
 
-#: admin/class-admin-google.php:197
-msgid "Not possible"
-msgstr "Nicht möglich"
+#: admin/class-admin-google.php:197 includes/class-selftest.php:1081
+msgid "not possible"
+msgstr "nicht möglich"
 
 #: admin/class-admin-google.php:198
-msgid "The details of the Google app are missing"
-msgstr "Die Angaben der Google-App fehlen"
-
-#: admin/class-admin-google.php:203 assets/hub.js:497
-msgid "Not connected"
-msgstr "Nicht verbunden"
-
-#: admin/class-admin-google.php:204 admin/class-admin-restore.php:169
-msgid "Backups stay on the server"
-msgstr "Backups bleiben auf dem Server"
-
-#: admin/class-admin-google.php:209 admin/class-admin-google.php:215
-msgid "Connected"
-msgstr "Verbunden"
-
-#: admin/class-admin-google.php:210
-msgid "The last request to Google failed"
-msgstr "Die letzte Anfrage an Google war gestört"
-
-#. translators: %s: date, e.g. 2026-11-22
-#: admin/class-admin-google.php:217
-msgid "since %s"
-msgstr "seit %s"
-
-#: admin/class-admin-google.php:234 admin/class-admin-setup.php:255
-msgid "Connect to Google"
-msgstr "Mit Google verbinden"
-
-#: admin/class-admin-google.php:236
-msgid "bck-mcp uploads the encrypted backups to your Google Drive. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to."
-msgstr "bck-mcp lädt die verschlüsselten Backups in Ihr Google Drive. Zum Verbinden genügt ein Klick: Google fragt nach Ihrem Konto und zeigt, dass bck-mcp nur auf Dateien zugreifen darf, die es selbst anlegt. In welches Drive die Backups gehen, bestimmt das Konto, mit dem Sie sich anmelden."
-
-#. translators: 1: e-mail address of the Google account, 2: date, e.g. 2026-11-22, 3: time, e.g. 01:30
-#: admin/class-admin-google.php:243
-msgid "Connected to %1$s since %2$s at %3$s."
-msgstr "Verbunden mit %1$s seit %2$s um %3$s Uhr."
-
-#. translators: 1: date, e.g. 2026-11-22, 2: time, e.g. 01:30
-#: admin/class-admin-google.php:246
-msgid "Connected since %1$s at %2$s."
-msgstr "Verbunden seit %1$s um %2$s Uhr."
-
-#: admin/class-admin-google.php:248 admin/class-admin-hub.php:396 admin/class-admin-setup.php:246
-msgid "connected"
-msgstr "verbunden"
-
-#: admin/class-admin-google.php:248 admin/class-ui.php:33
-msgctxt "status chip"
-msgid "Check"
-msgstr "prüfen"
-
-#: admin/class-admin-google.php:250
-msgid "Folder"
-msgstr "Ordner"
-
-#. translators: %s: link to the folder in Google Drive, e.g. bck-mcp/example.com
-#: admin/class-admin-google.php:254
-msgid "%s, with one folder per week (named after the site and the day of its full backup) that holds the full backup and its daily backups. You may move or rename the folder in Google Drive; the plugin finds it by its ID."
-msgstr "%s, darin ein Ordner je Woche (benannt nach der Website und dem Tag des Vollbackups) mit dem Vollbackup und seinen Tagesbackups. Sie dürfen den Ordner in Google Drive verschieben oder umbenennen; das Plugin findet ihn über seine Kennung."
-
-#. translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com
-#: admin/class-admin-google.php:257
-msgid "Created on the first upload: %s."
-msgstr "Entsteht beim ersten Hochladen: %s."
-
-#: admin/class-admin-google.php:260 admin/class-admin-restore.php:48 admin/class-admin-restore.php:169
-msgid "not connected"
-msgstr "nicht verbunden"
-
-#: admin/class-admin-google.php:260
-msgid "After the click, the Google sign-in opens. Afterwards you come back here."
-msgstr "Nach dem Klick öffnet sich die Anmeldung bei Google. Danach kommen Sie hierher zurück."
-
-#: admin/class-admin-google.php:264
 msgid "The details of the Google app are missing in the plugin (includes/google-app.php). Without them no connection is possible."
 msgstr "Die Angaben der Google-App fehlen im Plugin (includes/google-app.php). Ohne sie ist keine Verbindung möglich."
 
-#: admin/class-admin-google.php:270
+#: admin/class-admin-google.php:200 admin/class-admin-restore.php:48 admin/class-admin-restore.php:169
+msgid "not connected"
+msgstr "nicht verbunden"
+
+#: admin/class-admin-google.php:201
+msgid "Backups stay on the server. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to."
+msgstr "Die Backups bleiben auf dem Server. Zum Verbinden genügt ein Klick: Google fragt nach Ihrem Konto und zeigt, dass bck-mcp nur auf Dateien zugreifen darf, die es selbst anlegt. In welches Drive die Backups gehen, bestimmt das Konto, mit dem Sie sich anmelden."
+
+#: admin/class-admin-google.php:202 admin/class-admin-setup.php:255
+msgid "Connect to Google"
+msgstr "Mit Google verbinden"
+
+#. translators: 1: e-mail address of the Google account, 2: date, e.g. 2026-11-22
+#: admin/class-admin-google.php:207
+msgid "Connected to %1$s since %2$s."
+msgstr "Verbunden mit %1$s seit %2$s."
+
+#. translators: %s: date, e.g. 2026-11-22
+#: admin/class-admin-google.php:210
+msgid "Connected since %s."
+msgstr "Verbunden seit %s."
+
+#. translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com
+#: admin/class-admin-google.php:215 admin/class-admin-restore.php:50
+msgid "Folder %s in Google Drive"
+msgstr "Ordner %s in Google Drive"
+
+#. translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com
+#: admin/class-admin-google.php:218
+msgid "Created on the first upload: %s."
+msgstr "Entsteht beim ersten Hochladen: %s."
+
+#: admin/class-admin-google.php:223
 msgid "Test connection"
 msgstr "Verbindung testen"
 
-#: admin/class-admin-google.php:273
+#: admin/class-admin-google.php:226
 msgid "Disconnect"
 msgstr "Verbindung trennen"
 
 #. translators: %s: id of the Google Cloud project, e.g. bck-mcp
-#: admin/class-admin-google.php:277
+#: admin/class-admin-google.php:242
 msgid "Project %s, one app for all your sites; at Google it is called bck-mcp"
 msgstr "Projekt %s, eine App für alle eigenen Websites; bei Google heisst sie bck-mcp"
 
-#: admin/class-admin-google.php:279
+#: admin/class-admin-google.php:244
 msgid "Shared app, one app for all your sites; at Google it is called bck-mcp"
 msgstr "gemeinsame App, eine App für alle eigenen Websites; bei Google heisst sie bck-mcp"
 
 #. translators: %s: Google access scope, e.g. https://www.googleapis.com/auth/drive.file
-#: admin/class-admin-google.php:282
+#: admin/class-admin-google.php:247
 msgid "%s, only files it created itself"
 msgstr "%s, nur selbst angelegte Dateien"
 
-#: admin/class-admin-google.php:283 admin/class-admin-mcp.php:496
-msgid "Technical details"
-msgstr "Technische Angaben"
-
-#: admin/class-admin-google.php:284
-msgid "Google app"
-msgstr "Google-App"
-
-#: admin/class-admin-google.php:285
-msgid "Access"
-msgstr "Zugriff"
-
-#: admin/class-admin-google.php:286 includes/class-selftest.php:321
-msgid "Sign-in service"
-msgstr "Anmeldedienst"
-
-#: admin/class-admin-google.php:286
-msgid "The bck-mcp Gateway holds the secret of the Google app, so the plugin does not have to ship it. The plugin asks there when it connects and when it renews the access: first one gateway and, if it does not answer, the other. The gateway stores nothing."
-msgstr "Das bck-mcp Gateway hält den geheimen Schlüssel der Google-App, damit das Plugin ihn nicht mitbringen muss. Das Plugin fragt dort beim Verbinden und beim Erneuern des Zugangs an, erst das eine, und wenn es nicht antwortet, das andere. Es speichert nichts."
-
-#: admin/class-admin-google.php:287
-msgid "Return address of this site"
-msgstr "Rücksprung zu dieser Website"
-
-#: admin/class-admin-google.php:288
-msgid "Folder ID"
-msgstr "Ordner-Kennung"
-
-#: admin/class-admin-google.php:288
+#: admin/class-admin-google.php:248
 msgid "no folder yet"
 msgstr "noch kein Ordner"
 
-#: admin/class-admin-google.php:305 admin/class-admin-google.php:370
+#: admin/class-admin-google.php:249 admin/class-admin-mcp.php:496
+msgid "Technical details"
+msgstr "Technische Angaben"
+
+#: admin/class-admin-google.php:251
+msgid "Google app"
+msgstr "Google-App"
+
+#: admin/class-admin-google.php:252
+msgid "Access"
+msgstr "Zugriff"
+
+#: admin/class-admin-google.php:253 includes/class-selftest.php:321
+msgid "Sign-in service"
+msgstr "Anmeldedienst"
+
+#: admin/class-admin-google.php:253
+msgid "The bck-mcp Gateway holds the secret of the Google app, so the plugin does not have to ship it. The plugin asks there when it connects and when it renews the access: first one gateway and, if it does not answer, the other. The gateway stores nothing."
+msgstr "Das bck-mcp Gateway hält den geheimen Schlüssel der Google-App, damit das Plugin ihn nicht mitbringen muss. Das Plugin fragt dort beim Verbinden und beim Erneuern des Zugangs an, erst das eine, und wenn es nicht antwortet, das andere. Es speichert nichts."
+
+#: admin/class-admin-google.php:254
+msgid "Return address of this site"
+msgstr "Rücksprung zu dieser Website"
+
+#: admin/class-admin-google.php:255
+msgid "Folder ID"
+msgstr "Ordner-Kennung"
+
+#: admin/class-admin-google.php:255
+msgid "You may move or rename the folder in Google Drive; the plugin finds it by this ID. In it there is one folder per week, named after the site and the day of its full backup."
+msgstr "Sie dürfen den Ordner in Google Drive verschieben oder umbenennen; das Plugin findet ihn über diese Kennung. Darin liegt ein Ordner je Woche, benannt nach der Website und dem Tag des Vollbackups."
+
+#: admin/class-admin-google.php:272 admin/class-admin-google.php:337
 msgid "You are not allowed to do this."
 msgstr "Keine Berechtigung."
 
-#: admin/class-admin-google.php:348
+#: admin/class-admin-google.php:315
 msgid "none configured"
 msgstr "keiner eingetragen"
 
 #. translators: %s: e-mail address of the Google account
-#: admin/class-admin-google.php:383
+#: admin/class-admin-google.php:350
 msgid "The connection works. Google account: %s."
 msgstr "Die Verbindung funktioniert. Google-Konto: %s."
 
 #. translators: %s: folder name in Google Drive, e.g. example.com
-#: admin/class-admin-google.php:388
+#: admin/class-admin-google.php:355
 msgid "Folder \"%s\" is reachable."
 msgstr "Ordner „%s“ ist erreichbar."
 
@@ -1125,12 +1085,12 @@ msgstr "Website entfernen"
 msgid "Last 7 nights"
 msgstr "Letzte 7 Nächte"
 
-#: admin/class-admin-hub.php:253 admin/class-admin-hub.php:376
+#: admin/class-admin-hub.php:253 admin/class-admin-hub.php:339
 msgid "This site is the hub."
 msgstr "Diese Website ist die Zentrale."
 
 #. translators: %s: number of connected sites
-#: admin/class-admin-hub.php:256 admin/class-admin-hub.php:379
+#: admin/class-admin-hub.php:256 admin/class-admin-hub.php:342
 msgid "This site is the hub for %s more site."
 msgid_plural "This site is the hub for %s more sites."
 msgstr[0] "Diese Website ist die Zentrale für %s weitere Website."
@@ -1162,7 +1122,7 @@ msgstr "Morgenprüfung"
 msgid "Hub mails"
 msgstr "Mails der Zentrale"
 
-#: admin/class-admin-hub.php:268 includes/class-updater.php:416
+#: admin/class-admin-hub.php:268 admin/class-admin-settings.php:180 admin/class-admin-settings.php:299 admin/class-admin-settings.php:365 includes/class-updater.php:416
 msgid "Change"
 msgstr "Ändern"
 
@@ -1235,187 +1195,147 @@ msgstr "Fügen Sie die erste hinzu. Sie brauchen dafür nur ihre Adresse und Ihr
 msgid "While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and opening a backup as a test are also only available there."
 msgstr "Solange diese Seite offen ist, fragt die Zentrale jede Minute bei jeder Website nach dem Stand und sieht höchstens alle fünf Minuten selbst in Google Drive nach. „Jetzt sichern“ startet auf der Website ein Backup und lädt es danach nach Google Drive hoch. Den Zeitplan einer Website kann die Zentrale einschalten und seine Uhrzeit ändern, ausschalten geht nur auf der Website selbst. Löschen, Herunterladen und das probeweise Öffnen eines Backups gibt es ebenfalls nur dort."
 
-#: admin/class-admin-hub.php:334
-msgid "no other site connected yet"
-msgstr "noch keine andere Website verbunden"
-
-#. translators: %s: number of connected sites
-#: admin/class-admin-hub.php:337
-msgid "%s more site connected"
-msgid_plural "%s more sites connected"
-msgstr[0] "%s weitere Website verbunden"
-msgstr[1] "%s weitere Websites verbunden"
-
-#: admin/class-admin-hub.php:343
-msgctxt "hub card"
-msgid "On"
-msgstr "Eingeschaltet"
-
-#: admin/class-admin-hub.php:354
-msgctxt "hub card"
-msgid "Connected"
-msgstr "Verbunden"
-
-#. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-hub.php:356
-msgid "new key waiting for confirmation"
-msgstr "neuer Schlüssel wartet auf Bestätigung"
-
-#. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-hub.php:356
-msgid "with %s"
-msgstr "mit %s"
-
-#: admin/class-admin-hub.php:362
-msgctxt "hub card"
-msgid "None"
-msgstr "Keine"
-
-#: admin/class-admin-hub.php:363
-msgid "optional, for several sites"
-msgstr "freiwillig, für mehrere Websites"
-
-#: admin/class-admin-hub.php:382
-msgid "Hub on"
-msgstr "Zentrale ein"
-
-#: admin/class-admin-hub.php:383
+#: admin/class-admin-hub.php:344
 msgid "The morning check, the hub mails and switching the hub off are on the page All sites."
 msgstr "Morgenprüfung, Mails der Zentrale und das Ausschalten stehen auf der Seite Alle Websites."
 
-#: admin/class-admin-hub.php:385
+#: admin/class-admin-hub.php:345
 msgid "Go to All sites"
 msgstr "Zu Alle Websites"
 
 #. translators: %s: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:391
+#: admin/class-admin-hub.php:349
 msgid "Last checked %s."
 msgstr "Zuletzt nachgesehen %s."
 
-#: admin/class-admin-hub.php:393
+#: admin/class-admin-hub.php:351
 msgid "It has not asked yet."
 msgstr "Sie hat noch nicht nachgefragt."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
-#: admin/class-admin-hub.php:398
+#: admin/class-admin-hub.php:354
 msgid "Connected to the hub %1$s since %2$s."
 msgstr "Verbunden mit der Zentrale %1$s seit %2$s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:405
+#: admin/class-admin-hub.php:360
 msgid "The new key %s of the hub is waiting. Accept it above under Key."
 msgstr "Der neue Schlüssel %s der Zentrale wartet. Übernehmen Sie ihn oben unter Schlüssel."
 
-#: admin/class-admin-hub.php:407 admin/class-admin-hub.php:507 admin/class-admin-restore.php:69
+#: admin/class-admin-hub.php:362 admin/class-admin-hub.php:463 admin/class-admin-restore.php:69
 msgid "Go to key"
 msgstr "Zum Schlüssel"
 
-#: admin/class-admin-hub.php:409
+#: admin/class-admin-hub.php:364
 msgid "The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line."
 msgstr "Die Zentrale kann hier nie Backups löschen, den Zeitplan ausschalten, die Website wiederherstellen, andere Einstellungen ändern, Software installieren oder Ihre Schlüsselzeile sehen."
 
-#: admin/class-admin-hub.php:410
+#: admin/class-admin-hub.php:365
 msgid "Change rights"
 msgstr "Rechte ändern"
 
-#: admin/class-admin-hub.php:411 assets/hub.js:763
+#: admin/class-admin-hub.php:366 assets/hub.js:763
 msgctxt "hub link"
 msgid "Disconnect"
 msgstr "Trennen"
 
-#: admin/class-admin-hub.php:417
+#: admin/class-admin-hub.php:372
 msgid "The hub needs a verified key. Please first create and check one above under Key."
 msgstr "Die Zentrale braucht einen geprüften Schlüssel. Bitte zuerst oben unter Schlüssel einen erzeugen und prüfen."
 
-#: admin/class-admin-hub.php:419
+#: admin/class-admin-hub.php:374
 msgid "The hub needs the connection to Google Drive to look there itself. Please connect Google Drive above first."
 msgstr "Die Zentrale braucht die Verbindung zu Google Drive, um dort selbst nachzusehen. Bitte zuerst oben Google Drive verbinden."
 
-#: admin/class-admin-hub.php:421
+#: admin/class-admin-hub.php:376
+msgid "This site belongs to no hub."
+msgstr "Diese Website gehört zu keiner Zentrale."
+
+#: admin/class-admin-hub.php:377
 msgid "With a hub you see the backups of several sites on one page. It checks every morning and sends a mail when a site falls silent. It can never delete, restore or change settings."
 msgstr "Mit einer Zentrale sehen Sie die Backups mehrerer Websites auf einer Seite. Sie sieht jeden Morgen nach und mailt, wenn eine Website schweigt. Löschen, wiederherstellen oder Einstellungen ändern kann sie nie."
 
-#: admin/class-admin-hub.php:422
+#: admin/class-admin-hub.php:378
 msgid "This site can be the hub itself. Or you connect it to another hub: there, click “Add site” under bck-mcp, All sites."
 msgstr "Diese Website kann selbst die Zentrale sein. Oder Sie verbinden sie mit einer anderen Zentrale: dort unter bck-mcp, Alle Websites auf „Website hinzufügen“ klicken."
 
-#: admin/class-admin-hub.php:426 assets/hub.js:640
+#: admin/class-admin-hub.php:382 assets/hub.js:640
 msgid "Make this site the hub"
 msgstr "Diese Website zur Zentrale machen"
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:452
+#: admin/class-admin-hub.php:408
 msgid "Until then this site keeps encrypting with %s."
 msgstr "Bis dahin verschliesst diese Website weiter mit %s."
 
-#: admin/class-admin-hub.php:454
+#: admin/class-admin-hub.php:410
 msgid "Until then no backup runs on this site, not even at night."
 msgstr "Bis dahin läuft auf dieser Website kein Backup, auch nachts nicht."
 
-#: admin/class-admin-hub.php:456
+#: admin/class-admin-hub.php:412
 msgid "New key from the hub."
 msgstr "Neuer Schlüssel der Zentrale."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:459
+#: admin/class-admin-hub.php:415
 msgid "The hub %1$s now encrypts new backups with key %2$s. Please accept it."
 msgstr "Die Zentrale %1$s verschliesst neue Backups jetzt mit dem Schlüssel %2$s. Bitte übernehmen Sie ihn."
 
-#: admin/class-admin-hub.php:464
+#: admin/class-admin-hub.php:420
 msgid "After that, the key line of the hub also opens the new backups of this site. Do not create a key of your own here."
 msgstr "Danach öffnet die Schlüsselzeile der Zentrale auch die neuen Backups dieser Website. Erzeugen Sie hier keinen eigenen Schlüssel."
 
-#: admin/class-admin-hub.php:465
+#: admin/class-admin-hub.php:421
 msgid "Accept key"
 msgstr "Schlüssel übernehmen"
 
 #. translators: %s: maximum number of backups a day, e.g. 3
-#: admin/class-admin-hub.php:477
+#: admin/class-admin-hub.php:433
 msgid "The hub may view, start backups (at most %s a day) and turn the schedule on and change its time."
 msgstr "Die Zentrale darf ansehen, Backups starten (höchstens %s am Tag) und den Zeitplan einschalten und seine Uhrzeit ändern."
 
 #. translators: %s: maximum number of backups a day, e.g. 3
-#: admin/class-admin-hub.php:481
+#: admin/class-admin-hub.php:437
 msgid "The hub may view and start backups (at most %s a day)."
 msgstr "Die Zentrale darf ansehen und Backups starten (höchstens %s am Tag)."
 
-#: admin/class-admin-hub.php:484
+#: admin/class-admin-hub.php:440
 msgid "The hub may view and turn the schedule on and change its time."
 msgstr "Die Zentrale darf ansehen und den Zeitplan einschalten und seine Uhrzeit ändern."
 
-#: admin/class-admin-hub.php:486
+#: admin/class-admin-hub.php:442
 msgid "The hub may only view."
 msgstr "Die Zentrale darf nur ansehen."
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-hub.php:503
+#: admin/class-admin-hub.php:459
 msgid "This site is controlled by the hub %s."
 msgstr "Diese Website wird von der Zentrale %s gesteuert."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:505
+#: admin/class-admin-hub.php:461
 msgid "The hub now encrypts new backups with key %s. Please accept it under Settings, Key."
 msgstr "Die Zentrale verschliesst neue Backups jetzt mit dem Schlüssel %s. Bitte übernehmen Sie ihn unter Einstellungen, Schlüssel."
 
-#: admin/class-admin-hub.php:506
+#: admin/class-admin-hub.php:462
 msgid "Until then no backup runs on this site."
 msgstr "Bis dahin läuft auf dieser Website kein Backup."
 
-#: admin/class-admin-hub.php:533
+#: admin/class-admin-hub.php:489
 msgid "Not allowed."
 msgstr "Keine Berechtigung."
 
-#: admin/class-admin-hub.php:549
+#: admin/class-admin-hub.php:505
 msgid "This site is not (or no longer) a hub. Please reload the page."
 msgstr "Diese Website ist keine Zentrale (mehr). Bitte die Seite neu laden."
 
 #. translators: %s: mail address
-#: admin/class-admin-hub.php:718
+#: admin/class-admin-hub.php:674
 msgid "Saved. The hub mails go to %s."
 msgstr "Gespeichert. Die Mails der Zentrale gehen an %s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:777
+#: admin/class-admin-hub.php:733
 msgid "Accepted. From now on this site encrypts new backups with key %s."
 msgstr "Übernommen. Neue Backups verschliesst diese Website ab jetzt mit Schlüssel %s."
 
@@ -1468,7 +1388,7 @@ msgstr "Der MCP-Server ist eingeschaltet."
 msgid "The MCP server is off. It refuses every request until you turn it on again. The access tokens are kept."
 msgstr "Der MCP-Server ist ausgeschaltet. Er lehnt jede Anfrage ab, bis Sie ihn wieder einschalten. Die Zugänge bleiben erhalten."
 
-#: admin/class-admin-mcp.php:211 admin/class-admin-settings.php:396
+#: admin/class-admin-mcp.php:211 admin/class-admin-settings.php:260
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -1603,7 +1523,7 @@ msgstr "nie"
 msgid "not yet"
 msgstr "noch nie"
 
-#: admin/class-admin-mcp.php:387 assets/backup.js:653 assets/mcp.js:88
+#: admin/class-admin-mcp.php:387 assets/backup.js:777 assets/mcp.js:88
 msgid "Delete"
 msgstr "Löschen"
 
@@ -2014,11 +1934,6 @@ msgstr "Schlüsselzeile von Schlüssel %s"
 msgid "From now on the backups are locked with the new key %1$s. Backups made before need the key line of the previous key %2$s; keep it as well."
 msgstr "Ab jetzt werden die Backups mit dem neuen Schlüssel %1$s verschlossen. Backups von vorher brauchen die Schlüsselzeile des bisherigen Schlüssels %2$s; bewahren Sie sie ebenfalls auf."
 
-#. translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com
-#: admin/class-admin-restore.php:50
-msgid "Folder %s in Google Drive"
-msgstr "Ordner %s in Google Drive"
-
 #. translators: %s: key ID, e.g. MRM2-QBWM
 #: admin/class-admin-restore.php:55
 msgid "Key %s. Only the key line of this key opens the backups."
@@ -2106,7 +2021,7 @@ msgstr "noch nie geprüft"
 msgid "Opens a full backup and a daily backup with your key line, decrypts everything and compares every file byte for byte with the original. The line is not stored."
 msgstr "Öffnet ein Vollbackup und ein Tagesbackup mit Ihrer Schlüsselzeile, entschlüsselt alles und vergleicht jede Datei Byte für Byte mit dem Original. Die Zeile wird nicht gespeichert."
 
-#: admin/class-admin-restore.php:158 assets/backup.js:440
+#: admin/class-admin-restore.php:158 assets/backup.js:564
 msgid "The test needs a full backup on the server."
 msgstr "Für die Probe braucht es ein Vollbackup auf dem Server."
 
@@ -2115,9 +2030,13 @@ msgctxt "test result"
 msgid "Details"
 msgstr "Einzelheiten"
 
-#: admin/class-admin-restore.php:163 assets/backup.js:444
+#: admin/class-admin-restore.php:163 assets/backup.js:568
 msgid "Open a backup as a test"
 msgstr "Backup probeweise öffnen"
+
+#: admin/class-admin-restore.php:169
+msgid "Backups stay on the server"
+msgstr "Backups bleiben auf dem Server"
 
 #. translators: 1: number of backups with a problem, 2: number of checked backups, 3: date and time of the check
 #: admin/class-admin-restore.php:176
@@ -2137,7 +2056,7 @@ msgstr[1] "Alle %s Backups der letzten 14 Tage sind vollständig und unveränder
 msgid "Every backup is checked when it is uploaded. This check asks Google again whether every file of the last 14 days is still there, with the same size and checksum."
 msgstr "Jedes Backup wird beim Hochladen geprüft. Diese Prüfung fragt Google noch einmal, ob jede Datei der letzten 14 Tage noch da ist, mit derselben Grösse und Prüfsumme."
 
-#: admin/class-admin-restore.php:187 assets/backup.js:701
+#: admin/class-admin-restore.php:187 assets/backup.js:823
 msgid "Check backups in Google Drive"
 msgstr "Backups in Google Drive prüfen"
 
@@ -2153,7 +2072,7 @@ msgstr "Liegt alles in Google Drive?"
 msgid "Check beforehand"
 msgstr "Vorher prüfen"
 
-#: admin/class-admin-restore.php:213 admin/class-admin-settings.php:232 admin/class-admin.php:113
+#: admin/class-admin-restore.php:213 admin/class-admin-settings.php:121 admin/class-admin.php:113
 msgid "Restore"
 msgstr "Restore"
 
@@ -2161,468 +2080,334 @@ msgstr "Restore"
 msgid "If this website stops working, you get its data back with three things: the Google account with the backups, the key line and the rescue page. Have them ready now, while everything works."
 msgstr "Fällt diese Website aus, holen Sie ihre Daten mit drei Dingen zurück: dem Google-Konto mit den Backups, der Schlüsselzeile und der Rettungsseite. Legen Sie sie jetzt bereit, solange alles läuft."
 
-#: admin/class-admin-settings.php:54 admin/class-admin-settings.php:75 admin/class-admin-settings.php:83 admin/class-admin-settings.php:92 admin/class-admin-settings.php:184 admin/class-admin-settings.php:250 admin/class-admin-setup.php:45 includes/class-hub.php:1705
-msgid "Key"
-msgstr "Schlüssel"
-
-#: admin/class-admin-settings.php:55
-msgid "Not verified yet"
-msgstr "Prüfung offen"
-
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:57
-msgid "Key %s is waiting, the current one stays active"
-msgstr "Schlüssel %s wartet, der bisherige bleibt aktiv"
-
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:57
-msgid "Key %s is waiting"
-msgstr "Schlüssel %s wartet"
-
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:62
-msgid "New key %s of the hub is waiting"
-msgstr "Neuer Schlüssel %s der Zentrale wartet"
-
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:65
-msgid "%s, from the hub"
-msgstr "%s, von der Zentrale"
-
-#. translators: 1: key ID, e.g. MRM2-QBWM, 2: short date of the last check
-#: admin/class-admin-settings.php:68
-msgid "%1$s, verified %2$s"
-msgstr "%1$s, geprüft %2$s"
-
-#: admin/class-admin-settings.php:76
-msgctxt "key state"
-msgid "Active"
-msgstr "Aktiv"
-
-#: admin/class-admin-settings.php:84 admin/class-admin-settings.php:93
-msgid "No key"
-msgstr "Kein Schlüssel"
-
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:86
-msgid "Key %s of the hub is waiting, accept it below"
-msgstr "Schlüssel %s der Zentrale wartet, bitte unten übernehmen"
-
-#: admin/class-admin-settings.php:94
-msgid "No backups run without a verified key"
-msgstr "Ohne geprüften Schlüssel laufen keine Backups"
-
-#. translators: %s: time, e.g. 01:00
-#: admin/class-admin-settings.php:107
-msgid "Every night %s"
-msgstr "Jede Nacht %s"
-
-#. translators: %s: email address
-#: admin/class-admin-settings.php:109
-msgid "Notifications to %s"
-msgstr "Meldungen an %s"
-
-#. translators: %s: email address
-#: admin/class-admin-settings.php:109
-msgid "Notifications to the admin address"
-msgstr "Meldungen an die Admin-Adresse"
-
-#: admin/class-admin-settings.php:116
-msgctxt "schedule state"
-msgid "Off"
-msgstr "Aus"
-
-#: admin/class-admin-settings.php:117
-msgid "Backups are only made by hand"
-msgstr "Backups entstehen nur von Hand"
-
-#: admin/class-admin-settings.php:127 admin/class-admin-settings.php:134 admin/class-admin-settings.php:141 admin/class-admin-settings.php:149 admin/class-admin-setup.php:390 admin/class-admin-setup.php:392 admin/class-admin-setup.php:394 admin/class-admin-setup.php:397
-msgid "On-time start"
-msgstr "Pünktlicher Start"
-
-#: admin/class-admin-settings.php:128
-msgid "By the hub"
-msgstr "Durch die Zentrale"
-
-#: admin/class-admin-settings.php:129
-msgid "it wakes the site every 5 minutes"
-msgstr "sie stösst alle 5 Minuten an"
-
-#: admin/class-admin-settings.php:135
-msgctxt "cron job state"
-msgid "Added"
-msgstr "Eingetragen"
-
-#: admin/class-admin-settings.php:136
-msgid "the first call comes in a few minutes"
-msgstr "der erste Aufruf kommt in wenigen Minuten"
-
-#: admin/class-admin-settings.php:142
-msgctxt "cron job state"
-msgid "Not set up"
-msgstr "Nicht eingerichtet"
-
-#: admin/class-admin-settings.php:143
-msgid "optional, for an on-time start"
-msgstr "freiwillig, für den pünktlichen Start"
-
-#: admin/class-admin-settings.php:150
-msgctxt "cron job state"
-msgid "Set up"
-msgstr "Eingerichtet"
-
-#: admin/class-admin-settings.php:150
-msgctxt "cron job state"
-msgid "With gaps"
-msgstr "Mit Lücken"
-
-#: admin/class-admin-settings.php:151
-msgid "calls regularly"
-msgstr "ruft regelmässig an"
-
-#: admin/class-admin-settings.php:151
-msgid "gaps of more than 15 minutes"
-msgstr "Lücken von mehr als 15 Minuten"
-
-#: admin/class-admin-settings.php:185
-msgid "The plugin seals every backup with the public part. Only you see the private part, once, as a line of text. Keep it in your encrypted file and a second copy in another place, never in the same Google Drive or OneDrive as the backups."
-msgstr "Mit dem öffentlichen Teil verschliesst das Plugin jedes Backup. Den privaten Teil sehen nur Sie, einmal, als Textzeile. Bewahren Sie ihn in Ihrer verschlüsselten Datei auf und als zweite Kopie an einem anderen Ort, nie im selben Google Drive oder OneDrive wie die Backups."
-
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-settings.php:188 admin/class-admin-settings.php:256
+#: admin/class-admin-settings.php:66
 msgid "Key %s is waiting for its check. Paste the line you saved. If you did not save the line, create a new key."
 msgstr "Schlüssel %s wartet auf die Prüfung. Fügen Sie die gespeicherte Zeile ein. Haben Sie die Zeile nicht gespeichert, erzeugen Sie einen neuen Schlüssel."
 
-#. translators: 1: key ID, e.g. MRM2-QBWM, 2: date and time of creation, 3: date and time of the last check
-#: admin/class-admin-settings.php:193 admin/class-admin-settings.php:263
-msgid "Key %1$s, created on %2$s, last verified on %3$s."
-msgstr "Schlüssel %1$s, erzeugt am %2$s Uhr, zuletzt geprüft am %3$s Uhr."
-
-#. translators: %s: address of the hub, e.g. my-site.com
-#. translators: %s: name of the hub site
-#: admin/class-admin-settings.php:200 admin/class-admin-settings.php:277 admin/class-admin-setup.php:300
-msgid "no key"
-msgstr "kein Schlüssel"
-
-#: admin/class-admin-settings.php:200
-msgid "No backups run without a verified key."
-msgstr "Ohne geprüften Schlüssel laufen keine Backups."
-
-#: admin/class-admin-settings.php:204 admin/class-admin-settings.php:280
+#: admin/class-admin-settings.php:67
 msgid "Verify key"
 msgstr "Schlüssel prüfen"
 
-#: admin/class-admin-settings.php:207 assets/backup.js:239
-msgid "Change key"
-msgstr "Schlüssel wechseln"
-
-#: admin/class-admin-settings.php:209
-msgid "Create a new key"
-msgstr "Neuen Schlüssel erzeugen"
-
-#: admin/class-admin-settings.php:211 admin/class-admin-setup.php:304
-msgid "Create key"
-msgstr "Schlüssel erzeugen"
-
-#. translators: %s: link to the page Restore
-#: admin/class-admin-settings.php:234
-msgid "Whether your key line still works, you check on the page %s."
-msgstr "Ob Ihre Schlüsselzeile noch passt, prüfen Sie auf der Seite %s."
-
-#. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-settings.php:252
-msgid "This site uses the key of the hub %s. The plugin seals every backup with its public part. The key line you keep for the hub also opens the backups of this site; there is no key line of its own here."
-msgstr "Diese Website nutzt den Schlüssel der Zentrale %s. Mit seinem öffentlichen Teil verschliesst das Plugin jedes Backup. Die Schlüsselzeile, die Sie für die Zentrale aufbewahren, öffnet auch die Backups dieser Website; eine eigene Schlüsselzeile gibt es hier nicht."
+#. translators: 1: key ID, e.g. MRM2-QBWM, 2: date of creation
+#: admin/class-admin-settings.php:74
+msgid "%1$s, created on %2$s"
+msgstr "%1$s, erzeugt am %2$s"
 
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: address of the hub, 3: date and time it was accepted here, 4: date and time of the last check
-#: admin/class-admin-settings.php:267
+#: admin/class-admin-settings.php:77
 msgid "Key %1$s comes from the hub %2$s and was accepted here on %3$s. Last verified on %4$s."
 msgstr "Schlüssel %1$s kommt von der Zentrale %2$s und wurde hier am %3$s Uhr übernommen. Zuletzt geprüft am %4$s Uhr."
 
-#: admin/class-admin-settings.php:268 admin/class-admin-settings.php:272
-msgctxt "key state"
-msgid "from the hub"
-msgstr "von der Zentrale"
-
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: address of the hub, 3: date and time of the last check
-#: admin/class-admin-settings.php:271
+#: admin/class-admin-settings.php:80
 msgid "Key %1$s comes from the hub %2$s. Last verified on %3$s."
 msgstr "Schlüssel %1$s kommt von der Zentrale %2$s. Zuletzt geprüft am %3$s Uhr."
 
+#. translators: %s: name of the hub site
+#: admin/class-admin-settings.php:83 admin/class-admin-setup.php:300
+msgid "no key"
+msgstr "kein Schlüssel"
+
 #. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-settings.php:277
+#: admin/class-admin-settings.php:86
 msgid "No backups run without a verified key. As soon as the hub %s sends its key, you accept it here."
 msgstr "Ohne geprüften Schlüssel laufen keine Backups. Sobald die Zentrale %s ihren Schlüssel schickt, übernehmen Sie ihn hier."
 
-#: admin/class-admin-settings.php:283
+#: admin/class-admin-settings.php:88
+msgid "No backups run without a verified key."
+msgstr "Ohne geprüften Schlüssel laufen keine Backups."
+
+#. translators: %s: address of the hub, e.g. my-site.com
+#: admin/class-admin-settings.php:93
+msgid "This site uses the key of the hub %s. The plugin seals every backup with its public part. The key line you keep for the hub also opens the backups of this site; there is no key line of its own here."
+msgstr "Diese Website nutzt den Schlüssel der Zentrale %s. Mit seinem öffentlichen Teil verschliesst das Plugin jedes Backup. Die Schlüsselzeile, die Sie für die Zentrale aufbewahren, öffnet auch die Backups dieser Website; eine eigene Schlüsselzeile gibt es hier nicht."
+
+#: admin/class-admin-settings.php:94
 msgid "A key of its own is not needed here. If this site should get one anyway, first disconnect it from the hub below under Hub."
 msgstr "Einen eigenen Schlüssel braucht diese Website nicht. Soll sie trotzdem einen bekommen, trennen Sie zuerst unten im Abschnitt Zentrale die Verbindung."
 
-#: admin/class-admin-settings.php:299
-msgid "Schedule and notifications"
-msgstr "Zeitplan und Meldungen"
+#: admin/class-admin-settings.php:97 assets/backup.js:239
+msgid "Change key"
+msgstr "Schlüssel wechseln"
 
-#: admin/class-admin-settings.php:301
-msgid "Schedule is on"
-msgstr "Zeitplan eingeschaltet"
+#: admin/class-admin-settings.php:99
+msgid "Create a new key"
+msgstr "Neuen Schlüssel erzeugen"
 
-#: admin/class-admin-settings.php:301
-msgid "Schedule is off"
-msgstr "Zeitplan ausgeschaltet"
+#: admin/class-admin-settings.php:101 admin/class-admin-setup.php:304
+msgid "Create key"
+msgstr "Schlüssel erzeugen"
 
-#: admin/class-admin-settings.php:302
+#: admin/class-admin-settings.php:102
+msgid "The plugin seals every backup with the public part. Only you see the private part, once, as a line of text. Keep it in your encrypted file and a second copy in another place, never in the same Google Drive or OneDrive as the backups."
+msgstr "Mit dem öffentlichen Teil verschliesst das Plugin jedes Backup. Den privaten Teil sehen nur Sie, einmal, als Textzeile. Bewahren Sie ihn in Ihrer verschlüsselten Datei auf und als zweite Kopie an einem anderen Ort, nie im selben Google Drive oder OneDrive wie die Backups."
+
+#: admin/class-admin-settings.php:107 admin/class-admin-setup.php:45 includes/class-hub.php:1705
+msgid "Key"
+msgstr "Schlüssel"
+
+#. translators: %s: link to the page Restore
+#: admin/class-admin-settings.php:123
+msgid "Whether your key line still works, you check on the page %s."
+msgstr "Ob Ihre Schlüsselzeile noch passt, prüfen Sie auf der Seite %s."
+
+#. translators: %s: number of older keys
+#: admin/class-admin-settings.php:143
+msgid "%s older key"
+msgid_plural "%s older keys"
+msgstr[0] "%s älterer Schlüssel"
+msgstr[1] "%s ältere Schlüssel"
+
+#. translators: %s: number of older keys
+#: admin/class-admin-settings.php:143
+msgid "All keys"
+msgstr "Alle Schlüssel"
+
+#: admin/class-admin-settings.php:176
+msgctxt "schedule state"
+msgid "off"
+msgstr "ausgeschaltet"
+
+#: admin/class-admin-settings.php:176
+msgid "Backups are only made by hand."
+msgstr "Backups entstehen nur von Hand."
+
+#: admin/class-admin-settings.php:179
 msgid "A backup every night: a full backup on Sundays, on the other days a daily backup with everything that is new since the full backup. Then the plugin uploads it to Google Drive and checks every file. When the schedule is off, backups are only made by hand."
 msgstr "Jede Nacht ein Backup: sonntags ein Vollbackup, an den anderen Tagen ein Tagesbackup mit allem, was seit dem Vollbackup neu ist. Danach lädt das Plugin es nach Google Drive hoch und prüft jede Datei. Ausgeschaltet entstehen Backups nur von Hand."
 
-#: admin/class-admin-settings.php:308
-msgid "You can change it or switch it off here."
-msgstr "Ändern oder ausschalten können Sie ihn hier."
-
-#: admin/class-admin-settings.php:312
-msgctxt "time of day"
-msgid "Time"
-msgstr "Uhrzeit"
-
-#: admin/class-admin-settings.php:313
-msgid "Send notifications about problems to"
-msgstr "Meldungen bei Problemen an"
-
-#: admin/class-admin-settings.php:314
-msgid "Leave empty to use the address from the WordPress settings. A mail is sent when the third attempt of a night fails, when the upload fails three times in a row, or when no backup has reached Google Drive for 26 hours. At most one mail a day for each problem."
-msgstr "Leer lassen für die Adresse aus den WordPress-Einstellungen. Eine Mail kommt, wenn der dritte Versuch einer Nacht scheitert, wenn das Hochladen dreimal nacheinander scheitert oder wenn 26 Stunden lang kein Backup in Google Drive angekommen ist. Je Problem höchstens eine Mail am Tag."
-
-#: admin/class-admin-settings.php:315
-msgid "Send test mail"
-msgstr "Testmail senden"
-
-#: admin/class-admin-settings.php:316 admin/class-admin-settings.php:478 assets/hub.js:683 assets/hub.js:738
-msgid "Save"
-msgstr "Speichern"
-
 #. translators: %s: time, e.g. 01:00
-#: admin/class-admin-settings.php:346
+#: admin/class-admin-settings.php:210
 msgid "The backup starts every night at %s."
 msgstr "Die Sicherung startet jede Nacht um %s."
 
 #. translators: %s: time, e.g. 01:00
-#: admin/class-admin-settings.php:349
+#: admin/class-admin-settings.php:213
 msgid "The backup is planned for %s. Without a cron job it only starts when someone opens the website after that."
 msgstr "Die Sicherung ist für %s geplant. Ohne Cronjob startet sie erst, wenn danach jemand die Website aufruft."
 
-#: admin/class-admin-settings.php:352
+#: admin/class-admin-settings.php:216
 msgid "Today's backup is due and starts with the next call of the website."
 msgstr "Die heutige Sicherung ist fällig und startet mit dem nächsten Aufruf der Website."
 
-#: admin/class-admin-settings.php:372
+#: admin/class-admin-settings.php:236
 msgid "A cron job is set up on this server."
 msgstr "Auf diesem Server ist ein Cronjob eingerichtet."
 
-#: admin/class-admin-settings.php:372
+#: admin/class-admin-settings.php:236
 msgid "A cron job calls this website."
 msgstr "Ein Cronjob ruft diese Website auf."
 
 #. translators: %s: day and time, e.g. today at 11:09
-#: admin/class-admin-settings.php:375
+#: admin/class-admin-settings.php:239
 msgid "Last call: %s."
 msgstr "Letzter Aufruf: %s."
 
-#: admin/class-admin-settings.php:377
+#: admin/class-admin-settings.php:241
 msgid "The first call comes in a few minutes."
 msgstr "Der erste Aufruf kommt in wenigen Minuten."
 
-#: admin/class-admin-settings.php:381
+#: admin/class-admin-settings.php:245
 msgid "The plugin added it to the cron job list of this web space. When the plugin is deactivated, it takes the line out again."
 msgstr "Das Plugin hat ihn in die Cronjob-Liste dieses Webspace eingetragen. Beim Deaktivieren des Plugins nimmt es die Zeile wieder heraus."
 
-#: admin/class-admin-settings.php:382 assets/setup.js:115 assets/setup.js:117
+#: admin/class-admin-settings.php:246 assets/setup.js:115 assets/setup.js:117
 msgid "Remove cron job"
 msgstr "Cronjob entfernen"
 
-#: admin/class-admin-settings.php:384
+#: admin/class-admin-settings.php:248
 msgid "It was set up in the customer area of the host. You can change or remove it there."
 msgstr "Er wurde im Kundenbereich des Hosters angelegt. Ändern oder entfernen lässt er sich dort."
 
-#: admin/class-admin-settings.php:387
+#: admin/class-admin-settings.php:251
 msgid "The hub calls this website every 5 minutes. A cron job of its own is not needed."
 msgstr "Die Zentrale ruft diese Website alle 5 Minuten auf. Ein eigener Cronjob ist nicht nötig."
 
 #. translators: %s: minutes between two calls, e.g. 5
-#: admin/class-admin-settings.php:390
+#: admin/class-admin-settings.php:254
 msgid "WordPress starts the backup only when someone opens the website. A cron job on the server opens it every %s minutes. Then the backup starts on time."
 msgstr "WordPress startet die Sicherung nur, wenn jemand die Website aufruft. Ein Cronjob auf dem Server ruft sie alle %s Minuten auf. Dann startet die Sicherung pünktlich."
 
-#: admin/class-admin-settings.php:392
+#: admin/class-admin-settings.php:256
 msgid "The plugin can add the cron job on this server itself."
 msgstr "Das Plugin kann den Cronjob auf diesem Server selbst eintragen."
 
-#: admin/class-admin-settings.php:393 admin/class-admin-setup.php:364
+#: admin/class-admin-settings.php:257 admin/class-admin-setup.php:364
 msgid "Set up cron job"
 msgstr "Cronjob einrichten"
 
-#: admin/class-admin-settings.php:394
+#: admin/class-admin-settings.php:258
 msgid "Or set it up by hand:"
 msgstr "Oder Sie legen ihn von Hand an:"
 
-#: admin/class-admin-settings.php:397 assets/admin.js:307 assets/backup.js:62 assets/mcp.js:15
+#: admin/class-admin-settings.php:261 assets/admin.js:307 assets/backup.js:62 assets/mcp.js:15
 msgid "Copied"
 msgstr "Kopiert"
 
-#: admin/class-admin-settings.php:399
+#: admin/class-admin-settings.php:263
 msgid "In the customer area of your host, open “Cron jobs” and create a new cron job."
 msgstr "Öffnen Sie im Kundenbereich Ihres Hosters den Punkt „Cronjobs“ und legen Sie einen neuen Cronjob an."
 
-#: admin/class-admin-settings.php:400
+#: admin/class-admin-settings.php:264
 msgid "Enter this address (URL):"
 msgstr "Tragen Sie als Adresse (URL) ein:"
 
 #. translators: %s: minutes between two calls, e.g. 5
-#: admin/class-admin-settings.php:403
+#: admin/class-admin-settings.php:267
 msgid "Choose “every %s minutes” as the interval and save."
 msgstr "Wählen Sie als Abstand „alle %s Minuten“ und speichern Sie."
 
-#: admin/class-admin-settings.php:407
+#: admin/class-admin-settings.php:271
 msgid "If the host asks for a command instead of an address, use this line:"
 msgstr "Verlangt der Hoster statt einer Adresse einen Befehl, nehmen Sie diese Zeile:"
 
-#: admin/class-admin-settings.php:413
+#: admin/class-admin-settings.php:277
 msgid "The call only starts a backup that is due, nothing else. As soon as the first call arrives, it shows here."
 msgstr "Der Aufruf startet nur eine fällige Sicherung, sonst nichts. Sobald der erste Aufruf ankommt, steht er hier."
 
-#: admin/class-admin-settings.php:418
+#: admin/class-admin-settings.php:282
 msgid "Set up a cron job on the server"
 msgstr "Cronjob auf dem Server anlegen"
 
-#: admin/class-admin-settings.php:434
+#. translators: %s: email address
+#: admin/class-admin-settings.php:294
+msgid "When there is a problem, a mail goes to %s."
+msgstr "Bei einem Problem geht eine Mail an %s."
+
+#: admin/class-admin-settings.php:296
+msgid "That is the address from the WordPress settings."
+msgstr "Das ist die Adresse aus den WordPress-Einstellungen."
+
+#: admin/class-admin-settings.php:298
+msgid "Leave empty to use the address from the WordPress settings. A mail is sent when the third attempt of a night fails, when the upload fails three times in a row, or when no backup has reached Google Drive for 26 hours. At most one mail a day for each problem."
+msgstr "Leer lassen für die Adresse aus den WordPress-Einstellungen. Eine Mail kommt, wenn der dritte Versuch einer Nacht scheitert, wenn das Hochladen dreimal nacheinander scheitert oder wenn 26 Stunden lang kein Backup in Google Drive angekommen ist. Je Problem höchstens eine Mail am Tag."
+
+#: admin/class-admin-settings.php:300
+msgid "Send test mail"
+msgstr "Testmail senden"
+
+#: admin/class-admin-settings.php:301 assets/backup.js:509
+msgid "Notifications"
+msgstr "Meldungen"
+
+#: admin/class-admin-settings.php:318
 msgid "Plugins page"
 msgstr "Plugin-Seite"
 
-#: admin/class-admin-settings.php:435
-msgid "Updates"
-msgstr "Updates"
-
-#: admin/class-admin-settings.php:436
-msgid "New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible."
-msgstr "Neue Versionen von bck-mcp kommen signiert von GitHub. WordPress installiert sie selbst, wenn auf der Plugin-Seite die automatische Aktualisierung für bck-mcp eingeschaltet ist. Hier legen Sie fest, wie lange diese Website vorher wartet. Von Hand aktualisieren können Sie auf der Plugin-Seite jederzeit."
-
-#: admin/class-admin-settings.php:438
-msgctxt "update state"
-msgid "up to date"
-msgstr "aktuell"
-
-#: admin/class-admin-settings.php:438
+#: admin/class-admin-settings.php:322
 msgctxt "update state"
 msgid "unknown"
 msgstr "unbekannt"
 
 #. translators: %s: version, e.g. 0.7.5
-#: admin/class-admin-settings.php:440
+#: admin/class-admin-settings.php:325
 msgid "Version %s is installed, the newest one."
 msgstr "Version %s ist installiert, die neueste."
 
 #. translators: %s: version, e.g. 0.7.5
-#: admin/class-admin-settings.php:440
+#: admin/class-admin-settings.php:325
 msgid "Version %s is installed. GitHub could not be asked for newer versions just now."
 msgstr "Version %s ist installiert. GitHub liess sich gerade nicht nach neueren Versionen fragen."
 
-#: admin/class-admin-settings.php:442
+#: admin/class-admin-settings.php:327
 msgctxt "update state"
 msgid "available"
 msgstr "verfügbar"
 
 #. translators: 1: newest version, 2: installed version
-#: admin/class-admin-settings.php:444
+#: admin/class-admin-settings.php:329
 msgid "Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page."
 msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Die automatische Aktualisierung ist aus, die neue Version wartet also, bis Sie auf der Plugin-Seite aktualisieren."
 
-#: admin/class-admin-settings.php:446 admin/class-admin-settings.php:450
+#: admin/class-admin-settings.php:331 admin/class-admin-settings.php:335
 msgctxt "update state"
 msgid "waiting"
 msgstr "wartet"
 
 #. translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub
-#: admin/class-admin-settings.php:448
+#: admin/class-admin-settings.php:333
 msgid "Version %1$s is available, installed is %2$s. It is installed automatically as soon as it runs on the hub %3$s (there now: %4$s)."
 msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Sie wird automatisch installiert, sobald sie auf der Zentrale %3$s läuft (dort jetzt: %4$s)."
 
 #. translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub
 #. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
-#: admin/class-admin-settings.php:448 admin/class-admin-settings.php:468 includes/class-hub.php:1729
+#: admin/class-admin-settings.php:333 admin/class-admin-settings.php:355 includes/class-hub.php:1729
 msgctxt "version"
 msgid "unknown"
 msgstr "unbekannt"
 
 #. translators: 1: newest version, 2: installed version, 3: date and time
-#: admin/class-admin-settings.php:452
+#: admin/class-admin-settings.php:337
 msgid "Version %1$s is available, installed is %2$s. It is installed automatically from %3$s."
 msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Sie wird ab %3$s automatisch installiert."
 
-#: admin/class-admin-settings.php:454
+#: admin/class-admin-settings.php:339
 msgctxt "update state"
 msgid "due"
 msgstr "fällig"
 
 #. translators: 1: newest version, 2: installed version
-#: admin/class-admin-settings.php:456
+#: admin/class-admin-settings.php:341
 msgid "Version %1$s is available, installed is %2$s. WordPress installs it at its next update check; it checks twice a day."
 msgstr "Version %1$s ist verfügbar, installiert ist %2$s. WordPress installiert sie bei der nächsten Update-Prüfung; es prüft zweimal am Tag."
 
 #. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:461
-msgctxt "update state"
-msgid "automatic"
-msgstr "automatisch"
+#: admin/class-admin-settings.php:346
+msgid "Automatic updates are off for bck-mcp. You switch them on on the %s."
+msgstr "Die automatische Aktualisierung für bck-mcp ist aus. Einschalten können Sie sie auf der %s."
 
-#. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:461
-msgid "Automatic updates are switched on for bck-mcp on the %s."
-msgstr "Die automatische Aktualisierung für bck-mcp ist auf der %s eingeschaltet."
+#. translators: %s: number of days
+#: admin/class-admin-settings.php:349
+msgid "Automatic, after %s day of waiting."
+msgid_plural "Automatic, after %s days of waiting."
+msgstr[0] "Automatisch, nach %s Tag Wartezeit."
+msgstr[1] "Automatisch, nach %s Tagen Wartezeit."
 
-#. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:464
-msgid "by hand"
-msgstr "von Hand"
-
-#. translators: %s: link "Plugins page"
-#: admin/class-admin-settings.php:464
-msgid "Automatic updates are off for bck-mcp. You can switch them on on the %s; the waiting time below then applies."
-msgstr "Die automatische Aktualisierung für bck-mcp ist aus. Sie können sie auf der %s einschalten; dann gilt die Wartezeit unten."
+#: admin/class-admin-settings.php:351
+msgid "Automatic, without waiting time."
+msgstr "Automatisch, ohne Wartezeit."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
-#: admin/class-admin-settings.php:468
+#: admin/class-admin-settings.php:355
 msgid "This site belongs to the hub %1$s (bck-mcp %2$s there). By itself it installs only versions that already run on the hub, so update the hub first. The hub passes on its version at its morning check and while its page All sites is open."
 msgstr "Diese Website gehört zur Zentrale %1$s (dort bck-mcp %2$s). Von selbst installiert sie nur Versionen, die auf der Zentrale schon laufen; aktualisieren Sie also zuerst die Zentrale. Die Zentrale gibt ihre Version bei der Morgenprüfung weiter und solange ihre Seite „Alle Websites“ offen ist."
 
-#: admin/class-admin-settings.php:470
-msgid "Waiting time for automatic updates"
-msgstr "Wartezeit für automatische Updates"
-
 #. translators: %s: number of days
-#: admin/class-admin-settings.php:473
+#: admin/class-admin-settings.php:360
 msgid "none, at once"
 msgstr "keine, sofort"
 
 #. translators: %s: number of days
-#: admin/class-admin-settings.php:473
+#: admin/class-admin-settings.php:360
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] "%s Tag"
 msgstr[1] "%s Tage"
 
-#: admin/class-admin-settings.php:476
+#: admin/class-admin-settings.php:362
+msgid "New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible."
+msgstr "Neue Versionen von bck-mcp kommen signiert von GitHub. WordPress installiert sie selbst, wenn auf der Plugin-Seite die automatische Aktualisierung für bck-mcp eingeschaltet ist. Hier legen Sie fest, wie lange diese Website vorher wartet. Von Hand aktualisieren können Sie auf der Plugin-Seite jederzeit."
+
+#: admin/class-admin-settings.php:363
 msgid "A site of a hub waits for the hub anyway, so no extra days are needed here. If you choose days, the site waits for both; the days count from when it first sees a new version."
 msgstr "Eine Website einer Zentrale wartet ohnehin auf die Zentrale, zusätzliche Tage sind hier nicht nötig. Wählen Sie Tage, wartet die Website auf beides; die Tage zählen ab dem Zeitpunkt, an dem sie eine neue Version zum ersten Mal sieht."
 
-#: admin/class-admin-settings.php:476
+#: admin/class-admin-settings.php:363
 msgid "Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update."
 msgstr "Gezählt ab dem Zeitpunkt, an dem diese Website eine neue Version zum ersten Mal sieht. Erscheint in der Zwischenzeit eine noch neuere Version, beginnt die Wartezeit von vorn. Eine gute Wahl: keine Wartezeit auf einer Test-Website, 3 Tage auf allen anderen. Ein Fehler zeigt sich dann zuerst auf der Test-Website und kann behoben werden, bevor die anderen Websites aktualisieren."
 
-#: admin/class-admin-settings.php:493 admin/class-admin-setup.php:493 admin/class-admin.php:114
+#: admin/class-admin-settings.php:366 assets/backup.js:539
+msgid "Updates"
+msgstr "Updates"
+
+#: admin/class-admin-settings.php:378 admin/class-admin-setup.php:493 admin/class-admin.php:114
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: admin/class-admin-settings.php:493
-msgid "What is set up once: your key, the connection to Google Drive, the schedule with notifications, a cron job for an on-time start if your host offers it, if you like the hub for several sites, and how long automatic updates wait."
-msgstr "Was einmal eingerichtet wird: Ihr Schlüssel, die Verbindung zu Google Drive, der Zeitplan mit Benachrichtigungen, ein Cronjob für einen pünktlichen Start, wenn Ihr Hoster das anbietet, auf Wunsch die Zentrale für mehrere Websites und wie lange automatische Updates warten."
+#: admin/class-admin-settings.php:378
+msgid "What is set up once, in one list. Each row says what applies; the button on the right changes it."
+msgstr "Was einmal eingerichtet wird, in einer Liste. Jede Zeile sagt, was gilt; der Knopf rechts ändert es."
 
 #: admin/class-admin-setup.php:43 admin/class-admin-setup.php:190
 msgid "Check server"
@@ -2744,6 +2529,10 @@ msgstr "Verbunden."
 #: admin/class-admin-setup.php:245
 msgid "The backups go to the folder %s in Google Drive."
 msgstr "Die Backups kommen in Google Drive in den Ordner %s."
+
+#: admin/class-admin-setup.php:246
+msgid "connected"
+msgstr "verbunden"
 
 #: admin/class-admin-setup.php:249
 msgid "The backups go encrypted to your Google Drive. After the click, Google asks for your account and shows that bck-mcp may only access files it creates itself. Then you come back here."
@@ -2907,6 +2696,10 @@ msgstr "Meldungen bei Problemen an"
 #: admin/class-admin-setup.php:388
 msgid "Leave empty for %s. A mail comes only when something goes wrong."
 msgstr "Leer lassen für %s. Eine Mail kommt nur, wenn etwas schiefgeht."
+
+#: admin/class-admin-setup.php:390 admin/class-admin-setup.php:392 admin/class-admin-setup.php:394 admin/class-admin-setup.php:397
+msgid "On-time start"
+msgstr "Pünktlicher Start"
 
 #: admin/class-admin-setup.php:390
 msgid "set up"
@@ -3253,9 +3046,14 @@ msgid "Recent runs"
 msgstr "Letzte Läufe"
 
 #. translators: %s: name of the working folder
-#: admin/class-admin.php:550
+#: admin/class-admin.php:551
 msgid "Working folder: %s, locked from outside. Test files are kept there in diagnostics/ and deleted after each test."
 msgstr "Arbeitsordner: %s, von aussen gesperrt. Testdateien liegen dort in diagnostics/ und werden nach jedem Test gelöscht."
+
+#: admin/class-ui.php:33
+msgctxt "status chip"
+msgid "Check"
+msgstr "prüfen"
 
 #: admin/class-ui.php:37
 msgctxt "status chip"
@@ -3515,7 +3313,7 @@ msgstr "Ihr Browser lädt eine TAR-Datei mit database.sql und dem Ordner files h
 msgid "Download backup"
 msgstr "Backup herunterladen"
 
-#: assets/backup.js:342 assets/backup.js:480
+#: assets/backup.js:342 assets/backup.js:604
 msgid "Please paste the key line."
 msgstr "Bitte die Schlüsselzeile einfügen."
 
@@ -3524,158 +3322,187 @@ msgstr "Bitte die Schlüsselzeile einfügen."
 msgid "Download starts: %1$s (%2$s) …"
 msgstr "Download startet: %1$s (%2$s) …"
 
-#: assets/backup.js:432 assets/backup.js:673
-msgid "Not saved"
-msgstr "Nicht gespeichert"
+#: assets/backup.js:469
+msgid "Make a backup every night"
+msgstr "Jede Nacht ein Backup machen"
 
-#: assets/backup.js:440
+#: assets/backup.js:470
+msgctxt "time of day"
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: assets/backup.js:478 assets/backup.js:519 assets/backup.js:550 assets/hub.js:683 assets/hub.js:738
+msgid "Save"
+msgstr "Speichern"
+
+#: assets/backup.js:485
+msgid "Switch the schedule off?"
+msgstr "Zeitplan ausschalten?"
+
+#: assets/backup.js:486
+msgid "Then no backup is made at night any more. Backups are only made when you start one by hand."
+msgstr "Dann entsteht nachts kein Backup mehr. Backups gibt es nur noch, wenn Sie eines von Hand starten."
+
+#: assets/backup.js:487 assets/hub.js:711
+msgid "Switch off"
+msgstr "Ausschalten"
+
+#: assets/backup.js:511
+msgid "Send notifications about problems to"
+msgstr "Meldungen bei Problemen an"
+
+#: assets/backup.js:542
+msgid "Waiting time for automatic updates"
+msgstr "Wartezeit für automatische Updates"
+
+#: assets/backup.js:564
 msgid "No full backup"
 msgstr "Kein Vollbackup"
 
-#: assets/backup.js:451
+#: assets/backup.js:575
 msgctxt "test decryption"
 msgid "Start test"
 msgstr "Probe starten"
 
-#: assets/backup.js:490 assets/backup.js:534
+#: assets/backup.js:614 assets/backup.js:658
 msgid "Started …"
 msgstr "Gestartet …"
 
-#: assets/backup.js:510 assets/hub.js:299
+#: assets/backup.js:634 assets/hub.js:299
 msgid "(recommended)"
 msgstr "(empfohlen)"
 
-#: assets/backup.js:510 assets/hub.js:299
+#: assets/backup.js:634 assets/hub.js:299
 msgid "Backs up everything that is new or changed since the last full backup. Usually takes a few minutes."
 msgstr "Sichert alles, was seit dem letzten Vollbackup neu oder geändert ist. Dauert meist wenige Minuten."
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/backup.js:514 assets/hub.js:296
+#: assets/backup.js:638 assets/hub.js:296
 msgid "Start backup for %s"
 msgstr "Backup für %s starten"
 
-#: assets/backup.js:517 assets/hub.js:301
+#: assets/backup.js:641 assets/hub.js:301
 msgid "Backs up the whole site. Takes as long as on Sundays."
 msgstr "Sichert die ganze Website. Dauert so lange wie sonntags."
 
-#: assets/backup.js:517
+#: assets/backup.js:641
 msgid "Backs up the whole site. The first backup is always a full backup."
 msgstr "Sichert die ganze Website. Das erste Backup ist immer ein Vollbackup."
 
-#: assets/backup.js:518 assets/hub.js:302
+#: assets/backup.js:642 assets/hub.js:302
 msgid "You can close the page afterwards. The backup keeps running on the site and then goes to Google Drive."
 msgstr "Sie können die Seite danach schliessen, das Backup läuft auf der Website weiter und kommt danach nach Google Drive."
 
-#: assets/backup.js:523 assets/backup.js:539 assets/hub.js:307 assets/hub.js:326
+#: assets/backup.js:647 assets/backup.js:663 assets/hub.js:307 assets/hub.js:326
 msgid "Start backup"
 msgstr "Backup starten"
 
-#: assets/backup.js:529 assets/hub.js:312
+#: assets/backup.js:653 assets/hub.js:312
 msgid "Starting …"
 msgstr "Startet …"
 
-#: assets/backup.js:585
+#: assets/backup.js:709
 msgid "On the server"
 msgstr "Auf dem Server"
 
-#: assets/backup.js:588
+#: assets/backup.js:712
 msgid "The backup is in the folder"
 msgstr "Das Backup liegt im Ordner"
 
-#: assets/backup.js:590
+#: assets/backup.js:714
 msgctxt "column"
 msgid "File"
 msgstr "Datei"
 
-#: assets/backup.js:591
+#: assets/backup.js:715
 msgid "The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with \"Download\"; you need your key line for that."
 msgstr "Von aussen ist der Ordner gesperrt, erreichbar nur über den Dateimanager oder FTP Ihres Hostings. Zum Wiederherstellen laden Sie das Backup mit „Herunterladen“ herunter; dafür brauchen Sie Ihre Schlüsselzeile."
 
-#: assets/backup.js:592 assets/hub.js:500 assets/hub.js:807 assets/hub.js:874 assets/modal.js:100 assets/modal.js:130 assets/modal.js:159 assets/modal.js:162
+#: assets/backup.js:716 assets/hub.js:500 assets/hub.js:807 assets/hub.js:874 assets/modal.js:100 assets/modal.js:130 assets/modal.js:159 assets/modal.js:162
 msgid "Close"
 msgstr "Schliessen"
 
-#: assets/backup.js:621
+#: assets/backup.js:745
 msgid "Cancel job"
 msgstr "Aufgabe abbrechen"
 
-#: assets/backup.js:622
+#: assets/backup.js:746
 msgid "The running job ends at its next step. An unfinished backup is deleted. An upload that has started continues next time where it stopped."
 msgstr "Die laufende Aufgabe wird beim nächsten Schritt beendet. Ein unfertiges Backup wird gelöscht. Ein angefangenes Hochladen setzt beim nächsten Mal dort fort, wo es aufgehört hat."
 
-#: assets/backup.js:623
+#: assets/backup.js:747
 msgctxt "button"
 msgid "Cancel job"
 msgstr "Abbrechen"
 
-#: assets/backup.js:624
+#: assets/backup.js:748
 msgid "Keep running"
 msgstr "Weiterlaufen lassen"
 
-#: assets/backup.js:627
+#: assets/backup.js:751
 msgid "Cancelling is not possible"
 msgstr "Abbrechen nicht möglich"
 
-#: assets/backup.js:647
+#: assets/backup.js:771
 msgid "Delete backup"
 msgstr "Backup löschen"
 
 #. translators: %s: backup id
-#: assets/backup.js:650
+#: assets/backup.js:774
 msgid "The backup %s is deleted on the server. It stays in Google Drive."
 msgstr "Das Backup %s wird auf dem Server gelöscht. In Google Drive bleibt es erhalten."
 
 #. translators: %s: backup id
-#: assets/backup.js:652
+#: assets/backup.js:776
 msgid "The backup %s is deleted on the server. It is not in Google Drive and cannot be restored afterwards."
 msgstr "Das Backup %s wird auf dem Server gelöscht. Es liegt nicht in Google Drive und lässt sich danach nicht wiederherstellen."
 
-#: assets/backup.js:658
+#: assets/backup.js:782
 msgid "Not deleted"
 msgstr "Nicht gelöscht"
 
-#: assets/backup.js:690
+#: assets/backup.js:812
 msgid "Test mail not sent"
 msgstr "Testmail nicht verschickt"
 
-#: assets/backup.js:695
+#: assets/backup.js:817
 msgctxt "Google Drive check"
 msgid "Checking …"
 msgstr "Prüfe …"
 
-#: assets/backup.js:698
+#: assets/backup.js:820
 msgid "Backups in Google Drive checked"
 msgstr "Backups in Google Drive geprüft"
 
-#: assets/backup.js:700
+#: assets/backup.js:822
 msgid "Check not possible"
 msgstr "Prüfung nicht möglich"
 
-#: assets/backup.js:708
+#: assets/backup.js:830
 msgid "Upload starts …"
 msgstr "Hochladen beginnt …"
 
-#: assets/backup.js:711
+#: assets/backup.js:833
 msgid "Upload not started"
 msgstr "Hochladen nicht gestartet"
 
-#: assets/backup.js:716
+#: assets/backup.js:838
 msgid "Test an interruption"
 msgstr "Abbruch testen"
 
-#: assets/backup.js:717
+#: assets/backup.js:839
 msgid "The next step of the running job ends without saving, as if the host stopped a process. The job should then continue on its own."
 msgstr "Der nächste Schritt der laufenden Aufgabe endet ohne zu speichern, so wie wenn der Hoster einen Prozess abbricht. Die Aufgabe sollte danach von selbst weiterlaufen."
 
-#: assets/backup.js:718
+#: assets/backup.js:840
 msgid "Interrupt the next step"
 msgstr "Nächsten Schritt abbrechen"
 
-#: assets/backup.js:721
+#: assets/backup.js:843
 msgid "Interruption set"
 msgstr "Abbruch vorgemerkt"
 
-#: assets/backup.js:722
+#: assets/backup.js:844
 msgid "Test not possible"
 msgstr "Test nicht möglich"
 
@@ -3883,6 +3710,10 @@ msgstr "Tab öffnen"
 msgid "The hub now asks %s for the first time."
 msgstr "Die Zentrale fragt jetzt zum ersten Mal bei %s nach."
 
+#: assets/hub.js:497
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
 #: assets/hub.js:498
 msgid "The confirmation did not come within 10 minutes. The old link is no longer valid."
 msgstr "Die Bestätigung kam nicht innerhalb von 10 Minuten. Der alte Link gilt nicht mehr."
@@ -3986,10 +3817,6 @@ msgstr "Die verbundenen Websites sichern weiter wie bisher. Die Seite „Alle We
 #: assets/hub.js:710
 msgid "The connections stay stored. If you switch the hub on again, everything continues."
 msgstr "Die Verbindungen bleiben gespeichert. Schalten Sie die Zentrale wieder ein, geht es weiter."
-
-#: assets/hub.js:711
-msgid "Switch off"
-msgstr "Ausschalten"
 
 #: assets/hub.js:718
 msgid "Switching off failed"
@@ -6876,10 +6703,6 @@ msgstr "möglich"
 #: includes/class-selftest.php:1080
 msgid "already set up"
 msgstr "schon eingerichtet"
-
-#: includes/class-selftest.php:1081
-msgid "not possible"
-msgstr "nicht möglich"
 
 #: includes/class-tar.php:163
 msgid "The TAR stream is damaged (the checksum of a header does not match)."

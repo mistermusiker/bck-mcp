@@ -324,53 +324,16 @@ class Admin_Hub {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Card "Hub" for the row of status cards on the settings page.
-	 *
-	 * @return array
-	 */
-	public static function card() {
-		if ( Hub::enabled() ) {
-			$n    = count( Hub::ids() ) - 1;
-			$text = __( 'no other site connected yet', 'bck-mcp' );
-			if ( $n ) {
-				/* translators: %s: number of connected sites */
-				$text = sprintf( _n( '%s more site connected', '%s more sites connected', $n, 'bck-mcp' ), number_format_i18n( $n ) );
-			}
-			return array(
-				'state' => 'ok',
-				'icon'  => 'networking',
-				'label' => __( 'Hub', 'bck-mcp' ),
-				'value' => _x( 'On', 'hub card', 'bck-mcp' ),
-				'text'  => $text,
-			);
-		}
-		$link = Hub_Link::get();
-		if ( $link ) {
-			$offer = is_array( $link['offer'] );
-			return array(
-				'state' => $offer ? 'warn' : 'ok',
-				'icon'  => 'networking',
-				'label' => __( 'Hub', 'bck-mcp' ),
-				'value' => _x( 'Connected', 'hub card', 'bck-mcp' ),
-				/* translators: %s: address of the hub, e.g. my-site.com */
-				'text'  => $offer ? __( 'new key waiting for confirmation', 'bck-mcp' ) : sprintf( __( 'with %s', 'bck-mcp' ), $link['hub_label'] ),
-			);
-		}
-		return array(
-			'icon'  => 'networking',
-			'label' => __( 'Hub', 'bck-mcp' ),
-			'value' => _x( 'None', 'hub card', 'bck-mcp' ),
-			'text'  => __( 'optional, for several sites', 'bck-mcp' ),
-		);
-	}
-
-	/**
-	 * Section "Hub".
+	 * Row "Hub" of the page Settings. On the hub: the link to the page All sites. On a site that
+	 * belongs to a hub: the connection, what the hub may do, and the buttons to change that or
+	 * to disconnect. On a single site: the button that makes it a hub.
 	 *
 	 * @return string HTML.
 	 */
-	public static function settings_section() {
-		$h = Ui::open( 'bck-hub', __( 'Hub', 'bck-mcp' ) );
+	public static function settings_row() {
+		$html    = '';
+		$actions = '';
+		$link    = Hub_Link::get();
 		if ( Hub::enabled() ) {
 			$n     = count( Hub::ids() ) - 1;
 			$first = __( 'This site is the hub.', 'bck-mcp' );
@@ -378,37 +341,29 @@ class Admin_Hub {
 				/* translators: %s: number of connected sites */
 				$first = sprintf( _n( 'This site is the hub for %s more site.', 'This site is the hub for %s more sites.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
 			}
-			$h .= '<ul class="bck-status">' . Ui::status_item(
-				Ui::chip( 'ok', __( 'Hub on', 'bck-mcp' ) ),
-				esc_html( $first ) . ' ' . esc_html__( 'The morning check, the hub mails and switching the hub off are on the page All sites.', 'bck-mcp' )
-			) . '</ul>'
-				. '<div class="bck-actions"><a class="button" href="' . esc_url( Admin::url( self::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Go to All sites', 'bck-mcp' ) . '</a></div>';
-		} elseif ( Hub_Link::get() ) {
-			$link  = Hub_Link::get();
-			$right = self::rights_text( $link );
+			$html    = esc_html( $first ) . '<span class="bck-sub">' . esc_html__( 'The morning check, the hub mails and switching the hub off are on the page All sites.', 'bck-mcp' ) . '</span>';
+			$actions = '<a class="button" href="' . esc_url( Admin::url( self::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Go to All sites', 'bck-mcp' ) . '</a>';
+		} elseif ( $link ) {
 			if ( $link['seen'] ) {
 				/* translators: %s: day and time, e.g. today at 07:00 */
 				$seen = sprintf( __( 'Last checked %s.', 'bck-mcp' ), Hub::when( (int) $link['seen'] ) );
 			} else {
 				$seen = __( 'It has not asked yet.', 'bck-mcp' );
 			}
-			$h .= '<ul class="bck-status">' . Ui::status_item(
-				Ui::chip( 'ok', __( 'connected', 'bck-mcp' ) ),
-				/* translators: 1: address of the hub, e.g. my-site.com, 2: date */
-				sprintf( esc_html__( 'Connected to the hub %1$s since %2$s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>', esc_html( wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $link['since'] ) ) )
-				. ' ' . esc_html( $right ) . ' ' . esc_html( $seen )
-			) . '</ul>';
+			/* translators: 1: address of the hub, e.g. my-site.com, 2: date */
+			$html = sprintf( esc_html__( 'Connected to the hub %1$s since %2$s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>', esc_html( wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $link['since'] ) ) )
+				. '<span class="bck-sub">' . esc_html( self::rights_text( $link ) . ' ' . $seen ) . '</span>';
 			if ( is_array( $link['offer'] ) ) {
-				// The button itself sits in the section "Key" at the top of the page.
-				$h .= '<p class="bck-alert">' . sprintf(
+				// The button itself sits in the row "Key" above.
+				$html .= '<p class="bck-alert">' . sprintf(
 					/* translators: %s: key ID, e.g. MRM2-QBWM */
 					esc_html__( 'The new key %s of the hub is waiting. Accept it above under Key.', 'bck-mcp' ),
 					'<strong>' . esc_html( $link['offer']['fp'] ) . '</strong>'
 				) . ' <a href="#bck-key-card">' . esc_html__( 'Go to key', 'bck-mcp' ) . '</a></p>';
 			}
-			$h .= '<p class="bck-hint">' . esc_html__( 'The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line.', 'bck-mcp' ) . '</p>'
-				. '<div class="bck-actions"><button type="button" class="button" id="bck-hub-rights" data-start="' . ( $link['start'] ? '1' : '0' ) . '" data-schedule="' . ( $link['schedule'] ? '1' : '0' ) . '">' . esc_html__( 'Change rights', 'bck-mcp' ) . '</button>'
-				. '<button type="button" class="button" id="bck-hub-unlink" data-label="' . esc_attr( $link['hub_label'] ) . '">' . esc_html_x( 'Disconnect', 'hub link', 'bck-mcp' ) . '</button></div>';
+			$html   .= '<span class="bck-sub">' . esc_html__( 'The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line.', 'bck-mcp' ) . '</span>';
+			$actions = '<button type="button" class="button" id="bck-hub-rights" data-start="' . ( $link['start'] ? '1' : '0' ) . '" data-schedule="' . ( $link['schedule'] ? '1' : '0' ) . '">' . esc_html__( 'Change rights', 'bck-mcp' ) . '</button>'
+				. '<button type="button" class="button" id="bck-hub-unlink" data-label="' . esc_attr( $link['hub_label'] ) . '">' . esc_html_x( 'Disconnect', 'hub link', 'bck-mcp' ) . '</button>';
 		} else {
 			$key   = Keys::active();
 			$ready = $key && Google::is_connected();
@@ -418,21 +373,22 @@ class Admin_Hub {
 			} elseif ( ! Google::is_connected() ) {
 				$why = __( 'The hub needs the connection to Google Drive to look there itself. Please connect Google Drive above first.', 'bck-mcp' );
 			}
-			$h .= Ui::lead( __( 'With a hub you see the backups of several sites on one page. It checks every morning and sends a mail when a site falls silent. It can never delete, restore or change settings.', 'bck-mcp' ) )
-				. '<p>' . esc_html__( 'This site can be the hub itself. Or you connect it to another hub: there, click “Add site” under bck-mcp, All sites.', 'bck-mcp' ) . '</p>'
-				. '<div class="bck-actions"><button type="button" class="button" id="bck-hub-enable"'
+			$html = esc_html__( 'This site belongs to no hub.', 'bck-mcp' )
+				. '<span class="bck-sub">' . esc_html__( 'With a hub you see the backups of several sites on one page. It checks every morning and sends a mail when a site falls silent. It can never delete, restore or change settings.', 'bck-mcp' ) . '</span>'
+				. '<span class="bck-sub">' . esc_html__( 'This site can be the hub itself. Or you connect it to another hub: there, click “Add site” under bck-mcp, All sites.', 'bck-mcp' ) . '</span>';
+			$actions = '<button type="button" class="button" id="bck-hub-enable"'
 				. ' data-ready="' . ( $ready ? '1' : '0' ) . '" data-why="' . esc_attr( $why ) . '"'
 				. ' data-fp="' . esc_attr( $key ? $key['fp'] : '' ) . '" data-checked="' . esc_attr( $key && $key['verified'] ? wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $key['verified'] ) : '' ) . '"'
-				. ' data-mail="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">' . esc_html__( 'Make this site the hub', 'bck-mcp' ) . '</button></div>';
+				. ' data-mail="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">' . esc_html__( 'Make this site the hub', 'bck-mcp' ) . '</button>';
 		}
 		$hub  = isset( $_GET['bck_hub'] ) ? esc_url_raw( wp_unslash( $_GET['bck_hub'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$code = isset( $_GET['bck_code'] ) ? sanitize_text_field( wp_unslash( $_GET['bck_code'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$time = isset( $_GET['bck_time'] ) ? sanitize_text_field( wp_unslash( $_GET['bck_time'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$time = preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time ) ? $time : '';
 		if ( '' !== $hub && '' !== $code ) {
-			$h .= '<div id="bck-hub-pair" data-hub="' . esc_attr( $hub ) . '" data-code="' . esc_attr( $code ) . '" data-time="' . esc_attr( $time ) . '" hidden></div>';
+			$html .= '<div id="bck-hub-pair" data-hub="' . esc_attr( $hub ) . '" data-code="' . esc_attr( $code ) . '" data-time="' . esc_attr( $time ) . '" hidden></div>';
 		}
-		return $h . Ui::close();
+		return Ui::row( __( 'Hub', 'bck-mcp' ), $html, $actions, 'bck-hub' );
 	}
 
 	/**

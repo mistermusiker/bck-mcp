@@ -185,93 +185,58 @@ class Admin_Google {
 	}
 
 	/**
-	 * Status card of the connection.
-	 *
-	 * @param array $s Settings.
-	 * @return array Card for Ui::stat().
-	 */
-	public static function connection_card( $s ) {
-		if ( ! Google::has_credentials() ) {
-			$c = array(
-				'state' => 'bad',
-				'value' => __( 'Not possible', 'bck-mcp' ),
-				'text'  => __( 'The details of the Google app are missing', 'bck-mcp' ),
-			);
-		} elseif ( ! Google::is_connected() ) {
-			$c = array(
-				'state' => 'bad',
-				'value' => __( 'Not connected', 'bck-mcp' ),
-				'text'  => __( 'Backups stay on the server', 'bck-mcp' ),
-			);
-		} elseif ( '' !== $s['last_error'] ) {
-			$c = array(
-				'state' => 'warn',
-				'value' => __( 'Connected', 'bck-mcp' ),
-				'text'  => __( 'The last request to Google failed', 'bck-mcp' ),
-			);
-		} else {
-			$c = array(
-				'state' => 'ok',
-				'value' => __( 'Connected', 'bck-mcp' ),
-				/* translators: %s: date, e.g. 2026-11-22 */
-				'text'  => sprintf( __( 'since %s', 'bck-mcp' ), self::day( $s['connected'] ) ),
-			);
-		}
-		$c['icon']  = 'cloud';
-		$c['label'] = 'Google Drive';
-		return $c;
-	}
-
-	/**
-	 * Section "Google Drive" of the Settings page.
+	 * Row "Google Drive" of the page Settings: which account the backups go to and into which
+	 * folder, with the buttons to test and to close the connection, or the button that connects.
 	 *
 	 * @return string HTML.
 	 */
-	public static function connection_section() {
-		$s         = Google::settings();
-		$app       = Google::app();
-		$connected = Google::is_connected();
-		$connect   = ( ! $connected && Google::has_credentials() ) ? '<a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bck_mcp_google_connect' ), 'bck_mcp_google_connect' ) ) . '">' . esc_html__( 'Connect to Google', 'bck-mcp' ) . '</a>' : '';
-		$h         = Ui::open( 'bck-google', 'Google Drive', $connect )
-			. Ui::lead( __( 'bck-mcp uploads the encrypted backups to your Google Drive. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to.', 'bck-mcp' ) )
-			. '<ul class="bck-status">';
-		if ( $connected ) {
-			$since = self::day( $s['connected'] );
-			$at    = wp_date( 'H:i', (int) $s['connected'] );
+	public static function settings_row() {
+		$s       = Google::settings();
+		$actions = '';
+		if ( ! Google::has_credentials() ) {
+			$html = self::chip( 'bad', __( 'not possible', 'bck-mcp' ) )
+				. '<span class="bck-sub">' . esc_html__( 'The details of the Google app are missing in the plugin (includes/google-app.php). Without them no connection is possible.', 'bck-mcp' ) . '</span>';
+		} elseif ( ! Google::is_connected() ) {
+			$html = self::chip( 'bad', __( 'not connected', 'bck-mcp' ) )
+				. '<span class="bck-sub">' . esc_html__( 'Backups stay on the server. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to.', 'bck-mcp' ) . '</span>';
+			$actions = '<a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bck_mcp_google_connect' ), 'bck_mcp_google_connect' ) ) . '">' . esc_html__( 'Connect to Google', 'bck-mcp' ) . '</a>';
+		} else {
+			$since = esc_html( self::day( $s['connected'] ) );
 			if ( '' !== $s['email'] ) {
-				/* translators: 1: e-mail address of the Google account, 2: date, e.g. 2026-11-22, 3: time, e.g. 01:30 */
-				$line = sprintf( esc_html__( 'Connected to %1$s since %2$s at %3$s.', 'bck-mcp' ), '<strong>' . esc_html( $s['email'] ) . '</strong>', esc_html( $since ), esc_html( $at ) );
+				/* translators: 1: e-mail address of the Google account, 2: date, e.g. 2026-11-22 */
+				$html = sprintf( esc_html__( 'Connected to %1$s since %2$s.', 'bck-mcp' ), '<strong>' . esc_html( $s['email'] ) . '</strong>', $since );
 			} else {
-				/* translators: 1: date, e.g. 2026-11-22, 2: time, e.g. 01:30 */
-				$line = sprintf( esc_html__( 'Connected since %1$s at %2$s.', 'bck-mcp' ), esc_html( $since ), esc_html( $at ) );
+				/* translators: %s: date, e.g. 2026-11-22 */
+				$html = sprintf( esc_html__( 'Connected since %s.', 'bck-mcp' ), $since );
 			}
-			$chip   = '' === $s['last_error'] ? self::chip( 'ok', __( 'connected', 'bck-mcp' ) ) : self::chip( 'warn', _x( 'Check', 'status chip', 'bck-mcp' ) );
-			$h     .= Ui::status_item( $chip, $line );
-			$folder = self::chip( 'info', __( 'Folder', 'bck-mcp' ) );
 			if ( '' !== $s['folder_id'] ) {
 				$link = '<a href="' . esc_url( Google::folder_url( $s['folder_id'] ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( Google::ROOT_NAME . '/' . $s['folder_name'] ) . '</a>';
-				/* translators: %s: link to the folder in Google Drive, e.g. bck-mcp/example.com */
-				$h .= Ui::status_item( $folder, sprintf( esc_html__( '%s, with one folder per week (named after the site and the day of its full backup) that holds the full backup and its daily backups. You may move or rename the folder in Google Drive; the plugin finds it by its ID.', 'bck-mcp' ), $link ) );
+				/* translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com */
+				$html .= '<span class="bck-sub">' . sprintf( esc_html__( 'Folder %s in Google Drive', 'bck-mcp' ), $link ) . '</span>';
 			} else {
 				/* translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com */
-				$h .= Ui::status_item( $folder, esc_html( sprintf( __( 'Created on the first upload: %s.', 'bck-mcp' ), Google::ROOT_NAME . '/' . Google::default_folder_name() ) ) );
+				$html .= '<span class="bck-sub">' . esc_html( sprintf( __( 'Created on the first upload: %s.', 'bck-mcp' ), Google::ROOT_NAME . '/' . Google::default_folder_name() ) ) . '</span>';
 			}
-		} else {
-			$h .= Ui::status_item( self::chip( 'info', __( 'not connected', 'bck-mcp' ) ), esc_html__( 'After the click, the Google sign-in opens. Afterwards you come back here.', 'bck-mcp' ) );
-		}
-		$h .= '</ul>';
-		if ( ! Google::has_credentials() ) {
-			$h .= '<p class="bck-alert">' . esc_html__( 'The details of the Google app are missing in the plugin (includes/google-app.php). Without them no connection is possible.', 'bck-mcp' ) . '</p>';
-		}
-		if ( $connected && '' !== $s['last_error'] ) {
-			$h .= '<p class="bck-alert">' . esc_html( $s['last_error'] ) . '</p>';
-		}
-		if ( $connected ) {
-			$h .= '<div class="bck-actions"><button type="button" class="button" id="bck-google-check">' . esc_html__( 'Test connection', 'bck-mcp' ) . '</button>'
+			if ( '' !== $s['last_error'] ) {
+				$html .= '<p class="bck-alert">' . esc_html( $s['last_error'] ) . '</p>';
+			}
+			$actions = '<button type="button" class="button" id="bck-google-check">' . esc_html__( 'Test connection', 'bck-mcp' ) . '</button>'
 				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="bck-disconnect">'
 				. '<input type="hidden" name="action" value="bck_mcp_google_disconnect">' . wp_nonce_field( 'bck_mcp_google_disconnect', '_wpnonce', true, false )
-				. '<button type="submit" class="button">' . esc_html__( 'Disconnect', 'bck-mcp' ) . '</button></form></div>';
+				. '<button type="submit" class="button">' . esc_html__( 'Disconnect', 'bck-mcp' ) . '</button></form>';
 		}
+		return Ui::row( 'Google Drive', $html, $actions, 'bck-google' );
+	}
+
+	/**
+	 * Section "Technical details" of the page Diagnostics: the Google app, its access, the
+	 * sign-in service, the return address of this site and the ID of the folder.
+	 *
+	 * @return string HTML.
+	 */
+	public static function tech_section() {
+		$s   = Google::settings();
+		$app = Google::app();
 		if ( '' !== $app['project'] ) {
 			/* translators: %s: id of the Google Cloud project, e.g. bck-mcp */
 			$app_text = sprintf( __( 'Project %s, one app for all your sites; at Google it is called bck-mcp', 'bck-mcp' ), $app['project'] );
@@ -280,14 +245,16 @@ class Admin_Google {
 		}
 		/* translators: %s: Google access scope, e.g. https://www.googleapis.com/auth/drive.file */
 		$scope_text = sprintf( esc_html__( '%s, only files it created itself', 'bck-mcp' ), '<code>' . esc_html( Google::SCOPE ) . '</code>' );
-		$h         .= '<details class="bck-tech"><summary>' . esc_html__( 'Technical details', 'bck-mcp' ) . '</summary><table class="bck-fields">'
+		$folder     = '' !== $s['folder_id'] ? '<code>' . esc_html( $s['folder_id'] ) . '</code>' : esc_html__( 'no folder yet', 'bck-mcp' );
+		return Ui::open( 'bck-tech', __( 'Technical details', 'bck-mcp' ) )
+			. '<table class="bck-fields">'
 			. '<tr><th>' . esc_html__( 'Google app', 'bck-mcp' ) . '</th><td>' . esc_html( $app_text ) . '</td></tr>'
 			. '<tr><th>' . esc_html__( 'Access', 'bck-mcp' ) . '</th><td>' . $scope_text . '</td></tr>'
 			. '<tr><th>' . esc_html__( 'Sign-in service', 'bck-mcp' ) . '</th><td>' . self::gateways_html() . '<span class="bck-hint">' . esc_html__( 'The bck-mcp Gateway holds the secret of the Google app, so the plugin does not have to ship it. The plugin asks there when it connects and when it renews the access: first one gateway and, if it does not answer, the other. The gateway stores nothing.', 'bck-mcp' ) . '</span></td></tr>'
 			. '<tr><th>' . esc_html__( 'Return address of this site', 'bck-mcp' ) . '</th><td><code>' . esc_html( Google::callback_url() ) . '</code></td></tr>'
-			. '<tr><th>' . esc_html__( 'Folder ID', 'bck-mcp' ) . '</th><td>' . ( '' !== $s['folder_id'] ? '<code>' . esc_html( $s['folder_id'] ) . '</code>' : esc_html__( 'no folder yet', 'bck-mcp' ) ) . '</td></tr>'
-			. '</table></details>';
-		return $h . Ui::close();
+			. '<tr><th>' . esc_html__( 'Folder ID', 'bck-mcp' ) . '</th><td>' . $folder . '<span class="bck-hint">' . esc_html__( 'You may move or rename the folder in Google Drive; the plugin finds it by this ID. In it there is one folder per week, named after the site and the day of its full backup.', 'bck-mcp' ) . '</span></td></tr>'
+			. '</table>'
+			. Ui::close();
 	}
 
 	/* ------------------------------------------------------------------ */

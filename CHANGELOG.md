@@ -2,6 +2,14 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.8 - 2026-11-26
+
+- Settings: one list instead of five status cards and six sections. Each row says what it is, what applies and what can be changed: Google Drive, Key, Schedule, Notifications, Updates, Hub.
+- Every change is made in a dialog with "Cancel" and "Save": the schedule (on or off, and the time), the address for notifications and the waiting time of updates. There is no "Save" on the page any more and no switch that acts at once. Switching the schedule off asks once more.
+- Notifications have a row of their own, with "Change" and "Send test mail".
+- The technical details of the Google connection moved to Diagnostics.
+- Backups on narrow screens: each backup is shown as a block, so "Download" no longer lies beyond the right edge.
+
 ## 0.8.7 - 2026-11-26
 
 - Styles: the button "Delete on the server" in the details of a backup and the line that folds the cron job open use the colours and the corner radius of the design system.
