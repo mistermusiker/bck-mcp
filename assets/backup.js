@@ -39,7 +39,10 @@
 			})
 			.then(function (j) {
 				if (!j || !j.success) {
-					throw new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					// The server said no and named the reason; told apart from "no answer came".
+					var refusal = new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					refusal.refused = true;
+					throw refusal;
 				}
 				return j.data;
 			});
@@ -263,7 +266,7 @@
 		var cancel = $('bck-job-cancel');
 		progress.hidden = false;
 		if (cancel) { cancel.hidden = false; }
-		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start, #bck-restore-open, #bck-restore-discard'), function (b) { b.disabled = true; });
+		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start, #bck-restore-open, #bck-restore-discard, #bck-restore-apply, #bck-restore-undo, #bck-restore-old-delete'), function (b) { b.disabled = true; });
 		var kill = $('bck-test-kill');
 		if (kill) { kill.disabled = false; }
 
@@ -677,6 +680,57 @@
 	}
 
 	/*
+	 * Restore, second part: put the prepared backup in. The dialog says what happens and asks
+	 * the two questions that are asked every time. The request can take a while, and when the
+	 * files of WordPress change under it, its answer may not arrive. Only a refusal that names
+	 * its reason leaves the dialog open; in every other case the page is loaded again and
+	 * shows what is there.
+	 */
+	function reloadSoon() {
+		setTimeout(function () { location.reload(); }, 8000);
+	}
+
+	function applyDialog() {
+		var tpl = $('bck-apply-template');
+		if (!tpl) {
+			return;
+		}
+		var d = window.bckDialog({
+			title: __('Put the backup in', 'bck-mcp'),
+			html: tpl.innerHTML,
+			wide: true,
+			sticky: true,
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{ text: _x('Put in now', 'restore', 'bck-mcp'), kind: 'danger', onClick: go }
+			]
+		});
+		function chosen(name) {
+			var el = d.overlay.querySelector('input[name="' + name + '"]:checked');
+			return el ? el.value : 'current';
+		}
+		function go(dlg, btn) {
+			var err = dlg.overlay.querySelector('#bck-apply-error');
+			err.textContent = '';
+			btn.disabled = true;
+			btn.textContent = __('Putting the backup in …', 'bck-mcp');
+			post('restore_apply', { settings: chosen('bck-apply-settings'), config: chosen('bck-apply-config') })
+				.then(function () { location.reload(); })
+				.catch(function (e) {
+					if (e && e.refused) {
+						btn.disabled = false;
+						btn.textContent = _x('Put in now', 'restore', 'bck-mcp');
+						err.textContent = e.message;
+						return;
+					}
+					// No answer: the request may still be at work. Never offer the button again.
+					err.textContent = __('No answer came back. The page loads again in a moment and shows what is there.', 'bck-mcp');
+					reloadSoon();
+				});
+		}
+	}
+
+	/*
 	 * "Back up now": the same dialog as on the page "All sites" of a hub. The daily backup is
 	 * the recommended choice; without a full backup there is nothing it could build on, so the
 	 * first backup is a full one.
@@ -856,6 +910,44 @@
 		}
 		if (t.id === 'bck-restore-open') {
 			restoreDialog();
+			return;
+		}
+		if (t.id === 'bck-restore-apply') {
+			applyDialog();
+			return;
+		}
+		if (t.id === 'bck-restore-undo') {
+			window.bckConfirm({
+				title: __('Undo putting the backup in', 'bck-mcp'),
+				message: __('The website becomes what it was right before the backup was put in. What has been added since then is lost. The backup then lies prepared next to the website again.', 'bck-mcp'),
+				confirmText: _x('Undo', 'button', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					t.disabled = true;
+					post('restore_undo')
+						.then(function () { location.reload(); })
+						.catch(function (e) {
+							if (e && e.refused) { t.disabled = false; fail(__('Undoing is not possible', 'bck-mcp'))(e); } else { reloadSoon(); }
+						});
+				}
+			});
+			return;
+		}
+		if (t.id === 'bck-restore-old-delete') {
+			window.bckConfirm({
+				title: __('Delete the old state', 'bck-mcp'),
+				message: t.getAttribute('data-confirm') || '',
+				confirmText: __('Delete', 'bck-mcp'),
+				confirmClass: 'danger',
+				onConfirm: function () {
+					t.disabled = true;
+					post('restore_old_delete')
+						.then(function () { location.reload(); })
+						.catch(function (e) {
+							if (e && e.refused) { t.disabled = false; fail(__('Deleting is not possible', 'bck-mcp'))(e); } else { reloadSoon(); }
+						});
+				}
+			});
 			return;
 		}
 		if (t.id === 'bck-restore-cancel') {

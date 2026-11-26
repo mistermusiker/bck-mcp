@@ -43,12 +43,15 @@ if ( ! function_exists( 'bck_mcp_uninstall_tree' ) ) {
 // Tables of a prepared restore: they lie next to the tables of the website, under a prefix that
 // carries a mark of this site's own table prefix (Restore_Job::prefix()).
 global $wpdb;
-$bck_mcp_prefix = 'bckr_' . substr( md5( (string) $wpdb->prefix ), 0, 4 ) . '_';
-$bck_mcp_tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $bck_mcp_prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+// The same goes for the state from before a backup that was put in (Restore_Switch::old_prefix()).
 $wpdb->query( 'SET foreign_key_checks = 0' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-foreach ( (array) $bck_mcp_tables as $bck_mcp_table ) {
-	if ( is_string( $bck_mcp_table ) && 0 === strpos( $bck_mcp_table, $bck_mcp_prefix ) ) {
-		$wpdb->query( 'DROP TABLE IF EXISTS `' . str_replace( '`', '``', $bck_mcp_table ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+foreach ( array( 'bckr_', 'bcko_' ) as $bck_mcp_start ) {
+	$bck_mcp_prefix = $bck_mcp_start . substr( md5( (string) $wpdb->prefix ), 0, 4 ) . '_';
+	$bck_mcp_tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $bck_mcp_prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( (array) $bck_mcp_tables as $bck_mcp_table ) {
+		if ( is_string( $bck_mcp_table ) && 0 === strpos( $bck_mcp_table, $bck_mcp_prefix ) ) {
+			$wpdb->query( 'DROP TABLE IF EXISTS `' . str_replace( '`', '``', $bck_mcp_table ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		}
 	}
 }
 $wpdb->query( 'SET foreign_key_checks = 1' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

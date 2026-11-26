@@ -77,6 +77,13 @@ class Restore_Job {
 	 */
 	private static $out_path = '';
 
+	/**
+	 * Mark of the running job in the names of constraints (six hex characters).
+	 *
+	 * @var string
+	 */
+	private static $salt = '000000';
+
 	/* ------------------------------------------------------------------ */
 	/* State, folders, choices                                             */
 	/* ------------------------------------------------------------------ */
@@ -294,8 +301,31 @@ class Restore_Job {
 	 * @throws \RuntimeException While a job runs, or when removing the files takes too long.
 	 */
 	public static function discard() {
+		Restore_Switch::lock();
+		try {
+			if ( ! Restore_Switch::recover() ) {
+				throw new \RuntimeException( __( 'An earlier try was cut off and could not be taken back completely. Nothing more is changed here.', 'bck-mcp' ) );
+			}
+			self::discard_locked();
+		} finally {
+			Restore_Switch::unlock();
+		}
+	}
+
+	/**
+	 * Discard what is prepared; the caller holds the lock of Restore_Switch, so no backup is
+	 * being put in or taken out at the same moment.
+	 *
+	 * @throws \RuntimeException While a job runs, or when removing the files takes too long.
+	 */
+	private static function discard_locked() {
 		if ( Engine::running() ) {
 			throw new \RuntimeException( __( 'A backup or check is already running. Please wait until it has finished.', 'bck-mcp' ) );
+		}
+		$state = self::state();
+		if ( Restore_Switch::old_exists() || ( $state && 'ready' !== $state['state'] ) ) {
+			// The folder also holds the state from before a backup that was put in.
+			throw new \RuntimeException( __( 'The state from before the last backup that was put in is still there. Delete it first, or undo putting that backup in.', 'bck-mcp' ) );
 		}
 		@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		@unlink( self::base_dir() . '/' . self::MARKER ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -337,8 +367,31 @@ class Restore_Job {
 	 * @throws \RuntimeException If it cannot start.
 	 */
 	public static function start( $id, $scope, $line ) {
+		Restore_Switch::lock();
+		try {
+			if ( ! Restore_Switch::recover() ) {
+				throw new \RuntimeException( __( 'An earlier try was cut off and could not be taken back completely. Nothing more is changed here.', 'bck-mcp' ) );
+			}
+			self::start_locked( $id, $scope, $line );
+		} finally {
+			Restore_Switch::unlock();
+		}
+	}
+
+	/**
+	 * Start preparing; the caller holds the lock of Restore_Switch.
+	 *
+	 * @param string $id    Id of the backup to put back.
+	 * @param string $scope all | db | files.
+	 * @param string $line  Key line.
+	 * @throws \RuntimeException If it cannot start.
+	 */
+	private static function start_locked( $id, $scope, $line ) {
 		if ( Engine::running() ) {
 			throw new \RuntimeException( __( 'A backup or check is already running.', 'bck-mcp' ) );
+		}
+		if ( Restore_Switch::old_exists() ) {
+			throw new \RuntimeException( __( 'The state from before the last backup that was put in is still there. Delete it first, or undo putting that backup in.', 'bck-mcp' ) );
 		}
 		if ( self::state() ) {
 			throw new \RuntimeException( __( 'A backup is already prepared. Discard it first.', 'bck-mcp' ) );
@@ -818,9 +871,12 @@ class Restore_Job {
 			$sql = (string) preg_replace_callback(
 				'/\bCONSTRAINT `((?:[^`]|``)+)` (FOREIGN KEY|CHECK)\b/',
 				function ( $m ) {
-					$c = self::prefix() . str_replace( '``', '`', $m[1] );
+					// The name without what an earlier restore put in front, then a mark of this
+					// run: the tables of the website may already carry names of an earlier one.
+					$c = (string) preg_replace( '/^' . self::PREFIX . '[0-9a-f]{4}_(?:[0-9a-f]{6}_)?/', '', str_replace( '``', '`', $m[1] ) );
+					$c = self::prefix() . self::$salt . '_' . $c;
 					if ( strlen( $c ) > 64 ) {
-						$c = self::prefix() . md5( $c );
+						$c = self::prefix() . self::$salt . '_' . md5( $c );
 					}
 					return 'CONSTRAINT ' . Backup_Job::ident( $c ) . ' ' . $m[2];
 				},
@@ -891,9 +947,10 @@ class Restore_Job {
 			$d['seen'] = $seen;
 		}
 
-		$name = Backup_Job::FILES['database'];
-		$file = $it['dir'] . '/' . $name;
-		$from = (string) $job['dbinfo']['prefix'];
+		$name       = Backup_Job::FILES['database'];
+		$file       = $it['dir'] . '/' . $name;
+		$from       = (string) $job['dbinfo']['prefix'];
+		self::$salt = substr( md5( (string) $job['started'] . '|' . (string) $job['target'] ), 0, 6 );
 		if ( null === $d['r'] ) {
 			$dk     = self::data_key( $it );
 			$d['r'] = Crypt_File::reader( $file, $dk, $it['id'] . '/' . $name );
@@ -1319,6 +1376,7 @@ class Restore_Job {
 				'base'      => (string) $job['base'],
 				'scope'     => (string) $job['scope'],
 				'prefix'    => self::prefix(),
+				'from_prefix' => is_array( $job['dbinfo'] ) ? (string) $job['dbinfo']['prefix'] : '',
 				'tables'    => (int) $job['res']['tables'],
 				'sql_bytes' => (int) $job['res']['sql_bytes'],
 				'files'     => (int) $job['res']['files'],

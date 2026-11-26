@@ -136,6 +136,10 @@ class Engine {
 		if ( self::running() ) {
 			throw new \RuntimeException( __( 'A backup or check is already running. Please wait until it has finished.', 'bck-mcp' ) );
 		}
+		if ( Restore_Switch::busy() ) {
+			// A backup is being put in or taken out: files and tables are changing places.
+			throw new \RuntimeException( __( 'A backup is being put in or taken out right now. Please wait a moment and load the page again.', 'bck-mcp' ) );
+		}
 		$job = array_merge(
 			$job,
 			array(

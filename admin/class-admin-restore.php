@@ -10,9 +10,9 @@
  * Drive is asked by Upload_Job::check. The rescue page and the emergency sheet are handed out
  * by Admin_Rescue.
  *
- * Section "Put a backup back" is the first part of the restore: Restore_Job fetches a backup,
- * checks it and puts its files and its database next to the website. The website itself is not
- * changed yet.
+ * Section "Put a backup in" is the restore: Restore_Job fetches a backup, checks it and puts
+ * its files and its database next to the website; Restore_Switch then makes the two change
+ * places, undoes that, or deletes the state from before.
  *
  * @package BCK_MCP
  */
@@ -34,7 +34,7 @@ class Admin_Restore {
 	 * Hooks (the page itself is registered by Admin::menu).
 	 */
 	public static function init() {
-		foreach ( array( 'restore_start', 'restore_discard' ) as $a ) {
+		foreach ( array( 'restore_start', 'restore_discard', 'restore_apply', 'restore_undo', 'restore_old_delete' ) as $a ) {
 			add_action( 'wp_ajax_bck_mcp_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
 	}
@@ -86,6 +86,46 @@ class Admin_Restore {
 	}
 
 	/**
+	 * Put the prepared backup in. The two choices of the dialog come along.
+	 */
+	public static function ajax_restore_apply() {
+		self::answer(
+			function () {
+				// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked in answer().
+				$settings = isset( $_POST['settings'] ) ? sanitize_key( wp_unslash( $_POST['settings'] ) ) : 'current';
+				$config   = isset( $_POST['config'] ) ? sanitize_key( wp_unslash( $_POST['config'] ) ) : 'current';
+				// phpcs:enable
+				Restore_Switch::apply( 'backup' !== $settings, 'backup' !== $config );
+				return array( 'ok' => true );
+			}
+		);
+	}
+
+	/**
+	 * Undo putting the backup in.
+	 */
+	public static function ajax_restore_undo() {
+		self::answer(
+			function () {
+				Restore_Switch::undo();
+				return array( 'ok' => true );
+			}
+		);
+	}
+
+	/**
+	 * Delete the state from before the backup was put in.
+	 */
+	public static function ajax_restore_old_delete() {
+		self::answer(
+			function () {
+				Restore_Switch::delete_old();
+				return array( 'ok' => true );
+			}
+		);
+	}
+
+	/**
 	 * Names of the three scopes.
 	 *
 	 * @return array scope => name.
@@ -120,6 +160,34 @@ class Admin_Restore {
 		$mine    = isset( $job['type'] ) && 'restore' === $job['type'];
 		$running = 'running' === $job['status'];
 		$state   = Restore_Job::state();
+		$title   = __( 'Put a backup in', 'bck-mcp' );
+		$lead    = __( 'A backup is put in in two steps. First it is fetched, checked and unpacked next to the website, which stays as it is. Then you put it in. The state from before stays until you delete it.', 'bck-mcp' );
+		$box     = Ui::open( 'bck-restore-run', $title ) . Ui::lead( $lead );
+		if ( Restore_Switch::busy() ) {
+			return $box . Ui::rows( Ui::row( __( 'Backup', 'bck-mcp' ), '<p class="bck-progress">' . esc_html__( 'A backup is being put in or taken out right now. Please wait a moment and load the page again.', 'bck-mcp' ) . '</p>' ) ) . Ui::close();
+		}
+		if ( ! Restore_Switch::settle() ) {
+			return $box . Ui::rows( Ui::row( __( 'Backup', 'bck-mcp' ), '<p class="bck-alert">' . esc_html__( 'Putting a backup in, or undoing that, was cut off and could not be taken back completely. Nothing more is changed here. Load the page again; if this notice stays, please ask for help before you change anything.', 'bck-mcp' ) . '</p>' ) ) . Ui::close();
+		}
+		$state = Restore_Job::state();
+		if ( $state && 'deleting' === $state['state'] ) {
+			return $box . Ui::rows(
+				Ui::row(
+					__( 'Old state', 'bck-mcp' ),
+					esc_html__( 'The old state from before the backup was put in is partly deleted. Please finish deleting it.', 'bck-mcp' ),
+					'<button type="button" class="button bck-button-danger" id="bck-restore-old-delete" data-confirm="' . esc_attr__( 'Delete the old state from before the backup was put in? After that, putting the backup in can no longer be undone.', 'bck-mcp' ) . '"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Delete', 'bck-mcp' ) . '</button>'
+				)
+			) . Ui::close();
+		}
+		if ( Restore_Switch::old_exists() ) {
+			return $box . Ui::rows( self::switched_rows( $state, $running ) ) . Ui::close();
+		}
+		if ( $state && 'ready' !== $state['state'] ) {
+			// The note says "put in", but no old state is there: it was undone and the request
+			// ended before the note was corrected.
+			$state['state'] = 'ready';
+			update_option( Restore_Job::OPTION, $state, false );
+		}
 		$choices = Restore_Job::choices();
 		$actions = '';
 
@@ -172,7 +240,9 @@ class Admin_Restore {
 					human_time_diff( 0, max( 1, (int) $state['duration'] ) )
 				)
 			) . '</span>';
-			$actions = '<button type="button" class="button bck-button-danger" id="bck-restore-discard"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>';
+			$actions = '<button type="button" class="button bck-button-danger" id="bck-restore-discard"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>'
+				. '<button type="button" class="button button-primary" id="bck-restore-apply"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Put the backup in', 'bck-mcp' ) . '</button>';
+			$html   .= self::apply_template( $state, $scope );
 		} else {
 			$html = '';
 			$left = ! $running && Restore_Job::leftovers();
@@ -199,11 +269,101 @@ class Admin_Restore {
 				. '<button type="button" class="button button-primary" id="bck-restore-open"' . ( $choices && ! $running ? '' : ' disabled' ) . '>' . esc_html__( 'Prepare a backup', 'bck-mcp' ) . '</button>';
 		}
 
-		return Ui::open( 'bck-restore-run', __( 'Put a backup back', 'bck-mcp' ) )
-			. Ui::lead( __( 'First part: the chosen backup is fetched, checked and unpacked next to the website. The website itself is not changed yet; switching over to the unpacked state comes with a later version.', 'bck-mcp' ) )
+		return $box
 			. Ui::rows( Ui::row( __( 'Prepared backup', 'bck-mcp' ), $html, $actions ) )
 			. Ui::close()
 			. self::run_template( $choices );
+	}
+
+	/**
+	 * Rows while a backup is in and the state from before still lies there: what is in, the
+	 * way back, and the old state with the space it takes.
+	 *
+	 * @param array|null $state   State of the restore (may be missing after a request that ended early).
+	 * @param bool       $running A job is running.
+	 * @return string HTML.
+	 */
+	private static function switched_rows( $state, $running ) {
+		$off  = $running ? ' disabled' : '';
+		$what = Ui::chip( 'ok', _x( 'put in', 'restore', 'bck-mcp' ) );
+		if ( $state && isset( $state['target'], $state['scope'] ) ) {
+			$scopes = self::scopes();
+			$scope  = isset( $scopes[ $state['scope'] ] ) ? $scopes[ $state['scope'] ] : (string) $state['scope'];
+			/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything */
+			$what .= ' <strong>' . esc_html( sprintf( __( '%1$s, scope: %2$s', 'bck-mcp' ), self::backup_name( (string) $state['target'] ), $scope ) ) . '</strong>';
+			if ( ! empty( $state['switched'] ) ) {
+				/* translators: %s: date and time */
+				$what .= '<span class="bck-sub">' . esc_html( sprintf( __( 'Put in on %s.', 'bck-mcp' ), Ui::date_time( (int) $state['switched'] ) ) ) . '</span>';
+			}
+		}
+		$bytes = Restore_Switch::old_bytes( $state );
+		$old   = $bytes > 0
+			/* translators: %s: size, e.g. 2.2 GB */
+			? sprintf( __( 'The old state from before the backup was put in takes %s of space.', 'bck-mcp' ), Selftest::size( $bytes ) )
+			: __( 'The old state from before the backup was put in still takes space.', 'bck-mcp' );
+		$ask   = $bytes > 0
+			/* translators: %s: size, e.g. 2.2 GB */
+			? sprintf( __( 'The old state from before the backup was put in takes %s of space. Delete it? After that, putting the backup in can no longer be undone.', 'bck-mcp' ), Selftest::size( $bytes ) )
+			: __( 'Delete the old state from before the backup was put in? After that, putting the backup in can no longer be undone.', 'bck-mcp' );
+		return Ui::row( __( 'Backup that is in', 'bck-mcp' ), $what )
+			. Ui::row(
+				__( 'Undo putting the backup in', 'bck-mcp' ),
+				esc_html__( 'Back to the state before: the website becomes what it was right before the backup was put in. What has been added since then is lost.', 'bck-mcp' ),
+				'<button type="button" class="button" id="bck-restore-undo"' . $off . '>' . esc_html__( 'Undo', 'bck-mcp' ) . '</button>'
+			)
+			. Ui::row(
+				__( 'Old state', 'bck-mcp' ),
+				esc_html( $old ),
+				'<button type="button" class="button bck-button-danger" id="bck-restore-old-delete" data-confirm="' . esc_attr( $ask ) . '"' . $off . '>' . esc_html__( 'Delete', 'bck-mcp' ) . '</button>'
+			);
+	}
+
+	/**
+	 * One choice of the dialog "Put the backup in".
+	 *
+	 * @param string $name    Name of the radio group.
+	 * @param string $value   Value.
+	 * @param bool   $checked Chosen at first.
+	 * @param string $label   Label.
+	 * @param string $text    Line below the label.
+	 * @param bool   $off     Cannot be chosen.
+	 * @return string HTML.
+	 */
+	private static function choice( $name, $value, $checked, $label, $text, $off = false ) {
+		return '<label class="bck-hub-opt"><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $checked ? ' checked' : '' ) . ( $off ? ' disabled' : '' ) . '>'
+			. '<span class="bck-hub-opt-text"><span><strong>' . esc_html( $label ) . '</strong>' . ( $checked ? ' ' . esc_html__( '(recommended)', 'bck-mcp' ) : '' ) . '</span><small>' . esc_html( $text ) . '</small></span></label>';
+	}
+
+	/**
+	 * Form of the dialog "Put the backup in": what happens, and the two questions that are asked
+	 * every time (the settings of bck-mcp, wp-config.php).
+	 *
+	 * @param array  $state State of the restore.
+	 * @param string $scope Name of the scope.
+	 * @return string HTML.
+	 */
+	private static function apply_template( $state, $scope ) {
+		$h = '<template id="bck-apply-template"><p>' . esc_html(
+			sprintf(
+				/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything */
+				__( 'The website is set to the backup of %1$s (scope: %2$s). For a few seconds, visitors see a maintenance notice.', 'bck-mcp' ),
+				self::backup_name( (string) $state['target'] ),
+				$scope
+			)
+		) . '</p><p>' . esc_html__( 'The state from before stays next to the website until you delete it. Until then you can undo putting the backup in.', 'bck-mcp' ) . '</p>';
+		if ( 'files' !== $state['scope'] ) {
+			$h .= '<p class="bck-dialog-row">' . esc_html__( 'Settings of bck-mcp (key, Google connection, hub, schedule)', 'bck-mcp' ) . '</p>'
+				. self::choice( 'bck-apply-settings', 'current', true, __( 'Keep those of today', 'bck-mcp' ), __( 'bck-mcp goes on backing up without a new setup.', 'bck-mcp' ) )
+				. ( isset( $state['carried'] ) && 'current' === $state['carried']
+					? self::choice( 'bck-apply-settings', 'backup', false, __( 'Take those of the backup', 'bck-mcp' ), __( 'No longer possible for this prepared backup: an earlier try already replaced them. Discard it and prepare it again.', 'bck-mcp' ), true )
+					: self::choice( 'bck-apply-settings', 'backup', false, __( 'Take those of the backup', 'bck-mcp' ), __( 'As on the day of the backup. A key changed since then or a new Google connection would be lost.', 'bck-mcp' ) ) );
+		}
+		if ( 'db' !== $state['scope'] ) {
+			$h .= '<p class="bck-dialog-row">' . esc_html__( 'wp-config.php (access data of the database)', 'bck-mcp' ) . '</p>'
+				. self::choice( 'bck-apply-config', 'current', true, __( 'Keep the one of today', 'bck-mcp' ), __( 'The website stays connected to its database. The file of the backup stays in the working folder.', 'bck-mcp' ) )
+				. self::choice( 'bck-apply-config', 'backup', false, __( 'Take the one of the backup', 'bck-mcp' ), __( 'If the access data changed since the backup, the website no longer reaches its database.', 'bck-mcp' ) );
+		}
+		return $h . '<div class="bck-dialog-error" id="bck-apply-error"></div></template>';
 	}
 
 	/**
@@ -310,7 +470,7 @@ class Admin_Restore {
 				'<a class="button" href="' . esc_url( Admin_Rescue::sheet_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Emergency sheet', 'bck-mcp' ) . '</a>'
 			);
 		return Ui::open( 'bck-rescue-card', __( 'What you need when the website fails', 'bck-mcp' ) )
-			. Ui::lead( __( 'The rescue page gives you the files and the database of a backup. Putting them back into a running website is still done by hand.', 'bck-mcp' ) )
+			. Ui::lead( __( 'The rescue page gives you the files and the database of a backup on your own computer. It is for the day this website no longer runs at all. As long as it runs, you put a backup in further down.', 'bck-mcp' ) )
 			. Ui::rows( $rows )
 			. Ui::close();
 	}

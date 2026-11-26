@@ -2,6 +2,15 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.1 - 2026-11-26
+
+- Restore, second part: a prepared backup can be put in. "Put the backup in" makes the unpacked files and the website's files change places, and the tables of the backup and the website's tables as well. For a few seconds, visitors see a maintenance notice.
+- The dialog asks two things every time: whether the settings of bck-mcp (key, Google connection, hub, schedule) stay as they are today or come from the backup, and the same for wp-config.php. Keeping those of today is the choice made in advance.
+- The state from before stays until you delete it. Until then "Undo putting the backup in" brings the website back to what it was right before; the row "Old state" says how much space it takes and deletes it.
+- What never moves: the working folder with the backups, cache and backup folders of other plugins, bck-mcp itself, another WordPress in a sub-folder, symbolic links.
+- Safety: only one such action runs at a time. The planned moves are written down before the first one; if a request ends in the middle, the next page view finishes it or takes it back.
+- The section and its texts now say "put in" throughout (German: einspielen).
+
 ## 0.9.0 - 2026-11-26
 
 - Restore, first part: the page Restore has a section "Put a backup back". "Prepare a backup" asks for the backup, the scope (everything, database only, files only) and the key line. The backup is fetched from Google Drive where it is no longer on the server, every file is checked against its checksum, the files are unpacked into the working folder and the database is put into tables of its own prefix. The website itself is not changed: switching over to the unpacked state comes with a later version.
