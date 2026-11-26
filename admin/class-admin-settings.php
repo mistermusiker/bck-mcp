@@ -133,14 +133,25 @@ class Admin_Settings {
 		if ( ! ( count( $keys ) > 1 || ( $keys && 'active' !== $keys[0]['state'] ) ) ) {
 			return '';
 		}
-		$old = 0;
+		// The active key stands in the row itself. As long as only older keys come on top, the
+		// table lists just those; with a key that waits for its check it lists all of them.
+		$old     = array();
+		$pending = false;
 		foreach ( $keys as $k ) {
 			if ( 'old' === $k['state'] ) {
-				++$old;
+				$old[] = $k;
+			} elseif ( 'active' !== $k['state'] ) {
+				$pending = true;
 			}
 		}
-		/* translators: %s: number of older keys */
-		$label = $old ? sprintf( _n( '%s older key', '%s older keys', $old, 'bck-mcp' ), number_format_i18n( $old ) ) : __( 'All keys', 'bck-mcp' );
+		if ( $old && ! $pending ) {
+			$n = count( $old );
+			/* translators: %s: number of older keys */
+			$label = sprintf( _n( '%s older key', '%s older keys', $n, 'bck-mcp' ), number_format_i18n( $n ) );
+			$keys  = $old;
+		} else {
+			$label = __( 'All keys', 'bck-mcp' );
+		}
 		return '<details class="bck-more"><summary>' . esc_html( $label ) . '</summary>' . Admin_Backup::keys_html( $keys ) . '</details>';
 	}
 
@@ -232,6 +243,8 @@ class Admin_Settings {
 		$c    = Crontab::settings();
 		$last = Probes::last_tick( 'cron' );
 		$body = '';
+		// The summary only offers to set one up while none is there.
+		$summary = __( 'Cron job on the server', 'bck-mcp' );
 		if ( ! empty( $p['present'] ) || $last > time() - DAY_IN_SECONDS ) {
 			$text = ! empty( $p['present'] ) ? __( 'A cron job is set up on this server.', 'bck-mcp' ) : __( 'A cron job calls this website.', 'bck-mcp' );
 			if ( $last ) {
@@ -250,8 +263,9 @@ class Admin_Settings {
 		} elseif ( Probes::woken_by_hub() ) {
 			$body .= '<p>' . esc_html__( 'The hub calls this website every 5 minutes. A cron job of its own is not needed.', 'bck-mcp' ) . '</p>';
 		} else {
+			$summary = __( 'Set up a cron job on the server', 'bck-mcp' );
 			/* translators: %s: minutes between two calls, e.g. 5 */
-			$body .= '<p>' . esc_html( sprintf( __( 'WordPress starts the backup only when someone opens the website. A cron job on the server opens it every %s minutes. Then the backup starts on time.', 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) ) ) . '</p>';
+			$body   .= '<p>' . esc_html( sprintf( __( 'WordPress starts the backup only when someone opens the website. A cron job on the server opens it every %s minutes. Then the backup starts on time.', 'bck-mcp' ), number_format_i18n( Crontab::EVERY ) ) ) . '</p>';
 			if ( ! empty( $p['ok'] ) ) {
 				$body .= '<div class="bck-fold-self"><p>' . esc_html__( 'The plugin can add the cron job on this server itself.', 'bck-mcp' ) . '</p>'
 					. '<button type="button" class="button button-primary" id="bck-cron-install">' . esc_html__( 'Set up cron job', 'bck-mcp' ) . '</button></div>'
@@ -279,7 +293,7 @@ class Admin_Settings {
 		if ( '' !== (string) $c['error'] ) {
 			$body .= '<p class="bck-alert">' . esc_html( $c['error'] ) . '</p>';
 		}
-		return '<details class="bck-fold" id="bck-cron"><summary>' . esc_html__( 'Set up a cron job on the server', 'bck-mcp' ) . '</summary><div class="bck-fold-box">' . $body . '</div></details>';
+		return '<details class="bck-fold" id="bck-cron"><summary>' . esc_html( $summary ) . '</summary><div class="bck-fold-box">' . $body . '</div></details>';
 	}
 
 	/**

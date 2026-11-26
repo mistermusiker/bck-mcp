@@ -458,10 +458,72 @@ class Admin {
 	}
 
 	/**
-	 * The page "Diagnostics".
+	 * Which tab of the page "Diagnostics" is shown: the tests (default) or the log.
+	 *
+	 * @return string tests | log.
+	 */
+	private static function tab() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only chooses which part of the page is shown.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		return 'log' === $tab ? 'log' : 'tests';
+	}
+
+	/**
+	 * Address of a tab of the page "Diagnostics".
+	 *
+	 * @param string $tab tests | log.
+	 * @return string
+	 */
+	public static function tab_url( $tab ) {
+		return 'log' === $tab ? add_query_arg( 'tab', 'log', self::url( self::SLUG ) ) : self::url( self::SLUG );
+	}
+
+	/**
+	 * Head of the page "Diagnostics": title, notices and the two tabs. Each tab is a page of its
+	 * own address, so a link or a reload lands on the same view.
+	 *
+	 * @param string $tab Tab shown.
+	 * @return string HTML.
+	 */
+	private static function head( $tab ) {
+		$tabs = array(
+			'tests' => __( 'Tests', 'bck-mcp' ),
+			'log'   => _x( 'Log', 'tab', 'bck-mcp' ),
+		);
+		$nav  = '<nav class="bck-tabs" aria-label="' . esc_attr__( 'Parts of this page', 'bck-mcp' ) . '">';
+		foreach ( $tabs as $key => $label ) {
+			$nav .= '<a class="bck-tab' . ( $key === $tab ? ' is-active' : '' ) . '" href="' . esc_url( self::tab_url( $key ) ) . '"' . ( $key === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		}
+		$nav .= '</nav>';
+		return Ui::title( __( 'Diagnostics', 'bck-mcp' ), __( 'For checking and for support: the tests of the server and of the connection to Google Drive, and the log of what happened. You do not need this page day to day.', 'bck-mcp' ) )
+			. self::notices()
+			. $nav;
+	}
+
+	/**
+	 * Tab "Log" of the page "Diagnostics": the recent runs, who called the site for the schedule
+	 * and the technical details of the Google connection.
+	 */
+	private static function render_log() {
+		echo '<div class="wrap bck-wrap">';
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		echo self::head( 'log' );
+		echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . Admin_Backup::runs_html() . Ui::close();
+		echo self::calls_section();
+		echo Admin_Google::tech_section();
+		// phpcs:enable
+		echo '</div>';
+	}
+
+	/**
+	 * The page "Diagnostics" with its tabs "Tests" and "Log".
 	 */
 	public static function render() {
 		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		if ( 'log' === self::tab() ) {
+			self::render_log();
 			return;
 		}
 		$g         = Google::settings();
@@ -526,8 +588,7 @@ class Admin {
 		<div class="wrap bck-wrap">
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-			echo Ui::title( __( 'Diagnostics', 'bck-mcp' ), __( 'Tests of the server and of the connection to Google Drive, for the setup and for support. You do not need them day to day: every backup is checked anyway when it is uploaded. Test files are only created in the protected working folder and are deleted afterwards.', 'bck-mcp' ) );
-			echo self::notices();
+			echo self::head( 'tests' );
 			echo Ui::stats_row( $stats );
 			echo Ui::open( 'bck-tests', __( 'Tests', 'bck-mcp' ), '<button type="button" class="button" id="bck-report">' . esc_html__( 'Copy report', 'bck-mcp' ) . '</button><button type="button" class="button button-primary" id="bck-run-all">' . esc_html__( 'Run all quick tests', 'bck-mcp' ) . '</button>' );
 			echo Ui::lead( __( 'One row per test with the last result. The details open below the name; tests marked "Check" or "Problem" are shown open. "Run all quick tests" runs Environment, Packing and encryption, Loopback, Plugin cron job and the Test upload one after the other, about one minute in total. CPU time limit and Large upload test are started one by one: they take longer or load the server. "Copy report" sums up all results as text, for example for a bug report.', 'bck-mcp' ) );
@@ -540,9 +601,6 @@ class Admin {
 			<textarea id="bck-report-text" rows="12" readonly hidden></textarea>
 			<?php
 			echo Ui::close();
-			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . Admin_Backup::runs_html() . Ui::close();
-			echo self::calls_section();
-			echo Admin_Google::tech_section();
 			// phpcs:enable
 			?>
 			<p class="bck-foot">

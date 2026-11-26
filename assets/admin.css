@@ -59,6 +59,14 @@
 .bck-title p { margin: 0; font-size: 15px; color: var(--bck-ink-soft); max-width: 760px; }
 .bck-title .bck-title-meta { margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
 
+/* Tabs of the page Diagnostics: two views of one page, each with its own address. */
+.bck-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--bck-hairline); }
+.bck-wrap .bck-tab { margin-bottom: -1px; padding: 10px 16px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; color: var(--bck-ink-soft); text-decoration: none; }
+.bck-wrap .bck-tab:hover { color: var(--bck-ink); }
+.bck-wrap .bck-tab.is-active { color: var(--bck-ink); border-bottom-color: var(--bck-admin-blue); }
+.bck-wrap .bck-tab:focus { box-shadow: none; }
+.bck-wrap .bck-tab:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: -2px; border-radius: 4px; }
+
 /* Status cards: symbol and name on top, the value large below, then the detail line.
    Each card takes two rows of the grid and shares them with its neighbours (subgrid), so all
    values of a row start on one line, even when a name needs two lines. The row chooses its
@@ -255,6 +263,14 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-table .bck-more .bck-table tr > :last-child { padding-right: 12px; }
 .bck-table .bck-more .bck-table tr:last-child > * { border-bottom: 0; }
 .bck-table tbody tr:hover .bck-more .bck-table tr > * { background: var(--bck-paper); }
+
+/* Result of opening a backup as a test: per backup a head row and one row per fact, so that
+   nothing runs out of the narrow value column. */
+.bck-verify tbody th { width: 1%; white-space: nowrap; }
+.bck-verify tbody th.bck-verify-head { width: auto; white-space: normal; background: var(--bck-sunken); }
+.bck-verify-head > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.bck-wrap .bck-verify-head code { background: none; padding: 0; font-weight: 600; }
+.bck-verify tbody:last-child tr:last-child > * { border-bottom: 0; }
 
 /* Notices with a button (setup not finished, new key from the hub) */
 .bck-wrap > .bck-notice-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 8px; padding-bottom: 8px; }
@@ -541,6 +557,8 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 	.bck-backups thead { display: none; }
 	.bck-backups, .bck-backups tbody, .bck-backups td { display: block; width: auto; }
 	.bck-backups tr.bck-group-head, .bck-backups tr.bck-backup-detail { display: block; }
+	.bck-table.bck-backups tr.bck-group-head > td { white-space: normal; }
+	.bck-backups .bck-group-sub { display: block; margin: 2px 0 0 24px; }
 	.bck-backups tr.bck-backup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px var(--bck-pad); border-bottom: 1px solid var(--bck-hairline); }
 	.bck-table.bck-backups tr.bck-backup-row > td { padding: 0; border-bottom: 0; white-space: normal; }
 	.bck-table.bck-backups tr.bck-backup-row > td:first-child, .bck-table.bck-backups tr.bck-backup-row > td.bck-row-actions { flex: 1 0 100%; text-align: left; }

@@ -908,7 +908,9 @@ class Admin_Backup {
 		if ( ! is_array( $r ) || empty( $r['items'] ) ) {
 			return '<p class="bck-empty">' . esc_html__( 'No backup opened as a test yet.', 'bck-mcp' ) . '</p>';
 		}
-		$h = '<thead><tr><th>' . esc_html_x( 'Backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Encrypted files', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Database', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Files in the backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Result', 'column', 'bck-mcp' ) . '</th></tr></thead><tbody>';
+		// Per backup a head row and one row per fact: the result sits in the narrow value column
+		// of a row, where a table with five columns would run out of the box.
+		$h = '';
 		foreach ( $r['items'] as $it ) {
 			if ( $it['bad_parts'] ) {
 				/* translators: %s: list of file names */
@@ -941,11 +943,16 @@ class Admin_Backup {
 				$files .= '; ' . $marked;
 			}
 			$state = $it['ok'] ? 'ok' : 'bad';
-			$h    .= '<tr><td><code>' . esc_html( $it['id'] ) . '</code></td><td>' . esc_html( $parts ) . '</td><td>' . esc_html( $db ) . '</td><td>' . esc_html( $files ) . '</td><td>' . self::chip( $state, Ui::state_label( $state ) ) . '</td></tr>';
+			$h    .= '<tbody>'
+				. '<tr><th colspan="2" scope="rowgroup" class="bck-verify-head"><span><code>' . esc_html( $it['id'] ) . '</code>' . self::chip( $state, Ui::state_label( $state ) ) . '</span></th></tr>'
+				. '<tr><th scope="row">' . esc_html_x( 'Encrypted files', 'column', 'bck-mcp' ) . '</th><td>' . esc_html( $parts ) . '</td></tr>'
+				. '<tr><th scope="row">' . esc_html_x( 'Database', 'column', 'bck-mcp' ) . '</th><td>' . esc_html( $db ) . '</td></tr>'
+				. '<tr><th scope="row">' . esc_html_x( 'Files in the backup', 'column', 'bck-mcp' ) . '</th><td>' . esc_html( $files ) . '</td></tr>'
+				. '</tbody>';
 		}
 		/* translators: 1: date and time of the test, 2: duration */
 		$foot = sprintf( __( 'Test run on %1$s, took %2$s.', 'bck-mcp' ), self::when( $r['time'] ), Selftest::secs( (float) $r['duration'] ) );
-		return Ui::table( $h . '</tbody>' ) . '<p class="bck-time">' . esc_html( $foot ) . '</p>';
+		return Ui::table( $h, 'bck-verify' ) . '<p class="bck-time">' . esc_html( $foot ) . '</p>';
 	}
 
 

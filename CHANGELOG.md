@@ -2,6 +2,14 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.9 - 2026-11-26
+
+- Diagnostics has two tabs: "Tests" with the tests as before, and "Log" with the recent runs, the calls for the schedule and the technical details of the Google connection.
+- Fixed: on the page Restore, the details of "Open a backup as a test" ran out of their box on the right. Each backup now has a block of its own with one row per fact.
+- Settings, Key: the fold-out "1 older key" lists only the older keys; the active one stands in the row above.
+- Settings, Schedule: the fold-out is called "Cron job on the server" once a cron job calls the website, and "Set up a cron job on the server" only while none does.
+- Backups on narrow screens: the line of a week wraps instead of being cut off.
+
 ## 0.8.8 - 2026-11-26
 
 - Settings: one list instead of five status cards and six sections. Each row says what it is, what applies and what can be changed: Google Drive, Key, Schedule, Notifications, Updates, Hub.
