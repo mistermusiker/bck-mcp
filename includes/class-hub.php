@@ -1059,12 +1059,20 @@ class Hub {
 	private static function newest_in_drive( $folder ) {
 		$weeks = array();
 		foreach ( Google::list_folder( $folder ) as $f ) {
-			if ( self::is_folder( $f ) && 0 === strpos( (string) $f['name'], 'week-' ) ) {
+			if ( self::is_folder( $f ) && '' !== Upload_Job::week_day( (string) $f['name'] ) ) {
 				$weeks[] = $f;
 			}
 		}
+		// Newest week first, by the day in the name (example.com-week-2026-11-22, before 0.8.2
+		// week-2026-11-22), so old and new names sort together.
+		usort(
+			$weeks,
+			function ( $a, $b ) {
+				return strcmp( Upload_Job::week_day( (string) $b['name'] ), Upload_Job::week_day( (string) $a['name'] ) );
+			}
+		);
 		$looked = 0;
-		foreach ( array_slice( self::newest_first( $weeks ), 0, 2 ) as $w ) {
+		foreach ( array_slice( $weeks, 0, 2 ) as $w ) {
 			$items = array_filter( Google::list_folder( (string) $w['id'] ), array( __CLASS__, 'is_folder' ) );
 			foreach ( self::newest_first( $items ) as $b ) {
 				if ( $looked >= 4 ) {

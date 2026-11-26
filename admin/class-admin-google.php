@@ -251,7 +251,7 @@ class Admin_Google {
 			if ( '' !== $s['folder_id'] ) {
 				$link = '<a href="' . esc_url( Google::folder_url( $s['folder_id'] ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( Google::ROOT_NAME . '/' . $s['folder_name'] ) . '</a>';
 				/* translators: %s: link to the folder in Google Drive, e.g. bck-mcp/example.com */
-				$h .= Ui::status_item( $folder, sprintf( esc_html__( '%s, with one folder per week (week-…) that holds the full backup and its daily backups. You may move or rename the folder in Google Drive; the plugin finds it by its ID.', 'bck-mcp' ), $link ) );
+				$h .= Ui::status_item( $folder, sprintf( esc_html__( '%s, with one folder per week (named after the site and the day of its full backup) that holds the full backup and its daily backups. You may move or rename the folder in Google Drive; the plugin finds it by its ID.', 'bck-mcp' ), $link ) );
 			} else {
 				/* translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com */
 				$h .= Ui::status_item( $folder, esc_html( sprintf( __( 'Created on the first upload: %s.', 'bck-mcp' ), Google::ROOT_NAME . '/' . Google::default_folder_name() ) ) );

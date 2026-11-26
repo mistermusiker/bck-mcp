@@ -2,6 +2,12 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.2 - 2026-11-26
+
+- Week folders in Google Drive are named after the website first: `example.com-week-2026-11-29`, so the ZIP file downloaded from Google Drive starts with the website. The hub sorts week folders by the day in their name, so old names (`week-2026-11-24`) and new names sort together. It applies from the next full backup on; daily backups of the running week still go into the folder of their full backup.
+- Rescue page and settings say how week folders are named.
+- 0.8.1 was built but not released; its name `week-2026-11-29-example.com` was never used.
+
 ## 0.8.1 - 2026-11-26
 
 - Rescue page: a backup is known by its website and its name. Backup names hold only date, time and kind, so two websites can have backups with the same name; a daily backup is now saved only together with the full backup of its own website, never with a full backup of the same name from another website. Files of two websites that lie in folders of the same name are refused with a note to add one website at a time. With backups of several websites, each website gets a heading, and the line above "Save" names the website.
