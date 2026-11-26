@@ -277,7 +277,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 /* Fold-out below a sentence: closed it is one blue line, open it shows a sunken box. */
 .bck-start-line { font-size: 15px; color: var(--bck-ink); }
 .bck-start-line strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.bck-fold > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--bck-admin-blue); list-style: none; border-radius: 3px; }
+.bck-fold > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--bck-admin-blue); list-style: none; border-radius: 4px; }
 .bck-fold > summary::-webkit-details-marker { display: none; }
 .bck-fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
 .bck-fold[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
@@ -319,7 +319,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-backup-detail .bck-hub-facts { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .bck-backup-detail .bck-actions, .bck-backup-detail .bck-warn { margin-top: 12px; }
 .bck-backups td .bck-sub { white-space: normal; }
-.bck-wrap .button.bck-button-danger { color: var(--bck-danger); border-color: #fecaca; background: var(--bck-paper); }
+.bck-wrap .button.bck-button-danger { color: var(--bck-danger); }
 .bck-wrap .button.bck-button-danger:hover, .bck-wrap .button.bck-button-danger:focus { color: var(--bck-danger-deep); border-color: var(--bck-danger); background: var(--bck-red-tint); }
 
 /* Switch: outlined when off, filled when on, so both positions are clear without colour */

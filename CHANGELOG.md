@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.7 - 2026-11-26
+
+- Styles: the button "Delete on the server" in the details of a backup and the line that folds the cron job open use the colours and the corner radius of the design system.
+
 ## 0.8.6 - 2026-11-26
 
 - Backups: one sentence on top says whether the website is backed up, when the last backup was confirmed in Google Drive and when the next one is due; it replaces the four status cards. With a problem, "What is going on?" and "What you can do" stand below it, as on the page All sites.
