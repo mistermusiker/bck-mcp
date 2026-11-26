@@ -200,6 +200,7 @@ class Admin {
 					'running' => Engine::running(),
 					'postUrl' => admin_url( 'admin-post.php' ),
 					'dlNonce' => wp_create_nonce( 'bck_mcp_download' ),
+					'sheet'   => Admin_Rescue::sheet_url(),
 				)
 			);
 		}

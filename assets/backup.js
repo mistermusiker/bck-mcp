@@ -97,6 +97,7 @@
 			'<div class="bck-keyline">' + esc(k.line) + '</div>' +
 			// translators: 1: key ID, e.g. MRM2-QBWM, 2: date, 3: name of the site
 			'<p class="bck-dialog-meta">' + esc(sprintf(__('Key ID %1$s · created %2$s · %3$s', 'bck-mcp'), k.fingerprint, k.created, data.site)) + '</p>' +
+			'<p class="bck-dialog-meta">' + esc(__('Print prints the emergency sheet with this line, to keep in a safe. Print it straight on a printer, not as a PDF: a PDF would be one more file with the key.', 'bck-mcp')) + '</p>' +
 			'<label class="bck-dialog-check"><input type="checkbox" id="bck-key-saved"> ' + esc(__('I have saved the key.', 'bck-mcp')) + '</label>' +
 			'<p class="bck-dialog-meta" style="margin:12px 0 0">' + esc(__('Cancel discards this new key. A key that was active so far stays active.', 'bck-mcp')) + '</p>';
 		var discarding = false;
@@ -108,6 +109,15 @@
 			buttons: [
 				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
 				{ text: __('Copy key', 'bck-mcp'), kind: 'secondary', onClick: function (dlg, btn) { copyText(k.line, btn, dlg.overlay.querySelector('.bck-keyline')); } },
+				{ text: __('Print', 'bck-mcp'), kind: 'secondary', onClick: function (dlg, btn) {
+					btn.disabled = true;
+					printSheet(k)
+						.then(function () { btn.disabled = false; })
+						.catch(function (e) {
+							btn.disabled = false;
+							window.bckAlert({ title: __('Printing not possible', 'bck-mcp'), message: e.message, type: 'error' });
+						});
+				} },
 				{ text: __('Continue to the check', 'bck-mcp'), kind: 'primary', disabled: true, onClick: function (dlg) { dlg.close(); verifyDialog(true); } }
 			],
 			onClose: function () {
@@ -122,9 +132,53 @@
 		});
 		var box = d.overlay.querySelector('#bck-key-saved');
 		box.addEventListener('change', function () {
-			d.button(2).disabled = !box.checked;
+			d.button(3).disabled = !box.checked;
 		});
 		d.button(1).focus();
+	}
+
+	/*
+	 * Print the emergency sheet with the new line: the sheet loads in a hidden frame of this page,
+	 * gets the line there (it is checked in the browser, not sent again) and is printed. The frame
+	 * is removed after printing.
+	 */
+	function printSheet(k) {
+		var old = document.getElementById('bck-print-frame');
+		if (old) {
+			old.parentNode.removeChild(old);
+		}
+		var frame = document.createElement('iframe');
+		frame.id = 'bck-print-frame';
+		frame.tabIndex = -1;
+		frame.setAttribute('aria-hidden', 'true');
+		frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+		return new Promise(function (resolve, reject) {
+			frame.onload = function () {
+				var w = frame.contentWindow;
+				if (!w || !w.bckSheet) {
+					frame.parentNode.removeChild(frame);
+					reject(new Error(__('The emergency sheet could not be loaded. Please reload the page.', 'bck-mcp')));
+					return;
+				}
+				w.bckSheet.insert(k.line, k.fingerprint).then(function (r) {
+					if (r.error) {
+						frame.parentNode.removeChild(frame);
+						reject(new Error(r.error));
+						return;
+					}
+					w.addEventListener('afterprint', function () {
+						if (frame.parentNode) {
+							frame.parentNode.removeChild(frame);
+						}
+					});
+					w.focus();
+					w.print();
+					resolve();
+				}, reject);
+			};
+			frame.src = data.sheet;
+			document.body.appendChild(frame);
+		});
 	}
 
 	function verifyDialog(afterCreate) {

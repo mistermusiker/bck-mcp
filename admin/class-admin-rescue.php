@@ -228,6 +228,17 @@ class Admin_Rescue {
 		header( 'X-Content-Type-Options: nosniff' );
 		$title = '' !== $i['name'] ? $i['name'] : $i['address'];
 		$line  = '<span class="fill" aria-hidden="true"></span>';
+		// On the hub the key opens the backups of every site; name the others on the sheet of the hub.
+		$others = array();
+		if ( ( '' === $id || Hub::SELF === $id ) && Hub::enabled() ) {
+			foreach ( Hub::ids() as $sid ) {
+				$s = Hub::SELF !== $sid ? Hub::site( $sid ) : null;
+				if ( $s ) {
+					$others[] = Hub_Link::plain( (string) $s['home'] );
+				}
+			}
+		}
+		$others = implode( ', ', $others );
 		?>
 <!doctype html>
 <html lang="<?php echo esc_attr( str_replace( '_', '-', determine_locale() ) ); ?>">
@@ -253,7 +264,21 @@ code { font: 13px Monaco, Menlo, Consolas, monospace; background: var(--sunken);
 ol { padding-left: 1.3em; margin: 6px 0; } li + li { margin-top: 4px; }
 .small { font-size: 12px; color: var(--ink-soft); margin-top: 28px; }
 .print { font-family: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--blue); background: var(--blue); color: var(--paper); cursor: pointer; }
-@media print { .print { display: none; } main { padding-top: 0; } h2 { break-after: avoid; } }
+.second { font-family: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 6px; border: 1px solid #d1d5db; background: var(--paper); color: #374151; cursor: pointer; }
+.second:hover { background: #f9fafb; }
+.keyline { margin: 14px 0 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 6px; break-inside: avoid; }
+.keyline__label { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.keyline__line { margin: 0; font: 600 19px/1.7 Monaco, Menlo, Consolas, monospace; letter-spacing: .04em; word-spacing: .35em; white-space: pre-line; overflow-wrap: anywhere; }
+.keyline__warn { margin: 8px 0 0; font-size: 13px; }
+.insert { margin: 16px 0 0; padding: 12px 14px; background: var(--sunken); border-radius: 6px; }
+.insert label { display: block; font-weight: 600; margin-bottom: 6px; }
+.insert textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font: 13px Monaco, Menlo, Consolas, monospace; resize: vertical; }
+.insert textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(30, 64, 175, .15); }
+.hint { font-size: 13px; color: var(--ink-soft); }
+.msg { font-size: 13px; margin: 8px 0 0; }
+.msg--bad { color: #b91c1c; } .msg--ok { color: #15803d; }
+[hidden] { display: none !important; }
+@media print { .print, .noprint { display: none !important; } main { padding-top: 0; } h2 { break-after: avoid; } }
 </style>
 </head>
 <body>
@@ -262,18 +287,36 @@ ol { padding-left: 1.3em; margin: 6px 0; } li + li { margin-top: 4px; }
 <h1><?php echo esc_html( $title ); ?></h1>
 <p class="address"><?php echo esc_html( $i['address'] ); ?></p>
 <p class="lead"><?php esc_html_e( 'If this website stops working, you get its data back with the three things on this sheet. Keep the sheet where you will find it, not only on the computer.', 'bck-mcp' ); ?></p>
-<p><button type="button" class="print" onclick="window.print()"><?php esc_html_e( 'Print', 'bck-mcp' ); ?></button></p>
+<p class="noprint"><button type="button" class="print" onclick="window.print()"><?php esc_html_e( 'Print', 'bck-mcp' ); ?></button></p>
+<p class="hint noprint" id="pdf-note" hidden><?php esc_html_e( 'Print the sheet straight on a printer, not as a PDF: a PDF would be one more file with the key.', 'bck-mcp' ); ?></p>
 
 <h2><?php esc_html_e( '1. The Google account', 'bck-mcp' ); ?></h2>
 <p><?php echo '' !== $i['email'] ? sprintf( /* translators: %s: e-mail address of the Google account */ esc_html__( 'The backups are in Google Drive of %s.', 'bck-mcp' ), '<strong>' . esc_html( $i['email'] ) . '</strong>' ) : esc_html__( 'Google Drive is not connected yet.', 'bck-mcp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts. ?></p>
 <p><?php printf( /* translators: %s: folder path in Google Drive */ esc_html__( 'Folder: %s, in it one folder per week.', 'bck-mcp' ), '<code>' . esc_html( 'bck-mcp/' . $i['folder'] ) . '</code>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts. ?></p>
 
 <h2><?php esc_html_e( '2. The key line', 'bck-mcp' ); ?></h2>
-<p><?php echo '' !== $i['fp'] ? sprintf( /* translators: %s: key ID, e.g. MRM2-QBWM */ esc_html__( 'The backups are locked with key %s. They open only with its key line, a line of text that starts with bck_priv_.', 'bck-mcp' ), '<strong>' . esc_html( $i['fp'] ) . '</strong>' ) : esc_html__( 'There is no key yet.', 'bck-mcp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts. ?></p>
+<p id="key-text"><?php echo '' !== $i['fp'] ? sprintf( /* translators: %s: key ID, e.g. MRM2-QBWM */ esc_html__( 'The backups are locked with key %s. They open only with its key line, a line of text that starts with bck_priv_.', 'bck-mcp' ), '<strong>' . esc_html( $i['fp'] ) . '</strong>' ) : esc_html__( 'There is no key yet.', 'bck-mcp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts. ?></p>
+<?php if ( '' !== $others ) : ?>
+<p><?php /* translators: %s: addresses of the other sites of the hub */ echo esc_html( sprintf( __( 'The same key opens the backups of the other websites of the hub: %s.', 'bck-mcp' ), $others ) ); ?></p>
+<?php endif; ?>
 <?php if ( '' !== $i['keeper'] ) : ?>
 <p><?php /* translators: %s: address of the hub */ echo esc_html( sprintf( __( 'The key line is kept by whoever runs the hub %s.', 'bck-mcp' ), $i['keeper'] ) ); ?></p>
 <?php endif; ?>
-<p class="field"><?php esc_html_e( 'The key line is kept here:', 'bck-mcp' ); ?> <?php echo $line; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></p>
+<div class="keyline" id="keyline" hidden>
+<p class="keyline__label" id="keyline-label"></p>
+<p class="keyline__line" id="keyline-text"></p>
+<p class="keyline__warn"><?php esc_html_e( 'Whoever holds this sheet and can open the Google account opens every backup. Keep it locked away, for example in a safe.', 'bck-mcp' ); ?></p>
+</div>
+<p class="field" id="keeper-field"><?php esc_html_e( 'The key line is kept here:', 'bck-mcp' ); ?> <?php echo $line; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></p>
+<?php if ( '' !== $i['fp'] ) : ?>
+<div class="insert noprint">
+<label for="keyline-input"><?php esc_html_e( 'Insert the key line for printing', 'bck-mcp' ); ?></label>
+<textarea id="keyline-input" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="bck_priv_…"></textarea>
+<p class="hint"><?php esc_html_e( 'The line stays in this window: it is checked here, not sent and not saved. Reload the page to remove it from the sheet.', 'bck-mcp' ); ?></p>
+<p><button type="button" class="second" id="keyline-insert"><?php esc_html_e( 'Insert', 'bck-mcp' ); ?></button></p>
+<p class="msg" id="keyline-msg" role="status"></p>
+</div>
+<?php endif; ?>
 
 <h2><?php esc_html_e( '3. The rescue page', 'bck-mcp' ); ?></h2>
 <p><?php printf( /* translators: 1: German file name, 2: English file name */ esc_html__( 'The file %1$s (English: %2$s). It opens the backups on any computer with a current browser, without internet and without the website.', 'bck-mcp' ), '<code>' . esc_html( self::FILES['de'] ) . '</code>', '<code>' . esc_html( self::FILES['en'] ) . '</code>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts. ?></p>
@@ -294,6 +337,148 @@ ol { padding-left: 1.3em; margin: 6px 0; } li + li { margin-top: 4px; }
 
 <p class="small"><?php /* translators: 1: date, 2: plugin version */ echo esc_html( sprintf( __( 'Made on %1$s with bck-mcp %2$s.', 'bck-mcp' ), wp_date( get_option( 'date_format' ) ), VERSION ) ); ?></p>
 </main>
+<script>
+<?php
+		$texts = array(
+			'fp'        => $i['fp'],
+			'notLine'   => __( 'This is not a key line. A key line starts with bck_priv_.', 'bck-mcp' ),
+			'length'    => __( 'The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7).', 'bck-mcp' ),
+			'checksum'  => __( 'The key line is incomplete or changed: the checksum at the end does not match. Please copy the whole line again.', 'bck-mcp' ),
+			/* translators: 1: key ID of the line, 2: key ID of the backups */
+			'otherKey'  => __( 'This line belongs to key %1$s, but the backups here are locked with key %2$s. Nothing was inserted.', 'bck-mcp' ),
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			'ok'        => __( 'Checked: the line belongs to key %s. It is on the sheet now.', 'bck-mcp' ),
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			'okNoId'    => __( 'The checksum of the line is right. This browser cannot work out the key ID; please make sure the line belongs to key %s. It is on the sheet now.', 'bck-mcp' ),
+			'noCrypto'  => __( 'This browser cannot check the line here. Open the sheet in a current browser over https.', 'bck-mcp' ),
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			'label'     => __( 'Key line of key %s', 'bck-mcp' ),
+			/* translators: 1: key ID of the new key, 2: key ID of the previous key */
+			'newKey'    => __( 'From now on the backups are locked with the new key %1$s. Backups made before need the key line of the previous key %2$s; keep it as well.', 'bck-mcp' ),
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			'firstKey'  => __( 'The backups are locked with key %s. They open only with its key line, a line of text that starts with bck_priv_.', 'bck-mcp' ),
+		);
+		echo 'var bckSheetText = ' . wp_json_encode( $texts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ";\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with hex escapes.
+		?>
+/*
+ * Key line on the sheet. It is checked in this window only (checksum with SHA-256, key ID with
+ * X25519 of the browser) and never sent or saved. The key dialog of the plugin calls
+ * bckSheet.insert() in a hidden frame and prints.
+ */
+(function () {
+	'use strict';
+	var T = window.bckSheetText;
+	var B32 = 'abcdefghijklmnopqrstuvwxyz234567';
+	var enc = new TextEncoder();
+	function $(id) { return document.getElementById(id); }
+	function fmt(s, a) {
+		var i = 0;
+		return String(s).replace(/%(\d)\$s|%s/g, function (m, n) { return String(a[n ? Number(n) - 1 : i++]); });
+	}
+	function b32(bytes) {
+		var out = '', buf = 0, bits = 0;
+		for (var i = 0; i < bytes.length; i++) {
+			buf = (buf << 8) | bytes[i]; bits += 8;
+			while (bits >= 5) { bits -= 5; out += B32[(buf >> bits) & 31]; }
+			buf &= (1 << bits) - 1;
+		}
+		if (bits > 0) { out += B32[(buf << (5 - bits)) & 31]; }
+		return out;
+	}
+	function b32dec(s) {
+		var out = [], buf = 0, bits = 0;
+		for (var i = 0; i < s.length; i++) {
+			buf = (buf << 5) | B32.indexOf(s[i]); bits += 5;
+			if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); buf &= (1 << bits) - 1; }
+		}
+		return new Uint8Array(out);
+	}
+	function join(a, b) {
+		var o = new Uint8Array(a.length + b.length);
+		o.set(a, 0);
+		o.set(b, a.length);
+		return o;
+	}
+	function sha(bytes) {
+		return crypto.subtle.digest('SHA-256', bytes).then(function (d) { return new Uint8Array(d); });
+	}
+	// Public key of the secret key with X25519 of the browser; null where the browser has none.
+	function publicKey(sk) {
+		var der = new Uint8Array(48);
+		der.set([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20], 0);
+		der.set(sk, 16);
+		return crypto.subtle.importKey('pkcs8', der, { name: 'X25519' }, true, ['deriveBits'])
+			.then(function (k) { der.fill(0); return crypto.subtle.exportKey('jwk', k); })
+			.then(function (j) {
+				if (!j || !j.x) { return null; }
+				var s = atob(j.x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((j.x.length + 3) % 4));
+				var pk = new Uint8Array(s.length);
+				for (var i = 0; i < s.length; i++) { pk[i] = s.charCodeAt(i); }
+				return pk.length === 32 ? pk : null;
+			})
+			.catch(function () { der.fill(0); return null; });
+	}
+	// { error } or { body, fp } (fp '' when the browser cannot work it out).
+	function check(text) {
+		var line = String(text).replace(/\s+/g, '').toLowerCase();
+		if (line.indexOf('bck_priv_') !== 0) { return Promise.resolve({ error: T.notLine }); }
+		var body = line.slice(9);
+		if (body.length !== 56 || !/^[a-z2-7]+$/.test(body)) { return Promise.resolve({ error: T.length }); }
+		if (!window.crypto || !crypto.subtle) { return Promise.resolve({ error: T.noCrypto }); }
+		var sk = b32dec(body.slice(0, 52));
+		return sha(join(enc.encode('bck-mcp-priv|'), sk)).then(function (h) {
+			if (sk.length !== 32 || b32(h.subarray(0, 3)).slice(0, 4) !== body.slice(52)) { sk.fill(0); return { error: T.checksum }; }
+			return publicKey(sk).then(function (pk) {
+				sk.fill(0);
+				if (!pk) { return { body: body, fp: '' }; }
+				return sha(join(enc.encode('bck-mcp-fp|'), pk)).then(function (f) {
+					var fp = b32(f.subarray(0, 5)).toUpperCase();
+					return { body: body, fp: fp.slice(0, 4) + '-' + fp.slice(4, 8) };
+				});
+			});
+		});
+	}
+	// Large, in capitals and in groups of four, for typing it back from paper.
+	function groups(body) {
+		var g = body.toUpperCase().match(/.{1,4}/g);
+		return 'BCK_PRIV_\n' + g.slice(0, 7).join(' ') + '\n' + g.slice(7).join(' ');
+	}
+	function say(text, kind) {
+		var m = $('keyline-msg');
+		if (m) { m.textContent = text; m.className = 'msg' + (kind ? ' msg--' + kind : ''); }
+	}
+	window.bckSheet = {
+		// expect: key ID the line must belong to; the key dialog passes the ID of the new key.
+		insert: function (text, expect) {
+			var want = expect || T.fp;
+			return check(text).then(function (r) {
+				if (r.error) { return r; }
+				if (r.fp && r.fp !== want) { return { error: fmt(T.otherKey, [r.fp, want]) }; }
+				if (want !== T.fp) {
+					$('key-text').textContent = T.fp ? fmt(T.newKey, [want, T.fp]) : fmt(T.firstKey, [want]);
+				}
+				$('keyline-label').textContent = fmt(T.label, [want]);
+				$('keyline-text').textContent = groups(r.body);
+				$('keyline').hidden = false;
+				$('keeper-field').hidden = true;
+				$('pdf-note').hidden = false;
+				return { ok: true, message: fmt(r.fp ? T.ok : T.okNoId, [want]) };
+			});
+		}
+	};
+	var btn = $('keyline-insert');
+	if (btn) {
+		btn.addEventListener('click', function () {
+			var input = $('keyline-input');
+			window.bckSheet.insert(input.value).then(function (r) {
+				if (r.error) { say(r.error, 'bad'); return; }
+				input.value = '';
+				say(r.message, 'ok');
+			});
+		});
+	}
+})();
+</script>
 </body>
 </html>
 		<?php

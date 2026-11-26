@@ -2,6 +2,13 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.3 - 2026-11-26
+
+- New key, button "Print": prints the emergency sheet with the new key line, to keep in a safe. The sheet loads in a hidden frame of the page, gets the line there and is printed; the line is not sent to the server again. The sheet says that backups from now on use the new key and older ones still need the previous key line.
+- Emergency sheet: a field to insert the key line you already keep, for the printout. The line is checked in the browser only (its checksum, and its key ID where the browser has X25519) and is neither sent nor saved; a line of another key is refused. Reloading the page removes it.
+- On the sheet the key line stands large, in capitals and in groups of four, for typing it back from paper. The rescue page and the plugin ignore spaces, line breaks and capitals.
+- The emergency sheet of the hub names the other websites the same key opens.
+
 ## 0.8.2 - 2026-11-26
 
 - Week folders in Google Drive are named after the website first: `example.com-week-2026-11-29`, so the ZIP file downloaded from Google Drive starts with the website. The hub sorts week folders by the day in their name, so old names (`week-2026-11-24`) and new names sort together. It applies from the next full backup on; daily backups of the running week still go into the folder of their full backup.

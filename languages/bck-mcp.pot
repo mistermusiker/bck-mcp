@@ -81,7 +81,7 @@ msgstr ""
 msgid "Upload (%s)"
 msgstr ""
 
-#: admin/class-admin-backup.php:203 assets/backup.js:590 includes/class-mcp.php:726
+#: admin/class-admin-backup.php:203 assets/backup.js:644 includes/class-mcp.php:726
 msgid "Check Google Drive"
 msgstr ""
 
@@ -93,11 +93,11 @@ msgstr ""
 msgid "Full backup now"
 msgstr ""
 
-#: admin/class-admin-backup.php:207 assets/backup.js:109 assets/backup.js:145 assets/backup.js:272 assets/backup.js:395 assets/hub.js:304 assets/hub.js:377 assets/hub.js:452 assets/hub.js:531 assets/hub.js:643 assets/hub.js:705 assets/hub.js:819 assets/modal.js:103
+#: admin/class-admin-backup.php:207 assets/backup.js:110 assets/backup.js:199 assets/backup.js:326 assets/backup.js:449 assets/hub.js:304 assets/hub.js:377 assets/hub.js:452 assets/hub.js:531 assets/hub.js:643 assets/hub.js:705 assets/hub.js:819 assets/modal.js:103
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-admin-backup.php:212 admin/class-admin.php:93 admin/class-admin.php:518
+#: admin/class-admin-backup.php:212 admin/class-admin.php:93 admin/class-admin.php:519
 msgid "Backups"
 msgstr ""
 
@@ -227,7 +227,7 @@ msgstr ""
 msgid "Backups are only made by hand"
 msgstr ""
 
-#: admin/class-admin-backup.php:396 admin/class-admin-setup.php:291 assets/backup.js:139
+#: admin/class-admin-backup.php:396 admin/class-admin-setup.php:291 assets/backup.js:193
 msgid "Check key"
 msgstr ""
 
@@ -430,7 +430,7 @@ msgstr[1] ""
 msgid "Upload %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:657 assets/backup.js:273
+#: admin/class-admin-backup.php:657 assets/backup.js:327
 msgid "Download"
 msgstr ""
 
@@ -464,7 +464,7 @@ msgctxt "status chip"
 msgid "Not yet"
 msgstr ""
 
-#: admin/class-admin-backup.php:750 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:376 admin/class-admin.php:476
+#: admin/class-admin-backup.php:750 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:377 admin/class-admin.php:477
 msgid "Server"
 msgstr ""
 
@@ -526,7 +526,7 @@ msgctxt "column"
 msgid "Upload"
 msgstr ""
 
-#: admin/class-admin-backup.php:785 admin/class-admin-backup.php:913 admin/class-admin.php:565
+#: admin/class-admin-backup.php:785 admin/class-admin-backup.php:913 admin/class-admin.php:566
 msgctxt "column"
 msgid "Result"
 msgstr ""
@@ -569,7 +569,7 @@ msgid_plural "%s network errors retried"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:859 admin/class-admin-backup.php:964 admin/class-admin-rescue.php:82 admin/class-admin-rescue.php:221 admin/class-admin.php:594
+#: admin/class-admin-backup.php:859 admin/class-admin-backup.php:964 admin/class-admin-rescue.php:82 admin/class-admin-rescue.php:221 admin/class-admin.php:595
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -659,7 +659,7 @@ msgstr ""
 msgid "The line matches key %s."
 msgstr ""
 
-#: admin/class-admin-backup.php:1151 assets/backup.js:578
+#: admin/class-admin-backup.php:1151 assets/backup.js:632
 msgid "Test mail"
 msgstr ""
 
@@ -704,11 +704,11 @@ msgctxt "date format"
 msgid "Y-m-d"
 msgstr ""
 
-#: admin/class-admin-google.php:73 admin/class-admin.php:509
+#: admin/class-admin-google.php:73 admin/class-admin.php:510
 msgid "Large upload test"
 msgstr ""
 
-#: admin/class-admin-google.php:73 admin/class-admin.php:499 assets/admin.js:230
+#: admin/class-admin-google.php:73 admin/class-admin.php:500 assets/admin.js:230
 msgid "Test upload"
 msgstr ""
 
@@ -1591,7 +1591,7 @@ msgstr ""
 msgid "not yet"
 msgstr ""
 
-#: admin/class-admin-mcp.php:387 assets/backup.js:542 assets/mcp.js:88
+#: admin/class-admin-mcp.php:387 assets/backup.js:596 assets/mcp.js:88
 msgid "Delete"
 msgstr ""
 
@@ -1818,7 +1818,7 @@ msgstr ""
 msgid "Save rescue page"
 msgstr ""
 
-#: admin/class-admin-rescue.php:161 admin/class-admin-rescue.php:287
+#: admin/class-admin-rescue.php:161 admin/class-admin-rescue.php:330
 msgid "In an emergency"
 msgstr ""
 
@@ -1836,7 +1836,7 @@ msgid "No key yet."
 msgstr ""
 
 #. translators: %s: address of the hub
-#: admin/class-admin-rescue.php:170 admin/class-admin-rescue.php:274
+#: admin/class-admin-rescue.php:170 admin/class-admin-rescue.php:303
 msgid "The key line is kept by whoever runs the hub %s."
 msgstr ""
 
@@ -1874,108 +1874,174 @@ msgid "Keep the rescue page with the key line. It opens the backups on your own 
 msgstr ""
 
 #. translators: %s: name or address of the website
-#: admin/class-admin-rescue.php:238
+#: admin/class-admin-rescue.php:249
 msgid "Emergency sheet: %s"
 msgstr ""
 
-#: admin/class-admin-rescue.php:261
+#: admin/class-admin-rescue.php:286
 msgid "bck-mcp emergency sheet"
 msgstr ""
 
-#: admin/class-admin-rescue.php:264
+#: admin/class-admin-rescue.php:289
 msgid "If this website stops working, you get its data back with the three things on this sheet. Keep the sheet where you will find it, not only on the computer."
 msgstr ""
 
-#: admin/class-admin-rescue.php:265
+#: admin/class-admin-rescue.php:290 assets/backup.js:112
 msgid "Print"
 msgstr ""
 
-#: admin/class-admin-rescue.php:267
+#: admin/class-admin-rescue.php:291
+msgid "Print the sheet straight on a printer, not as a PDF: a PDF would be one more file with the key."
+msgstr ""
+
+#: admin/class-admin-rescue.php:293
 msgid "1. The Google account"
 msgstr ""
 
 #. translators: %s: e-mail address of the Google account
-#: admin/class-admin-rescue.php:268
+#: admin/class-admin-rescue.php:294
 msgid "The backups are in Google Drive of %s."
 msgstr ""
 
 #. translators: %s: e-mail address of the Google account
-#: admin/class-admin-rescue.php:268
+#: admin/class-admin-rescue.php:294
 msgid "Google Drive is not connected yet."
 msgstr ""
 
 #. translators: %s: folder path in Google Drive
-#: admin/class-admin-rescue.php:269
+#: admin/class-admin-rescue.php:295
 msgid "Folder: %s, in it one folder per week."
 msgstr ""
 
-#: admin/class-admin-rescue.php:271
+#: admin/class-admin-rescue.php:297
 msgid "2. The key line"
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-rescue.php:272
+#: admin/class-admin-rescue.php:298 admin/class-admin-rescue.php:359
 msgid "The backups are locked with key %s. They open only with its key line, a line of text that starts with bck_priv_."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-rescue.php:272
+#: admin/class-admin-rescue.php:298
 msgid "There is no key yet."
 msgstr ""
 
-#: admin/class-admin-rescue.php:276
+#. translators: %s: addresses of the other sites of the hub
+#: admin/class-admin-rescue.php:300
+msgid "The same key opens the backups of the other websites of the hub: %s."
+msgstr ""
+
+#: admin/class-admin-rescue.php:308
+msgid "Whoever holds this sheet and can open the Google account opens every backup. Keep it locked away, for example in a safe."
+msgstr ""
+
+#: admin/class-admin-rescue.php:310
 msgid "The key line is kept here:"
 msgstr ""
 
-#: admin/class-admin-rescue.php:278
+#: admin/class-admin-rescue.php:313
+msgid "Insert the key line for printing"
+msgstr ""
+
+#: admin/class-admin-rescue.php:315
+msgid "The line stays in this window: it is checked here, not sent and not saved. Reload the page to remove it from the sheet."
+msgstr ""
+
+#: admin/class-admin-rescue.php:316
+msgid "Insert"
+msgstr ""
+
+#: admin/class-admin-rescue.php:321
 msgid "3. The rescue page"
 msgstr ""
 
 #. translators: 1: German file name, 2: English file name
-#: admin/class-admin-rescue.php:279
+#: admin/class-admin-rescue.php:322
 msgid "The file %1$s (English: %2$s). It opens the backups on any computer with a current browser, without internet and without the website."
 msgstr ""
 
 #. translators: %s: address of the releases on GitHub
-#: admin/class-admin-rescue.php:280
+#: admin/class-admin-rescue.php:323
 msgid "Every version is also on %s."
 msgstr ""
 
-#: admin/class-admin-rescue.php:281
+#: admin/class-admin-rescue.php:324
 msgid "The rescue page is saved here:"
 msgstr ""
 
-#: admin/class-admin-rescue.php:283
+#: admin/class-admin-rescue.php:326
 msgid "Who helps"
 msgstr ""
 
-#: admin/class-admin-rescue.php:284
+#: admin/class-admin-rescue.php:327
 msgid "Name:"
 msgstr ""
 
-#: admin/class-admin-rescue.php:285
+#: admin/class-admin-rescue.php:328
 msgid "Phone:"
 msgstr ""
 
-#: admin/class-admin-rescue.php:289
+#: admin/class-admin-rescue.php:332
 msgid "In Google Drive, open the folder above and download the week folder with the day you need."
 msgstr ""
 
-#: admin/class-admin-rescue.php:290
+#: admin/class-admin-rescue.php:333
 msgid "Open the rescue page with a double click and drag the downloaded files into it."
 msgstr ""
 
-#: admin/class-admin-rescue.php:291
+#: admin/class-admin-rescue.php:334
 msgid "Enter the key line."
 msgstr ""
 
-#: admin/class-admin-rescue.php:292
+#: admin/class-admin-rescue.php:335
 msgid "Choose the day and save. You get one file with the database and all files of the website."
 msgstr ""
 
 #. translators: 1: date, 2: plugin version
-#: admin/class-admin-rescue.php:295
+#: admin/class-admin-rescue.php:338
 msgid "Made on %1$s with bck-mcp %2$s."
+msgstr ""
+
+#: admin/class-admin-rescue.php:344 includes/class-keys.php:148
+msgid "This is not a key line. A key line starts with bck_priv_."
+msgstr ""
+
+#: admin/class-admin-rescue.php:345
+msgid "The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7)."
+msgstr ""
+
+#: admin/class-admin-rescue.php:346 includes/class-keys.php:159
+msgid "The key line is incomplete or changed: the checksum at the end does not match. Please copy the whole line again."
+msgstr ""
+
+#. translators: 1: key ID of the line, 2: key ID of the backups
+#: admin/class-admin-rescue.php:348
+msgid "This line belongs to key %1$s, but the backups here are locked with key %2$s. Nothing was inserted."
+msgstr ""
+
+#. translators: %s: key ID, e.g. MRM2-QBWM
+#: admin/class-admin-rescue.php:350
+msgid "Checked: the line belongs to key %s. It is on the sheet now."
+msgstr ""
+
+#. translators: %s: key ID, e.g. MRM2-QBWM
+#: admin/class-admin-rescue.php:352
+msgid "The checksum of the line is right. This browser cannot work out the key ID; please make sure the line belongs to key %s. It is on the sheet now."
+msgstr ""
+
+#: admin/class-admin-rescue.php:353
+msgid "This browser cannot check the line here. Open the sheet in a current browser over https."
+msgstr ""
+
+#. translators: %s: key ID, e.g. MRM2-QBWM
+#: admin/class-admin-rescue.php:355
+msgid "Key line of key %s"
+msgstr ""
+
+#. translators: 1: key ID of the new key, 2: key ID of the previous key
+#: admin/class-admin-rescue.php:357
+msgid "From now on the backups are locked with the new key %1$s. Backups made before need the key line of the previous key %2$s; keep it as well."
 msgstr ""
 
 #: admin/class-admin-settings.php:55
@@ -2121,7 +2187,7 @@ msgstr ""
 msgid "Verify key"
 msgstr ""
 
-#: admin/class-admin-settings.php:207 assets/backup.js:184
+#: admin/class-admin-settings.php:207 assets/backup.js:238
 msgid "Change key"
 msgstr ""
 
@@ -2582,7 +2648,7 @@ msgstr ""
 msgid "Key %s is waiting to be checked. Paste the line you saved. If you did not save the line, create a new key."
 msgstr ""
 
-#: admin/class-admin-setup.php:290 assets/backup.js:187
+#: admin/class-admin-setup.php:290 assets/backup.js:241
 msgid "Create new key"
 msgstr ""
 
@@ -2814,7 +2880,7 @@ msgstr ""
 msgid "PHP, encryption, server limits, working folder and the connection to Google. Takes a few seconds."
 msgstr ""
 
-#: admin/class-admin.php:56 admin/class-admin.php:74 admin/class-admin.php:80 assets/backup.js:146
+#: admin/class-admin.php:56 admin/class-admin.php:74 admin/class-admin.php:80 assets/backup.js:200
 msgctxt "button"
 msgid "Check"
 msgstr ""
@@ -2894,171 +2960,171 @@ msgstr ""
 msgid "bck-mcp Diagnostics"
 msgstr ""
 
-#: admin/class-admin.php:112 admin/class-admin.php:557
+#: admin/class-admin.php:112 admin/class-admin.php:558
 msgid "Diagnostics"
 msgstr ""
 
-#: admin/class-admin.php:280
+#: admin/class-admin.php:281
 msgid "Not checked yet."
 msgstr ""
 
-#: admin/class-admin.php:326 admin/class-admin.php:521
+#: admin/class-admin.php:327 admin/class-admin.php:522
 msgctxt "status chip"
 msgid "Not checked"
 msgstr ""
 
-#: admin/class-admin.php:334
+#: admin/class-admin.php:335
 msgctxt "status chip"
 msgid "Information only"
 msgstr ""
 
 #. translators: %s: number of tests with a problem
-#: admin/class-admin.php:381
+#: admin/class-admin.php:382
 msgid "%s problem"
 msgid_plural "%s problems"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of tests to look at
-#: admin/class-admin.php:386
+#: admin/class-admin.php:387
 msgid "%s to check"
 msgstr ""
 
-#: admin/class-admin.php:390 admin/class-admin.php:426
+#: admin/class-admin.php:391 admin/class-admin.php:427
 msgctxt "status card value"
 msgid "OK"
 msgstr ""
 
 #. translators: 1: number of tests, 2: date of the last test
-#: admin/class-admin.php:392
+#: admin/class-admin.php:393
 msgid "%1$s test, last on %2$s"
 msgid_plural "%1$s tests, last on %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin.php:394
+#: admin/class-admin.php:395
 msgctxt "status card value"
 msgid "Not checked"
 msgstr ""
 
-#: admin/class-admin.php:395
+#: admin/class-admin.php:396
 msgid "Start the tests below"
 msgstr ""
 
-#: admin/class-admin.php:397
+#: admin/class-admin.php:398
 msgid "Partly checked"
 msgstr ""
 
 #. translators: 1: number of tests that ran, 2: number of all tests
-#: admin/class-admin.php:399
+#: admin/class-admin.php:400
 msgid "%1$s of %2$s test ran"
 msgid_plural "%1$s of %2$s tests ran"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin.php:414 admin/class-admin.php:535 assets/backup.js:389
+#: admin/class-admin.php:415 admin/class-admin.php:536 assets/backup.js:443
 msgid "Test decryption"
 msgstr ""
 
-#: admin/class-admin.php:415
+#: admin/class-admin.php:416
 msgctxt "test decryption"
 msgid "None yet"
 msgstr ""
 
-#: admin/class-admin.php:416
+#: admin/class-admin.php:417
 msgid "Opens a backup and compares it"
 msgstr ""
 
-#: admin/class-admin.php:426
+#: admin/class-admin.php:427
 msgctxt "status card value"
 msgid "Problem"
 msgstr ""
 
 #. translators: 1: date of the test, 2: number of identical files
-#: admin/class-admin.php:428
+#: admin/class-admin.php:429
 msgid "%1$s, %2$s file identical"
 msgid_plural "%1$s, %2$s files identical"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin.php:450
+#: admin/class-admin.php:451
 msgctxt "test result"
 msgid "Details"
 msgstr ""
 
-#: admin/class-admin.php:500
+#: admin/class-admin.php:501
 msgid "Uploads 32 MB of encrypted random data, like every part of a backup, and compares the checksum at Google."
 msgstr ""
 
-#: admin/class-admin.php:500
+#: admin/class-admin.php:501
 msgid "Connect to Google Drive first."
 msgstr ""
 
-#: admin/class-admin.php:503 admin/class-admin.php:513 admin/class-admin.php:565
+#: admin/class-admin.php:504 admin/class-admin.php:514 admin/class-admin.php:566
 msgid "Start"
 msgstr ""
 
-#: admin/class-admin.php:510
+#: admin/class-admin.php:511
 msgid "Uploads about 1.5 GB of random data in parts, for the later copy test. Takes a few minutes; please keep this page open."
 msgstr ""
 
-#: admin/class-admin.php:536
+#: admin/class-admin.php:537
 msgid "Opens a full backup and a daily backup with your key line, decrypts everything and compares every file byte for byte with the original. The line is not stored."
 msgstr ""
 
-#: admin/class-admin.php:539
+#: admin/class-admin.php:540
 msgid "Start …"
 msgstr ""
 
-#: admin/class-admin.php:545
+#: admin/class-admin.php:546
 msgid "Interrupted step"
 msgstr ""
 
-#: admin/class-admin.php:546
+#: admin/class-admin.php:547
 msgid "Hard-stops the next step of a running backup or upload, the way a host ends a process without notice when its time limit is reached. The job must then continue on its own. Only possible while something is running."
 msgstr ""
 
-#: admin/class-admin.php:547
+#: admin/class-admin.php:548
 msgctxt "status chip"
 msgid "No result"
 msgstr ""
 
-#: admin/class-admin.php:549
+#: admin/class-admin.php:550
 msgid "Interrupt"
 msgstr ""
 
-#: admin/class-admin.php:557
+#: admin/class-admin.php:558
 msgid "Checks for the setup and for an emergency. You do not need them day to day: every backup is checked anyway when it is uploaded. Test files are only created in the protected working folder and are deleted afterwards."
 msgstr ""
 
-#: admin/class-admin.php:560
+#: admin/class-admin.php:561
 msgid "Tests"
 msgstr ""
 
-#: admin/class-admin.php:560
+#: admin/class-admin.php:561
 msgid "Copy report"
 msgstr ""
 
-#: admin/class-admin.php:560
+#: admin/class-admin.php:561
 msgid "Run all quick tests"
 msgstr ""
 
-#: admin/class-admin.php:561
+#: admin/class-admin.php:562
 msgid "One row per test with the last result. The details open below the name; tests marked \"Check\" or \"Problem\" are shown open. \"Run all quick tests\" runs Environment, Packing and encryption, Loopback, Plugin cron job and the Test upload one after the other, about one minute in total. CPU time limit, Large upload test and Test decryption are started one by one: they take longer, load the server or need your key line. \"Copy report\" sums up all results as text, for example for a bug report."
 msgstr ""
 
-#: admin/class-admin.php:565
+#: admin/class-admin.php:566
 msgctxt "column"
 msgid "Test"
 msgstr ""
 
-#: admin/class-admin.php:565
+#: admin/class-admin.php:566
 msgctxt "column"
 msgid "Last run"
 msgstr ""
 
 #. translators: %s: name of the working folder
-#: admin/class-admin.php:577
+#: admin/class-admin.php:578
 msgid "Working folder: %s, locked from outside. Test files are kept there in diagnostics/ and deleted after each test."
 msgstr ""
 
@@ -3072,7 +3138,7 @@ msgstr ""
 msgid "The server answered with HTTP %s and no usable data."
 msgstr ""
 
-#: assets/admin.js:33 assets/backup.js:41 assets/backup.js:230 assets/google.js:30 assets/hub.js:39 assets/setup.js:35
+#: assets/admin.js:33 assets/backup.js:41 assets/backup.js:284 assets/google.js:30 assets/hub.js:39 assets/setup.js:35
 msgid "Unknown error."
 msgstr ""
 
@@ -3234,230 +3300,242 @@ msgid "Key ID %1$s · created %2$s · %3$s"
 msgstr ""
 
 #: assets/backup.js:100
-msgid "I have saved the key."
+msgid "Print prints the emergency sheet with this line, to keep in a safe. Print it straight on a printer, not as a PDF: a PDF would be one more file with the key."
 msgstr ""
 
 #: assets/backup.js:101
+msgid "I have saved the key."
+msgstr ""
+
+#: assets/backup.js:102
 msgid "Cancel discards this new key. A key that was active so far stays active."
 msgstr ""
 
-#: assets/backup.js:104
+#: assets/backup.js:105
 msgid "New backup key"
 msgstr ""
 
-#: assets/backup.js:110
+#: assets/backup.js:111
 msgid "Copy key"
 msgstr ""
 
-#: assets/backup.js:111
+#: assets/backup.js:118
+msgid "Printing not possible"
+msgstr ""
+
+#: assets/backup.js:121
 msgid "Continue to the check"
 msgstr ""
 
-#: assets/backup.js:119
+#: assets/backup.js:129
 msgid "Key not discarded"
 msgstr ""
 
-#: assets/backup.js:133
+#: assets/backup.js:160
+msgid "The emergency sheet could not be loaded. Please reload the page."
+msgstr ""
+
+#: assets/backup.js:187
 msgid "Paste the line you just saved here, preferably from your file, not from the clipboard. That way you know it was saved completely. The plugin checks whether it is complete and matches the public key, and forgets it right away."
 msgstr ""
 
-#: assets/backup.js:134
+#: assets/backup.js:188
 msgid "Paste your saved key line. The plugin checks whether it is complete and matches the public key, and forgets it right away."
 msgstr ""
 
-#: assets/backup.js:165
+#: assets/backup.js:219
 msgid "Key checked"
 msgstr ""
 
-#: assets/backup.js:180
+#: assets/backup.js:234
 msgid "Key not created"
 msgstr ""
 
-#: assets/backup.js:185
+#: assets/backup.js:239
 msgid "A new key is created. It becomes active as soon as you have checked its line; until then the previous key stays active."
 msgstr ""
 
-#: assets/backup.js:186
+#: assets/backup.js:240
 msgid "Keep the previous line: it opens all backups that were locked with the old key."
 msgstr ""
 
 #. translators: 1: progress of the job, 2: number of the current step
-#: assets/backup.js:220
+#: assets/backup.js:274
 msgid "%1$s (step %2$s)"
 msgstr ""
 
-#: assets/backup.js:227
+#: assets/backup.js:281
 msgid "Backup done, the upload to Google Drive starts …"
 msgstr ""
 
-#: assets/backup.js:227
+#: assets/backup.js:281
 msgid "Done."
 msgstr ""
 
-#: assets/backup.js:230
+#: assets/backup.js:284
 msgid "Job failed"
 msgstr ""
 
 #. translators: 1: id of the daily backup, 2: id of its full backup
-#: assets/backup.js:258
+#: assets/backup.js:312
 msgid "You get the complete state of the daily backup %1$s: the full backup %2$s with all changes up to that day and the database of that day."
 msgstr ""
 
 #. translators: %s: id of the full backup
-#: assets/backup.js:260
+#: assets/backup.js:314
 msgid "You get the full backup %s: all files and the database."
 msgstr ""
 
-#: assets/backup.js:262
+#: assets/backup.js:316
 msgid "Your browser downloads a TAR file with database.sql and the folder files. The server decrypts on the fly, no decrypted file is created on the server. The key line is not stored."
 msgstr ""
 
-#: assets/backup.js:266
+#: assets/backup.js:320
 msgid "Download backup"
 msgstr ""
 
-#: assets/backup.js:287 assets/backup.js:425
+#: assets/backup.js:341 assets/backup.js:479
 msgid "Please paste the key line."
 msgstr ""
 
 #. translators: 1: file name, 2: size, e.g. 1.2 GB
-#: assets/backup.js:298
+#: assets/backup.js:352
 msgid "Download starts: %1$s (%2$s) …"
 msgstr ""
 
-#: assets/backup.js:377 assets/backup.js:562
+#: assets/backup.js:431 assets/backup.js:616
 msgid "Not saved"
 msgstr ""
 
-#: assets/backup.js:385
+#: assets/backup.js:439
 msgid "No full backup"
 msgstr ""
 
-#: assets/backup.js:385
+#: assets/backup.js:439
 msgid "The test needs a full backup on the server."
 msgstr ""
 
-#: assets/backup.js:396
+#: assets/backup.js:450
 msgctxt "test decryption"
 msgid "Start test"
 msgstr ""
 
-#: assets/backup.js:435 assets/backup.js:502
+#: assets/backup.js:489 assets/backup.js:556
 msgid "Started …"
 msgstr ""
 
-#: assets/backup.js:473
+#: assets/backup.js:527
 msgid "On the server"
 msgstr ""
 
-#: assets/backup.js:476
+#: assets/backup.js:530
 msgid "The backup is in the folder"
 msgstr ""
 
-#: assets/backup.js:478
+#: assets/backup.js:532
 msgctxt "column"
 msgid "File"
 msgstr ""
 
-#: assets/backup.js:478
+#: assets/backup.js:532
 msgctxt "column"
 msgid "Size"
 msgstr ""
 
-#: assets/backup.js:479
+#: assets/backup.js:533
 msgid "The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with \"Download\"; you need your key line for that."
 msgstr ""
 
-#: assets/backup.js:480 assets/hub.js:499 assets/hub.js:776 assets/hub.js:843 assets/modal.js:100 assets/modal.js:130 assets/modal.js:159 assets/modal.js:162
+#: assets/backup.js:534 assets/hub.js:499 assets/hub.js:776 assets/hub.js:843 assets/modal.js:100 assets/modal.js:130 assets/modal.js:159 assets/modal.js:162
 msgid "Close"
 msgstr ""
 
-#: assets/backup.js:505
+#: assets/backup.js:559
 msgctxt "dialog title"
 msgid "Backup not started"
 msgstr ""
 
-#: assets/backup.js:510
+#: assets/backup.js:564
 msgid "Cancel job"
 msgstr ""
 
-#: assets/backup.js:511
+#: assets/backup.js:565
 msgid "The running job ends at its next step. An unfinished backup is deleted. An upload that has started continues next time where it stopped."
 msgstr ""
 
-#: assets/backup.js:512
+#: assets/backup.js:566
 msgctxt "button"
 msgid "Cancel job"
 msgstr ""
 
-#: assets/backup.js:513
+#: assets/backup.js:567
 msgid "Keep running"
 msgstr ""
 
-#: assets/backup.js:516
+#: assets/backup.js:570
 msgid "Cancelling is not possible"
 msgstr ""
 
-#: assets/backup.js:536
+#: assets/backup.js:590
 msgid "Delete backup"
 msgstr ""
 
 #. translators: %s: backup id
-#: assets/backup.js:539
+#: assets/backup.js:593
 msgid "The backup %s is deleted on the server. It stays in Google Drive."
 msgstr ""
 
 #. translators: %s: backup id
-#: assets/backup.js:541
+#: assets/backup.js:595
 msgid "The backup %s is deleted on the server. It is not in Google Drive and cannot be restored afterwards."
 msgstr ""
 
-#: assets/backup.js:547
+#: assets/backup.js:601
 msgid "Not deleted"
 msgstr ""
 
-#: assets/backup.js:579
+#: assets/backup.js:633
 msgid "Test mail not sent"
 msgstr ""
 
-#: assets/backup.js:584
+#: assets/backup.js:638
 msgctxt "Google Drive check"
 msgid "Checking …"
 msgstr ""
 
-#: assets/backup.js:587
+#: assets/backup.js:641
 msgid "Google Drive checked"
 msgstr ""
 
-#: assets/backup.js:589
+#: assets/backup.js:643
 msgid "Check not possible"
 msgstr ""
 
-#: assets/backup.js:597
+#: assets/backup.js:651
 msgid "Upload starts …"
 msgstr ""
 
-#: assets/backup.js:600
+#: assets/backup.js:654
 msgid "Upload not started"
 msgstr ""
 
-#: assets/backup.js:605
+#: assets/backup.js:659
 msgid "Test an interruption"
 msgstr ""
 
-#: assets/backup.js:606
+#: assets/backup.js:660
 msgid "The next step of the running job ends without saving, as if the host stopped a process. The job should then continue on its own."
 msgstr ""
 
-#: assets/backup.js:607
+#: assets/backup.js:661
 msgid "Interrupt the next step"
 msgstr ""
 
-#: assets/backup.js:610
+#: assets/backup.js:664
 msgid "Interruption set"
 msgstr ""
 
-#: assets/backup.js:611
+#: assets/backup.js:665
 msgid "Test not possible"
 msgstr ""
 
@@ -5547,20 +5625,12 @@ msgstr ""
 msgid "This mail comes every Monday. If it does not arrive, the hub is not working. Then open %s."
 msgstr ""
 
-#: includes/class-keys.php:148
-msgid "This is not a key line. A key line starts with bck_priv_."
-msgstr ""
-
 #. translators: %s: number of characters after bck_priv_ in the pasted line
 #: includes/class-keys.php:154
 msgid "The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there is %s."
 msgid_plural "The key line is incomplete: bck_priv_ must be followed by exactly 56 characters (a to z, 2 to 7), but there are %s."
 msgstr[0] ""
 msgstr[1] ""
-
-#: includes/class-keys.php:159
-msgid "The key line is incomplete or changed: the checksum at the end does not match. Please copy the whole line again."
-msgstr ""
 
 #: includes/class-keys.php:212
 msgid "The key from the hub is damaged."
