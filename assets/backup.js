@@ -1,7 +1,8 @@
 /**
  * bck-mcp - page "Backups" (backup, upload, download, delete, weeks that fold open), key,
- * schedule and the waiting time of updates on the page "Settings", test decryption and the interrupted-step test on the page
- * "Diagnostics".
+ * schedule and the waiting time of updates on the page "Settings", the key line check, opening
+ * a backup as a test and the check in Google Drive on the page "Restore", and the
+ * interrupted-step test on the page "Diagnostics".
  *
  * @package BCK_MCP
  */
@@ -432,7 +433,7 @@
 			});
 	}
 
-	/* Test decryption: the form from the template in a dialog. */
+	/* Open a backup as a test: the form from the template in a dialog. */
 	function verifyStartDialog() {
 		var tpl = $('bck-verify-template');
 		if (!tpl) {
@@ -440,7 +441,7 @@
 			return;
 		}
 		var d = window.bckDialog({
-			title: __('Test decryption', 'bck-mcp'),
+			title: __('Open a backup as a test', 'bck-mcp'),
 			html: tpl.innerHTML,
 			wide: true,
 			sticky: true,

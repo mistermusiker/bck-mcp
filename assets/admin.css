@@ -302,6 +302,9 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-row-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .bck-row-act:empty { display: none; }
 
+/* One line that leads on to another page. */
+.bck-next-page { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
+
 /* Switch: outlined when off, filled when on, so both positions are clear without colour */
 .bck-toggle-form { margin: 0; }
 .bck-toggle { position: relative; display: inline-flex; align-items: center; gap: 16px; cursor: pointer; }

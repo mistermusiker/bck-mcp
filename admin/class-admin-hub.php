@@ -228,6 +228,7 @@ class Admin_Hub {
 				? '<a class="button" href="' . esc_url( $site['backups_url'] ) . '">' . esc_html__( 'Go to Backups', 'bck-mcp' ) . '</a>'
 				: '<a class="button" href="' . esc_url( $site['backups_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open site', 'bck-mcp' ) . '<span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
 		}
+		$buttons .= '<a class="button" href="' . esc_url( Admin_Rescue::sheet_url( Hub::SELF === $id ? '' : $id ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Emergency sheet', 'bck-mcp' ) . '</a>';
 		if ( Hub::SELF !== $id ) {
 			$buttons .= '<button type="button" class="button bck-hub-remove" data-hub-remove="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '">' . esc_html__( 'Remove site', 'bck-mcp' ) . '</button>';
 		}
@@ -311,7 +312,7 @@ class Admin_Hub {
 				. esc_html( sprintf( __( 'Add the first one. All you need is its address and your login to the WP admin of that site. It must run bck-mcp %s or newer and be connected to Google Drive.', 'bck-mcp' ), Hub_Link::MIN_PEER ) ) . '</p>'
 				. '<p><button type="button" class="button button-primary" data-hub-add-again data-suggest="' . esc_attr( $suggest ) . '">' . esc_html__( 'Add site', 'bck-mcp' ) . '</button></p></div>';
 		}
-		echo '<p class="bck-hint">' . esc_html__( 'While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and test decryption are also only available there.', 'bck-mcp' ) . '</p>';
+		echo '<p class="bck-hint">' . esc_html__( 'While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and opening a backup as a test are also only available there.', 'bck-mcp' ) . '</p>';
 		echo Ui::close();
 		echo self::hub_section();
 		// phpcs:enable

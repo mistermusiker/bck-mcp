@@ -12,6 +12,8 @@
  * are: the Google account with the backups, the key line and the rescue page. On the hub there
  * is one sheet for every linked site.
  *
+ * Both are offered on the page Restore (class-admin-restore.php).
+ *
  * @package BCK_MCP
  */
 
@@ -22,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Rescue page download, emergency sheet and the section on the page Backups.
+ * Rescue page download and emergency sheet.
  */
 class Admin_Rescue {
 
@@ -122,7 +124,7 @@ class Admin_Rescue {
 	 * @param string $id Id of a linked site on the hub; '' for this site.
 	 * @return array name, address, folder, email, fp, keeper (who keeps the key line, '' = this site).
 	 */
-	private static function info( $id ) {
+	public static function info( $id ) {
 		$g      = Google::settings();
 		$key    = Keys::active();
 		$link   = Hub_Link::get();
@@ -145,58 +147,6 @@ class Admin_Rescue {
 			}
 		}
 		return $out;
-	}
-
-	/**
-	 * Section "In an emergency" on the page Backups.
-	 *
-	 * @return string HTML.
-	 */
-	public static function section() {
-		$lang    = self::lang();
-		$other   = 'de' === $lang ? 'en' : 'de';
-		$i       = self::info( '' );
-		$actions = '<a class="button" href="' . esc_url( self::sheet_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Emergency sheet', 'bck-mcp' ) . '</a>'
-			. '<a class="button button-primary" href="' . esc_url( self::page_url( $lang ) ) . '">' . esc_html__( 'Save rescue page', 'bck-mcp' ) . '</a>';
-		$h       = Ui::open( 'bck-rescue-card', __( 'In an emergency', 'bck-mcp' ), $actions )
-			. Ui::lead( __( 'If this website stops working, you get its data back with three things: the Google account with the backups, the key line and the rescue page. The rescue page is one file that opens the backups on your own computer, without internet and without this website. Save it now, while everything works, and keep it with the key line.', 'bck-mcp' ) );
-
-		$key = '' !== $i['fp']
-			/* translators: %s: key ID, e.g. MRM2-QBWM */
-			? sprintf( esc_html__( 'Key %s. Only the key line of this key opens the backups.', 'bck-mcp' ), '<strong>' . esc_html( $i['fp'] ) . '</strong>' )
-			: esc_html__( 'No key yet.', 'bck-mcp' );
-		if ( '' !== $i['keeper'] ) {
-			/* translators: %s: address of the hub */
-			$key .= ' ' . esc_html( sprintf( __( 'The key line is kept by whoever runs the hub %s.', 'bck-mcp' ), $i['keeper'] ) );
-		}
-		$page = sprintf(
-			/* translators: 1: file name of the rescue page, 2: link to the rescue page in the other language */
-			esc_html__( '%1$s works on any computer with a current Chrome, Edge, Firefox or Safari. Other language: %2$s', 'bck-mcp' ),
-			'<code>' . esc_html( self::FILES[ $lang ] ) . '</code>',
-			'<a href="' . esc_url( self::page_url( $other ) ) . '">' . esc_html( self::FILES[ $other ] ) . '</a>'
-		);
-		$rows = '<tr><th scope="row">' . esc_html__( 'Google account', 'bck-mcp' ) . '</th><td>' . ( '' !== $i['email'] ? esc_html( $i['email'] ) : esc_html__( 'not connected', 'bck-mcp' ) ) . '</td></tr>'
-			. '<tr><th scope="row">' . esc_html__( 'Folder in Google Drive', 'bck-mcp' ) . '</th><td><code>bck-mcp/' . esc_html( $i['folder'] ) . '</code></td></tr>'
-			. '<tr><th scope="row">' . esc_html__( 'Key line', 'bck-mcp' ) . '</th><td>' . $key . '</td></tr>'
-			. '<tr><th scope="row">' . esc_html__( 'Rescue page', 'bck-mcp' ) . '</th><td>' . $page . '</td></tr>';
-
-		if ( Hub::enabled() ) {
-			$links = array();
-			foreach ( Hub::ids() as $id ) {
-				if ( Hub::SELF === $id ) {
-					continue;
-				}
-				$s = Hub::site( $id );
-				if ( $s ) {
-					$links[] = '<a href="' . esc_url( self::sheet_url( $id ) ) . '" target="_blank" rel="noopener">' . esc_html( Hub_Link::plain( (string) $s['home'] ) ) . '</a>';
-				}
-			}
-			if ( $links ) {
-				$rows .= '<tr><th scope="row">' . esc_html__( 'Linked sites', 'bck-mcp' ) . '</th><td>' . esc_html__( 'Emergency sheet for each site:', 'bck-mcp' ) . ' ' . implode( ', ', $links ) . '</td></tr>';
-			}
-		}
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-		return $h . Ui::table( '<tbody>' . $rows . '</tbody>', 'bck-rescue-facts' ) . Ui::close();
 	}
 
 	/**

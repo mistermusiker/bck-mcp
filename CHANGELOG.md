@@ -2,6 +2,14 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.8.5 - 2026-11-26
+
+- New page "Restore": everything for the day the website fails, in one place. It lists what is needed then (the Google account with the backups, the key line, the rescue page, the emergency sheet) and what can be checked beforehand: "Open a backup as a test" (so far "Test decryption" under Diagnostics) and "Check backups in Google Drive" (so far on the page Backups). Each check shows when it last ran and what came out; a backup that was never opened as a test is marked.
+- The key line of the active key is verified on the page Restore. Settings keep the button only for a new key that waits for its first check.
+- The page Backups ends with a link to Restore; the section "In an emergency" moved there.
+- All sites: the details of every site offer its emergency sheet.
+- Restoring into a running website is not part of this version; the rescue page hands out the files and the database.
+
 ## 0.8.4 - 2026-11-26
 
 - On the hub, a click on "bck-mcp" in the menu opens All sites first. What belongs to the hub itself (morning check, hub mails, switching the hub off) moved from Settings to that page; the address of the hub mails is changed in a dialog. The button "Open All sites" is gone.

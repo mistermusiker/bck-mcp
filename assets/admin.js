@@ -220,8 +220,7 @@
 
 	/* All quick tests one after the other: Environment, Packing and encryption, Loopback, Plugin
 	   cron job and, when Google is connected, the Test upload. Not included: CPU time limit
-	   (95 s of load), Large upload test (1.5 GB) and Test decryption (needs the key line). At the
-	   end a dialog sums up the result. */
+	   (95 s of load) and Large upload test (1.5 GB). At the end a dialog sums up the result. */
 	var NAMES = {
 		environment: __('Environment', 'bck-mcp'),
 		throughput: __('Packing and encryption', 'bck-mcp'),
@@ -233,7 +232,7 @@
 	function runAll(button) {
 		var results = [];
 		var skipped = [];
-		var others = document.querySelectorAll('.bck-run, #bck-probe, #bck-big, #bck-verify-open');
+		var others = document.querySelectorAll('.bck-run, #bck-probe, #bck-big');
 		var was = [];
 		Array.prototype.forEach.call(others, function (b) { was.push(b.disabled); b.disabled = true; });
 		busy(button, true, __('Tests running …', 'bck-mcp'));
@@ -283,7 +282,7 @@
 				// translators: %s: list of test names
 				lines.push(sprintf(__('Skipped: %s.', 'bck-mcp'), skipped.join(', ')));
 			}
-			lines.push(__('Not included: CPU time limit, Large upload test and Test decryption. You start these one by one.', 'bck-mcp'));
+			lines.push(__('Not included: CPU time limit and Large upload test. You start these one by one.', 'bck-mcp'));
 			window.bckAlert({
 				title: bad.length ? __('Quick tests with a problem', 'bck-mcp') : (warn.length ? __('Quick tests with a note', 'bck-mcp') : __('Quick tests OK', 'bck-mcp')),
 				message: lines.join('\n\n'),

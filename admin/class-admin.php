@@ -84,7 +84,7 @@ class Admin {
 	}
 
 	/**
-	 * Menu: Backups, Settings, Diagnostics; MCP Server adds itself. On the hub, All sites comes
+	 * Menu: Backups, Restore, Settings, Diagnostics; MCP Server adds itself. On the hub, All sites comes
 	 * first: WordPress links the menu "bck-mcp" to its first item, so a click on it opens the
 	 * overview of all sites there and the backups of this site everywhere else.
 	 */
@@ -110,6 +110,7 @@ class Admin {
 			// Position 0 puts the item in front of Backups.
 			self::$hooks[ Admin_Hub::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp All sites', 'bck-mcp' ), __( 'All sites', 'bck-mcp' ), self::CAP, Admin_Hub::SLUG, array( __NAMESPACE__ . '\\Admin_Hub', 'render' ), 0 );
 		}
+		self::$hooks[ Admin_Restore::SLUG ]  = (string) add_submenu_page( $main, __( 'bck-mcp Restore', 'bck-mcp' ), __( 'Restore', 'bck-mcp' ), self::CAP, Admin_Restore::SLUG, array( __NAMESPACE__ . '\\Admin_Restore', 'render' ) );
 		self::$hooks[ Admin_Settings::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Settings', 'bck-mcp' ), __( 'Settings', 'bck-mcp' ), self::CAP, Admin_Settings::SLUG, array( __NAMESPACE__ . '\\Admin_Settings', 'render' ) );
 		self::$hooks[ self::SLUG ]           = (string) add_submenu_page( $main, __( 'bck-mcp Diagnostics', 'bck-mcp' ), __( 'Diagnostics', 'bck-mcp' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
 	}
@@ -151,6 +152,7 @@ class Admin {
 			Admin_Backup::SLUG   => array( 'backup' ),
 			Admin_Setup::SLUG    => array( 'backup', 'setup', 'hub' ),
 			Admin_Hub::SLUG      => array( 'hub' ),
+			Admin_Restore::SLUG  => array( 'backup' ),
 			Admin_Settings::SLUG => array( 'backup', 'google', 'admin', 'hub', 'setup' ),
 			self::SLUG           => array( 'admin', 'google', 'backup' ),
 		);
@@ -405,35 +407,6 @@ class Admin {
 	}
 
 	/**
-	 * Status card "Test decryption".
-	 *
-	 * @return string HTML.
-	 */
-	public static function verify_stat() {
-		$r = get_option( Verify_Job::OPTION_RESULT );
-		$c = array(
-			'id'    => 'bck-stat-verify',
-			'icon'  => 'lock',
-			'label' => __( 'Test decryption', 'bck-mcp' ),
-			'value' => _x( 'None yet', 'test decryption', 'bck-mcp' ),
-			'text'  => __( 'Opens a backup and compares it', 'bck-mcp' ),
-		);
-		if ( is_array( $r ) && ! empty( $r['items'] ) ) {
-			$ok    = true;
-			$files = 0;
-			foreach ( $r['items'] as $it ) {
-				$ok     = $ok && ! empty( $it['ok'] );
-				$files += (int) $it['identical'];
-			}
-			$c['state'] = $ok ? 'ok' : 'bad';
-			$c['value'] = $ok ? _x( 'OK', 'status card value', 'bck-mcp' ) : _x( 'Problem', 'status card value', 'bck-mcp' );
-			/* translators: 1: date of the test, 2: number of identical files */
-			$c['text']  = sprintf( _n( '%1$s, %2$s file identical', '%1$s, %2$s files identical', $files, 'bck-mcp' ), Ui::short_date( (int) $r['time'] ), number_format_i18n( $files ) );
-		}
-		return Ui::stat( $c );
-	}
-
-	/**
 	 * One row of the test list.
 	 *
 	 * @param string $key     Key used in the element ids.
@@ -494,13 +467,7 @@ class Admin {
 		$g         = Google::settings();
 		$connected = Google::is_connected();
 		$job       = Engine::status();
-		$local     = array();
-		try {
-			$local = Backup_Job::local();
-		} catch ( \Throwable $e ) {
-			$local = array();
-		}
-		$stats = self::server_stat() . Admin_Google::probe_stat( 'probe', $g ) . Admin_Google::probe_stat( 'big', $g ) . self::verify_stat();
+		$stats     = self::server_stat() . Admin_Google::probe_stat( 'probe', $g ) . Admin_Google::probe_stat( 'big', $g );
 
 		$rows = '<tr class="bck-area"><td colspan="4">' . esc_html__( 'Server', 'bck-mcp' ) . '</td></tr>';
 		foreach ( self::tests() as $key => $t ) {
@@ -544,31 +511,7 @@ class Admin {
 			$big && empty( $big['ok'] )
 		);
 
-		$rows  .= '<tr class="bck-area"><td colspan="4">' . esc_html__( 'Backups', 'bck-mcp' ) . '</td></tr>';
-		$vr     = get_option( Verify_Job::OPTION_RESULT );
-		$vok    = is_array( $vr ) && ! empty( $vr['items'] );
-		$vchip  = Ui::chip( 'info', _x( 'Not checked', 'status chip', 'bck-mcp' ) );
-		$vgood  = true;
-		if ( $vok ) {
-			foreach ( $vr['items'] as $it ) {
-				$vgood = $vgood && ! empty( $it['ok'] );
-			}
-			$vchip = self::chip( $vgood ? 'ok' : 'bad' );
-		}
-		$has_full = false;
-		foreach ( $local as $b ) {
-			$has_full = $has_full || ( $b['header'] && 'full' === $b['header']['kind'] );
-		}
-		$rows .= self::test_row(
-			'verify',
-			__( 'Test decryption', 'bck-mcp' ),
-			__( 'Opens a full backup and a daily backup with your key line, decrypts everything and compares every file byte for byte with the original. The line is not stored.', 'bck-mcp' ),
-			$vchip,
-			self::short_time( $vok ? $vr['time'] : null ),
-			'<button type="button" class="button" id="bck-verify-open"' . ( $has_full && 'running' !== $job['status'] ? '' : ' disabled' ) . '>' . esc_html__( 'Start …', 'bck-mcp' ) . '</button>',
-			Admin_Backup::verify_html(),
-			$vok && ! $vgood
-		);
+		$rows .= '<tr class="bck-area"><td colspan="4">' . esc_html__( 'Backups', 'bck-mcp' ) . '</td></tr>';
 		$rows .= self::test_row(
 			'kill',
 			__( 'Interrupted step', 'bck-mcp' ),
@@ -583,11 +526,11 @@ class Admin {
 		<div class="wrap bck-wrap">
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-			echo Ui::title( __( 'Diagnostics', 'bck-mcp' ), __( 'Checks for the setup and for an emergency. You do not need them day to day: every backup is checked anyway when it is uploaded. Test files are only created in the protected working folder and are deleted afterwards.', 'bck-mcp' ) );
+			echo Ui::title( __( 'Diagnostics', 'bck-mcp' ), __( 'Tests of the server and of the connection to Google Drive, for the setup and for support. You do not need them day to day: every backup is checked anyway when it is uploaded. Test files are only created in the protected working folder and are deleted afterwards.', 'bck-mcp' ) );
 			echo self::notices();
 			echo Ui::stats_row( $stats );
 			echo Ui::open( 'bck-tests', __( 'Tests', 'bck-mcp' ), '<button type="button" class="button" id="bck-report">' . esc_html__( 'Copy report', 'bck-mcp' ) . '</button><button type="button" class="button button-primary" id="bck-run-all">' . esc_html__( 'Run all quick tests', 'bck-mcp' ) . '</button>' );
-			echo Ui::lead( __( 'One row per test with the last result. The details open below the name; tests marked "Check" or "Problem" are shown open. "Run all quick tests" runs Environment, Packing and encryption, Loopback, Plugin cron job and the Test upload one after the other, about one minute in total. CPU time limit, Large upload test and Test decryption are started one by one: they take longer, load the server or need your key line. "Copy report" sums up all results as text, for example for a bug report.', 'bck-mcp' ) );
+			echo Ui::lead( __( 'One row per test with the last result. The details open below the name; tests marked "Check" or "Problem" are shown open. "Run all quick tests" runs Environment, Packing and encryption, Loopback, Plugin cron job and the Test upload one after the other, about one minute in total. CPU time limit and Large upload test are started one by one: they take longer or load the server. "Copy report" sums up all results as text, for example for a bug report.', 'bck-mcp' ) );
 			?>
 			<p class="bck-progress" id="bck-job-progress" <?php echo 'running' === $job['status'] ? '' : 'hidden'; ?>><?php echo esc_html( 'running' === $job['status'] ? $job['text'] : '' ); ?></p>
 			<div class="bck-table-wrap"><table class="bck-table bck-tests">
@@ -598,7 +541,6 @@ class Admin {
 			<?php
 			echo Ui::close();
 			echo self::calls_section();
-			echo Admin_Backup::verify_template( $local );
 			// phpcs:enable
 			?>
 			<p class="bck-foot">

@@ -200,8 +200,8 @@ class Admin_Settings {
 			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'bad', __( 'no key', 'bck-mcp' ) ), esc_html__( 'No backups run without a verified key.', 'bck-mcp' ) ) . '</ul>';
 		}
 		$h .= '<div class="bck-actions">';
-		if ( '' !== $pending || $active ) {
-			$h .= '<button type="button" class="button' . ( '' !== $pending ? ' button-primary' : '' ) . '" id="bck-key-verify">' . esc_html__( 'Verify key', 'bck-mcp' ) . '</button>';
+		if ( '' !== $pending ) {
+			$h .= '<button type="button" class="button button-primary" id="bck-key-verify">' . esc_html__( 'Verify key', 'bck-mcp' ) . '</button>';
 		}
 		if ( $active ) {
 			$label = __( 'Change key', 'bck-mcp' );
@@ -211,11 +211,27 @@ class Admin_Settings {
 			$label = __( 'Create key', 'bck-mcp' );
 		}
 		$h .= '<button type="button" class="button' . ( ( ! $active && '' === $pending ) ? ' button-primary' : '' ) . '" id="bck-key-generate" data-has-active="' . ( $active ? '1' : '0' ) . '">' . esc_html( $label ) . '</button>';
-		$h .= '</div>';
+		$h .= '</div>' . self::verify_hint( $active, $pending );
 		if ( count( $keys ) > 1 || ( $keys && 'active' !== $keys[0]['state'] ) ) {
 			$h .= Admin_Backup::keys_html( $keys );
 		}
 		return $h . Ui::close();
+	}
+
+	/**
+	 * Where the key line of the active key is checked: on the page Restore.
+	 *
+	 * @param array|null $active  Active key.
+	 * @param string     $pending Fingerprint of a key waiting for its check, or ''.
+	 * @return string HTML, '' while there is nothing to check there.
+	 */
+	private static function verify_hint( $active, $pending ) {
+		if ( ! $active || '' !== $pending ) {
+			return '';
+		}
+		$page = '<a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Restore', 'bck-mcp' ) . '</a>';
+		/* translators: %s: link to the page Restore */
+		return '<p class="bck-hint">' . sprintf( esc_html__( 'Whether your key line still works, you check on the page %s.', 'bck-mcp' ), $page ) . '</p>';
 	}
 
 	/**
@@ -260,9 +276,10 @@ class Admin_Settings {
 			/* translators: %s: address of the hub, e.g. my-site.com */
 			$h .= '<ul class="bck-status">' . Ui::status_item( Ui::chip( 'bad', __( 'no key', 'bck-mcp' ) ), sprintf( esc_html__( 'No backups run without a verified key. As soon as the hub %s sends its key, you accept it here.', 'bck-mcp' ), $hub ) ) . '</ul>';
 		}
-		if ( '' !== $pending || $active ) {
-			$h .= '<div class="bck-actions"><button type="button" class="button' . ( '' !== $pending ? ' button-primary' : '' ) . '" id="bck-key-verify">' . esc_html__( 'Verify key', 'bck-mcp' ) . '</button></div>';
+		if ( '' !== $pending ) {
+			$h .= '<div class="bck-actions"><button type="button" class="button button-primary" id="bck-key-verify">' . esc_html__( 'Verify key', 'bck-mcp' ) . '</button></div>';
 		}
+		$h .= self::verify_hint( $active, $pending );
 		$h .= '<p class="bck-hint">' . esc_html__( 'A key of its own is not needed here. If this site should get one anyway, first disconnect it from the hub below under Hub.', 'bck-mcp' ) . '</p>';
 		if ( count( $keys ) > 1 || ( $keys && 'active' !== $keys[0]['state'] ) ) {
 			$h .= Admin_Backup::keys_html( $keys );

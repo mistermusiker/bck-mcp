@@ -505,24 +505,24 @@ class Verify_Job {
 	 */
 	public static function describe( $job ) {
 		if ( $job['i'] >= count( $job['items'] ) ) {
-			return __( 'Test decryption: finishing …', 'bck-mcp' );
+			return __( 'Test: finishing …', 'bck-mcp' );
 		}
 		$it = $job['items'][ $job['i'] ];
 		switch ( $it['phase'] ) {
 			case 'parts':
 				/* translators: %s: backup ID */
-				return sprintf( __( 'Test decryption %s: checksums of the encrypted files …', 'bck-mcp' ), $it['id'] );
+				return sprintf( __( 'Test of %s: checksums of the encrypted files …', 'bck-mcp' ), $it['id'] );
 			case 'manifest':
 				/* translators: %s: backup ID */
-				return sprintf( __( 'Test decryption %s: decrypting the content list …', 'bck-mcp' ), $it['id'] );
+				return sprintf( __( 'Test of %s: decrypting the content list …', 'bck-mcp' ), $it['id'] );
 			case 'db':
 				/* translators: 1: backup ID, 2: size of the SQL so far, e.g. 12.5 MB */
-				return sprintf( __( 'Test decryption %1$s: decrypting the database, %2$s SQL …', 'bck-mcp' ), $it['id'], Selftest::size( (int) $it['res']['db_sql_bytes'] ) );
+				return sprintf( __( 'Test of %1$s: decrypting the database, %2$s SQL …', 'bck-mcp' ), $it['id'], Selftest::size( (int) $it['res']['db_sql_bytes'] ) );
 			case 'files':
 				$total = (int) $it['res']['manifest_files'];
 				return sprintf(
 					/* translators: 1: backup ID, 2: number of the part, 3: files checked so far, 4: number of files in the backup */
-					_n( 'Test decryption %1$s: decrypting and comparing files, part %2$s, %3$s of %4$s file …', 'Test decryption %1$s: decrypting and comparing files, part %2$s, %3$s of %4$s files …', $total, 'bck-mcp' ),
+					_n( 'Test of %1$s: decrypting and comparing files, part %2$s, %3$s of %4$s file …', 'Test of %1$s: decrypting and comparing files, part %2$s, %3$s of %4$s files …', $total, 'bck-mcp' ),
 					$it['id'],
 					number_format_i18n( (int) $it['pi'] + 1 ),
 					number_format_i18n( (int) $it['res']['files'] ),
@@ -530,6 +530,6 @@ class Verify_Job {
 				);
 		}
 		/* translators: %s: backup ID */
-		return sprintf( __( 'Test decryption %s: finishing …', 'bck-mcp' ), $it['id'] );
+		return sprintf( __( 'Test of %s: finishing …', 'bck-mcp' ), $it['id'] );
 	}
 }

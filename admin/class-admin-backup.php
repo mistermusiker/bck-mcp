@@ -4,7 +4,8 @@
  * Google Drive) grouped by full backup, starting a backup by hand, and the recent runs. It is
  * the first page of the menu, except on the hub, where All sites comes first.
  * The key and the schedule are set on the page Settings, the tests live on the page
- * Diagnostics; their AJAX handlers stay here.
+ * Diagnostics, opening a backup as a test and the check in Google Drive on the page Restore;
+ * their AJAX handlers stay here.
  *
  * @package BCK_MCP
  */
@@ -201,8 +202,7 @@ class Admin_Backup {
 			/* translators: %s: number of backups waiting for the upload */
 			$upload = '<button type="button" class="button" id="bck-upload-start"' . disabled( $running, true, false ) . '>' . esc_html( sprintf( __( 'Upload (%s)', 'bck-mcp' ), number_format_i18n( count( $waiting ) ) ) ) . '</button>';
 		}
-		$actions = ( $connected ? '<button type="button" class="button" id="bck-drive-check">' . esc_html__( 'Check backups in Google Drive', 'bck-mcp' ) . '</button>' : '' )
-			. $upload
+		$actions = $upload
 			. '<button type="button" class="button" data-backup="daily"' . disabled( ! $active || ! $full || $running, true, false ) . '>' . esc_html__( 'Daily backup now', 'bck-mcp' ) . '</button>'
 			. '<button type="button" class="button button-primary" data-backup="full"' . disabled( ! $active || $running, true, false ) . '>' . esc_html__( 'Full backup now', 'bck-mcp' ) . '</button>'
 			. '<button type="button" class="button" id="bck-job-cancel"' . ( $running ? '' : ' hidden' ) . '>' . esc_html__( 'Cancel', 'bck-mcp' ) . '</button>';
@@ -226,7 +226,7 @@ class Admin_Backup {
 			<div class="bck-result"><?php echo self::backups_html( $local, $active ); ?></div>
 			<?php
 			echo Ui::close();
-			echo Admin_Rescue::section();
+			echo '<p class="bck-next-page">' . esc_html__( 'Website down or data lost?', 'bck-mcp' ) . ' <a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Go to the page Restore', 'bck-mcp' ) . '</a></p>';
 			echo Ui::open( 'bck-runs-card', __( 'Recent runs', 'bck-mcp' ) ) . self::runs_html() . Ui::close();
 			// phpcs:enable
 			?>
@@ -865,7 +865,7 @@ class Admin_Backup {
 
 
 	/**
-	 * Form of the test decryption as a template; the dialog on the page Diagnostics shows a
+	 * Form for opening a backup as a test, as a template; the dialog on the page Restore shows a
 	 * copy of it. Only backups on the server can be opened.
 	 *
 	 * @param array $local Backups.
@@ -909,7 +909,7 @@ class Admin_Backup {
 	public static function verify_html() {
 		$r = get_option( Verify_Job::OPTION_RESULT );
 		if ( ! is_array( $r ) || empty( $r['items'] ) ) {
-			return '<p class="bck-empty">' . esc_html__( 'No test decryption yet.', 'bck-mcp' ) . '</p>';
+			return '<p class="bck-empty">' . esc_html__( 'No backup opened as a test yet.', 'bck-mcp' ) . '</p>';
 		}
 		$h = '<thead><tr><th>' . esc_html_x( 'Backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Encrypted files', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Database', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Files in the backup', 'column', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'Result', 'column', 'bck-mcp' ) . '</th></tr></thead><tbody>';
 		foreach ( $r['items'] as $it ) {
