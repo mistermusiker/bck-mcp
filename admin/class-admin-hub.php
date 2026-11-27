@@ -27,13 +27,14 @@ class Admin_Hub {
 	const NONCE = 'bck_mcp_hub';
 
 	/**
-	 * Symbols of the three states, shown with the word.
+	 * Symbols of the states, shown with the word.
 	 *
 	 * @var array
 	 */
 	const SYMBOLS = array(
 		'ok'   => '✓',
 		'busy' => '↻',
+		'new'  => '+',
 		'warn' => '!',
 		'bad'  => '×',
 	);
@@ -64,13 +65,18 @@ class Admin_Hub {
 		$by   = array(
 			'ok'   => array(),
 			'busy' => array(),
+			'new'  => array(),
 			'warn' => array(),
 			'bad'  => array(),
 		);
 		$safe = true;
+		$news = array(); // Evaluations of the newly connected sites, in the order of $by['new'].
 		foreach ( $all as $x ) {
 			$level          = isset( $by[ $x['ev']['level'] ] ) ? $x['ev']['level'] : 'warn';
 			$by[ $level ][] = $x['site'];
+			if ( 'new' === $level ) {
+				$news[] = $x['ev'];
+			}
 			if ( 'warn' === $level && ! $x['ev']['safe'] ) {
 				$safe = false;
 			}
@@ -91,6 +97,23 @@ class Admin_Hub {
 			if ( $safe ) {
 				$text .= __( 'The backups are safe.', 'bck-mcp' ) . ' ';
 			}
+		} elseif ( $by['new'] ) {
+			// Nothing is wrong: the first backup is due. The sentence asks for it.
+			$level = 'new';
+			$named = $by['new'];
+			/* translators: 1: number of sites, 2: list of site addresses */
+			$title = _n( '%2$s is newly connected and has no backup yet.', '%1$s sites are newly connected and have no backup yet: %2$s.', count( $named ), 'bck-mcp' );
+			if ( 1 === count( $named ) ) {
+				$text .= ( $news[0]['can_start']
+					? __( 'Make the first backup now.', 'bck-mcp' )
+					: __( 'Make the first backup on the site itself, under bck-mcp, Backups.', 'bck-mcp' ) ) . ' ';
+				if ( $news[0]['schedule']['on'] && '' !== $news[0]['schedule']['time'] ) {
+					/* translators: %s: time, e.g. 02:00 */
+					$text .= sprintf( __( 'Otherwise the schedule of the site makes it in the night at %s.', 'bck-mcp' ), $news[0]['schedule']['time'] ) . ' ';
+				}
+			} else {
+				$text .= __( 'Make the first backups now, with “Back up now” in each row.', 'bck-mcp' ) . ' ';
+			}
 		} elseif ( $by['busy'] ) {
 			$level = 'busy';
 			$named = $by['busy'];
@@ -108,7 +131,11 @@ class Admin_Hub {
 		$title = $named
 			? sprintf( esc_html( $title ), esc_html( number_format_i18n( count( $named ) ) ), self::site_links( $named ) )
 			: esc_html( $title );
-		if ( in_array( $level, array( 'bad', 'warn' ), true ) && $by['busy'] ) {
+		if ( in_array( $level, array( 'bad', 'warn' ), true ) && $by['new'] ) {
+			/* translators: %s: list of site addresses, e.g. a.com, b.com and c.com */
+			$text .= sprintf( _n( '%s is newly connected and has no backup yet.', '%s are newly connected and have no backup yet.', count( $by['new'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['new'], 'label' ) ) ) . ' ';
+		}
+		if ( in_array( $level, array( 'bad', 'warn', 'new' ), true ) && $by['busy'] ) {
 			/* translators: %s: list of site addresses, e.g. a.com, b.com and c.com */
 			$text .= sprintf( _n( '%s is making a backup right now.', '%s are making a backup right now.', count( $by['busy'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['busy'], 'label' ) ) ) . ' ';
 		}
@@ -124,9 +151,13 @@ class Admin_Hub {
 			/* translators: %s: time, e.g. 07:00 */
 			$text .= sprintf( __( 'The first morning check is at %s.', 'bck-mcp' ), Hub::CHECK_AT );
 		}
-		$button = 1 === count( $named )
-			? '<button type="button" class="button" data-hub-open="' . esc_attr( (string) $named[0]['id'] ) . '">' . esc_html__( 'Show details', 'bck-mcp' ) . '</button>'
-			: '';
+		$button = '';
+		if ( 1 === count( $named ) && 'new' === $level && $news[0]['can_start'] ) {
+			// The button starts the first backup of that site, like "Back up now" in its row.
+			$button = '<button type="button" class="button button-primary" data-hub-first="' . esc_attr( (string) $named[0]['id'] ) . '">' . esc_html__( 'Make the first backup now', 'bck-mcp' ) . '</button>';
+		} elseif ( 1 === count( $named ) ) {
+			$button = '<button type="button" class="button" data-hub-open="' . esc_attr( (string) $named[0]['id'] ) . '">' . esc_html__( 'Show details', 'bck-mcp' ) . '</button>';
+		}
 		return '<div class="bck-hub-summary bck-hub-summary--' . $level . '" role="status">'
 			. '<span class="bck-hub-summary-icon" aria-hidden="true">' . self::SYMBOLS[ $level ] . '</span>'
 			. '<div class="bck-hub-summary-body"><p class="bck-hub-summary-title">' . $title . '</p><p class="bck-hub-summary-text">' . esc_html( trim( $text ) ) . '</p></div>'
@@ -187,6 +218,7 @@ class Admin_Hub {
 			$last = '<span class="bck-sub">' . esc_html_x( 'none yet', 'last backup of a site', 'bck-mcp' ) . '</span>';
 		}
 		$start  = '<button type="button" class="button bck-hub-start' . ( $ev['can_start'] ? '' : ' is-blocked' ) . '" data-hub-start="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '" data-left="' . (int) $ev['left'] . '"'
+			. ( 'first' === $ev['code'] ? ' data-first="1"' : '' )
 			. ( $ev['can_start'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $ev['why'] ) . '" title="' . esc_attr( $ev['why'] ) . '"' ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>';
 		$toggle = '<button type="button" class="button bck-hub-toggle" data-hub-toggle aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="bck-hub-d-' . esc_attr( $id ) . '">' . esc_html__( 'Details', 'bck-mcp' ) . '<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
 		return '<tr class="bck-hub-row" data-site="' . esc_attr( $id ) . '" data-level="' . esc_attr( $ev['level'] ) . '" data-running="' . ( '' !== $ev['running'] ? '1' : '0' ) . '">'
@@ -296,6 +328,18 @@ class Admin_Hub {
 				. Ui::close();
 			echo '</div>';
 			return;
+		}
+		// A site added a moment ago has not been asked yet. Ask it now, so the page shows its real
+		// state at once and not "The hub has not asked yet".
+		foreach ( Hub::ids() as $id ) {
+			$s = Hub::site( $id );
+			if ( $s && Hub::SELF !== $id && ! is_array( $s['status'] ) && ! (int) $s['last_try'] ) {
+				try {
+					Hub::refresh( $id, true, true );
+				} catch ( \Throwable $e ) {
+					continue; // The row then says that the hub has not asked yet.
+				}
+			}
 		}
 		$all  = Hub::all();
 		$rows = '';

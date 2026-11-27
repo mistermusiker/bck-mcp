@@ -11,11 +11,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: bck-mcp\n"
 
-#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:888 admin/class-admin-hub.php:184 admin/class-admin-restore.php:148 assets/backup.js:749 assets/hub.js:301 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:888 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:749 assets/hub.js:306 includes/class-backup-job.php:539
 msgid "Full backup"
 msgstr "Vollbackup"
 
-#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:892 admin/class-admin-hub.php:184 admin/class-admin-restore.php:148 assets/backup.js:742 assets/hub.js:299 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:892 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:742 assets/hub.js:304 includes/class-backup-job.php:539
 msgid "Daily backup"
 msgstr "Tagesbackup"
 
@@ -72,11 +72,11 @@ msgstr "Die letzte Aufgabe wurde abgebrochen (%s Uhr)."
 msgid "Upload (%s)"
 msgstr "Hochladen (%s)"
 
-#: admin/class-admin-backup.php:178 admin/class-admin-hub.php:190
+#: admin/class-admin-backup.php:178 admin/class-admin-hub.php:222
 msgid "Back up now"
 msgstr "Jetzt sichern"
 
-#: admin/class-admin-backup.php:179 admin/class-admin-restore.php:197 assets/backup.js:114 assets/backup.js:203 assets/backup.js:330 assets/backup.js:479 assets/backup.js:520 assets/backup.js:551 assets/backup.js:577 assets/backup.js:645 assets/backup.js:704 assets/backup.js:753 assets/hub.js:305 assets/hub.js:381 assets/hub.js:456 assets/hub.js:535 assets/hub.js:647 assets/hub.js:684 assets/hub.js:739 assets/hub.js:866 assets/modal.js:104
+#: admin/class-admin-backup.php:179 admin/class-admin-restore.php:197 assets/backup.js:114 assets/backup.js:203 assets/backup.js:330 assets/backup.js:479 assets/backup.js:520 assets/backup.js:551 assets/backup.js:577 assets/backup.js:645 assets/backup.js:704 assets/backup.js:753 assets/hub.js:310 assets/hub.js:386 assets/hub.js:461 assets/hub.js:540 assets/hub.js:663 assets/hub.js:700 assets/hub.js:755 assets/hub.js:882 assets/modal.js:104
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -190,15 +190,15 @@ msgstr "Das nächste Backup ist fällig und startet mit dem nächsten Aufruf der
 msgid "Next backup %s."
 msgstr "Nächstes Backup %s."
 
-#: admin/class-admin-backup.php:351 admin/class-admin-hub.php:237
+#: admin/class-admin-backup.php:351 admin/class-admin-hub.php:269
 msgid "What is going on?"
 msgstr "Was ist los?"
 
-#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:238
+#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:270
 msgid "What you can do"
 msgstr "Was Sie tun können"
 
-#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:211
+#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:243
 msgid "Nothing."
 msgstr "Nichts."
 
@@ -442,7 +442,7 @@ msgstr "Hochladen unvollständig"
 msgid "only on the server"
 msgstr "nur auf dem Server"
 
-#: admin/class-admin-backup.php:696 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-admin-restore.php:506 admin/class-admin-restore.php:535 admin/class-ui.php:35
+#: admin/class-admin-backup.php:696 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-admin-restore.php:506 admin/class-admin-restore.php:535 admin/class-ui.php:37
 msgctxt "status chip"
 msgid "Problem"
 msgstr "Problem"
@@ -540,11 +540,11 @@ msgstr "Ergebnis"
 msgid "Schedule, attempt %s"
 msgstr "Zeitplan, %s. Versuch"
 
-#: admin/class-admin-backup.php:789 admin/class-admin-settings.php:192 assets/backup.js:470 assets/hub.js:830 includes/class-hub.php:1676
+#: admin/class-admin-backup.php:789 admin/class-admin-settings.php:192 assets/backup.js:470 assets/hub.js:846 includes/class-hub.php:1696
 msgid "Schedule"
 msgstr "Zeitplan"
 
-#: admin/class-admin-backup.php:791 admin/class-admin-hub.php:272 admin/class-admin-hub.php:276 admin/class-admin-hub.php:392
+#: admin/class-admin-backup.php:791 admin/class-admin-hub.php:304 admin/class-admin-hub.php:308 admin/class-admin-hub.php:436
 msgid "Hub"
 msgstr "Zentrale"
 
@@ -705,7 +705,7 @@ msgstr "Der nächste Schritt endet ohne zu speichern. Die Aufgabe sollte danach 
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date
-#: admin/class-admin-google.php:56 admin/class-admin-hub.php:355 admin/class-admin-hub.php:382 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:48 admin/class-ui.php:88 includes/class-schedule.php:85
+#: admin/class-admin-google.php:56 admin/class-admin-hub.php:399 admin/class-admin-hub.php:426 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:50 admin/class-ui.php:90 includes/class-schedule.php:85
 msgctxt "date format"
 msgid "Y-m-d"
 msgstr "d.m.Y"
@@ -729,7 +729,7 @@ msgstr "rund 1,5 GB"
 
 #. translators: %s: date and time of the backup, e.g. 11/20 01:04
 #. translators: 1: short weekday, e.g. Fri, 2: short date, e.g. 11/20, 3: time, e.g. 01:04
-#: admin/class-admin-google.php:79 admin/class-admin-mcp.php:278 admin/class-ui.php:68 admin/class-ui.php:78 includes/class-hub.php:1213 includes/class-hub.php:1244 includes/class-hub.php:1997 includes/class-hub.php:2088
+#: admin/class-admin-google.php:79 admin/class-admin-mcp.php:278 admin/class-ui.php:70 admin/class-ui.php:80 includes/class-hub.php:1213 includes/class-hub.php:1244 includes/class-hub.php:2017 includes/class-hub.php:2108
 msgctxt "short date format"
 msgid "m/d"
 msgstr "d.m."
@@ -961,408 +961,443 @@ msgid "Folder \"%s\" is reachable."
 msgstr "Ordner „%s“ ist erreichbar."
 
 #. translators: 1: number of sites, 2: list of site addresses
-#: admin/class-admin-hub.php:85
+#: admin/class-admin-hub.php:91
 msgid "%1$s site has a problem: %2$s."
 msgid_plural "%1$s sites have a problem: %2$s."
 msgstr[0] "%1$s Website hat ein Problem: %2$s."
 msgstr[1] "%1$s Websites haben ein Problem: %2$s."
 
 #. translators: 1: number of sites, 2: list of site addresses
-#: admin/class-admin-hub.php:90
+#: admin/class-admin-hub.php:96
 msgid "%1$s site needs checking: %2$s."
 msgid_plural "%1$s sites need checking: %2$s."
 msgstr[0] "%1$s Website bitte prüfen: %2$s."
 msgstr[1] "%1$s Websites bitte prüfen: %2$s."
 
-#: admin/class-admin-hub.php:92
+#: admin/class-admin-hub.php:98
 msgid "The backups are safe."
 msgstr "Die Backups sind aber sicher."
 
 #. translators: 1: number of sites, 2: list of site addresses
-#: admin/class-admin-hub.php:98
+#: admin/class-admin-hub.php:105
+msgid "%2$s is newly connected and has no backup yet."
+msgid_plural "%1$s sites are newly connected and have no backup yet: %2$s."
+msgstr[0] "%2$s ist neu verbunden und hat noch kein Backup."
+msgstr[1] "%1$s Websites sind neu verbunden und haben noch kein Backup: %2$s."
+
+#: admin/class-admin-hub.php:108
+msgid "Make the first backup now."
+msgstr "Machen Sie jetzt das erste Backup."
+
+#: admin/class-admin-hub.php:109
+msgid "Make the first backup on the site itself, under bck-mcp, Backups."
+msgstr "Machen Sie das erste Backup auf der Website selbst, unter bck-mcp, Backups."
+
+#. translators: %s: time, e.g. 02:00
+#: admin/class-admin-hub.php:112
+msgid "Otherwise the schedule of the site makes it in the night at %s."
+msgstr "Sonst macht es der Zeitplan der Website in der Nacht um %s Uhr."
+
+#: admin/class-admin-hub.php:115
+msgid "Make the first backups now, with “Back up now” in each row."
+msgstr "Machen Sie jetzt die ersten Backups, mit „Jetzt sichern“ in jeder Zeile."
+
+#. translators: 1: number of sites, 2: list of site addresses
+#: admin/class-admin-hub.php:121
 msgid "%1$s site is making a backup right now: %2$s."
 msgid_plural "%1$s sites are making a backup right now: %2$s."
 msgstr[0] "%1$s Website macht gerade ein Backup: %2$s."
 msgstr[1] "%1$s Websites machen gerade ein Backup: %2$s."
 
-#: admin/class-admin-hub.php:102
+#: admin/class-admin-hub.php:125
 msgid "The site is fine."
 msgstr "Die Website ist in Ordnung."
 
 #. translators: %s: number of sites
-#: admin/class-admin-hub.php:105
+#: admin/class-admin-hub.php:128
 msgid "%s site is fine."
 msgid_plural "All %s sites are fine."
 msgstr[0] "%s Website ist in Ordnung."
 msgstr[1] "Alle %s Websites sind in Ordnung."
 
 #. translators: %s: list of site addresses, e.g. a.com, b.com and c.com
-#: admin/class-admin-hub.php:113
+#: admin/class-admin-hub.php:136
+msgid "%s is newly connected and has no backup yet."
+msgid_plural "%s are newly connected and have no backup yet."
+msgstr[0] "%s ist neu verbunden und hat noch kein Backup."
+msgstr[1] "%s sind neu verbunden und haben noch kein Backup."
+
+#. translators: %s: list of site addresses, e.g. a.com, b.com and c.com
+#: admin/class-admin-hub.php:140
 msgid "%s is making a backup right now."
 msgid_plural "%s are making a backup right now."
 msgstr[0] "%s macht gerade ein Backup."
 msgstr[1] "%s machen gerade ein Backup."
 
 #. translators: %s: list of site addresses, e.g. a.com, b.com and c.com
-#: admin/class-admin-hub.php:117
+#: admin/class-admin-hub.php:144
 msgid "%s is fine."
 msgid_plural "%s are fine."
 msgstr[0] "%s ist in Ordnung."
 msgstr[1] "%s sind in Ordnung."
 
 #. translators: %s: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:122
+#: admin/class-admin-hub.php:149
 msgid "Morning check %s."
 msgstr "Morgenprüfung %s."
 
 #. translators: %s: time, e.g. 07:00
-#: admin/class-admin-hub.php:125
+#: admin/class-admin-hub.php:152
 msgid "The first morning check is at %s."
 msgstr "Die erste Morgenprüfung kommt um %s Uhr."
 
-#: admin/class-admin-hub.php:128
+#: admin/class-admin-hub.php:157 admin/class-admin-setup.php:429
+msgid "Make the first backup now"
+msgstr "Erstes Backup jetzt machen"
+
+#: admin/class-admin-hub.php:159
 msgid "Show details"
 msgstr "Details zeigen"
 
-#: admin/class-admin-hub.php:171
+#: admin/class-admin-hub.php:202
 msgid "this site, the hub"
 msgstr "diese Website, die Zentrale"
 
-#: admin/class-admin-hub.php:172
+#: admin/class-admin-hub.php:203
 msgid " Asking …"
 msgstr " Fragt nach …"
 
-#: admin/class-admin-hub.php:187
+#: admin/class-admin-hub.php:218
 msgctxt "last backup of a site"
 msgid "none yet"
 msgstr "noch keins"
 
-#: admin/class-admin-hub.php:191
+#: admin/class-admin-hub.php:223
 msgid "Details"
 msgstr "Details"
 
-#: admin/class-admin-hub.php:195
+#: admin/class-admin-hub.php:227
 msgid "Last backup: "
 msgstr "Letztes Backup: "
 
-#: admin/class-admin-hub.php:214
+#: admin/class-admin-hub.php:246
 msgid "backed up"
 msgstr "gesichert"
 
-#: admin/class-admin-hub.php:214
+#: admin/class-admin-hub.php:246
 msgid "no backup"
 msgstr "kein Backup"
 
-#: admin/class-admin-hub.php:220
+#: admin/class-admin-hub.php:252
 msgid "Ask again"
 msgstr "Erneut nachfragen"
 
-#: admin/class-admin-hub.php:225
+#: admin/class-admin-hub.php:257
 msgid "Change time"
 msgstr "Uhrzeit ändern"
 
-#: admin/class-admin-hub.php:225 admin/class-admin-setup.php:46 admin/class-admin-setup.php:46 admin/class-admin-setup.php:403 assets/hub.js:523
+#: admin/class-admin-hub.php:257 admin/class-admin-setup.php:46 admin/class-admin-setup.php:46 admin/class-admin-setup.php:403 assets/hub.js:528
 msgid "Turn schedule on"
 msgstr "Zeitplan einschalten"
 
-#: admin/class-admin-hub.php:229
+#: admin/class-admin-hub.php:261
 msgid "Go to Backups"
 msgstr "Zur Seite Backups"
 
-#: admin/class-admin-hub.php:230
+#: admin/class-admin-hub.php:262
 msgid "Open site"
 msgstr "Website öffnen"
 
-#: admin/class-admin-hub.php:232 admin/class-admin-rescue.php:162 admin/class-admin-restore.php:468 admin/class-admin-restore.php:470
+#: admin/class-admin-hub.php:264 admin/class-admin-rescue.php:162 admin/class-admin-restore.php:468 admin/class-admin-restore.php:470
 msgid "Emergency sheet"
 msgstr "Notfallblatt"
 
-#: admin/class-admin-hub.php:234
+#: admin/class-admin-hub.php:266
 msgid "Remove site"
 msgstr "Website entfernen"
 
-#: admin/class-admin-hub.php:239
+#: admin/class-admin-hub.php:271
 msgid "Last 7 nights"
 msgstr "Letzte 7 Nächte"
 
-#: admin/class-admin-hub.php:254 admin/class-admin-hub.php:340
+#: admin/class-admin-hub.php:286 admin/class-admin-hub.php:384
 msgid "This site is the hub."
 msgstr "Diese Website ist die Zentrale."
 
 #. translators: %s: number of connected sites
-#: admin/class-admin-hub.php:257 admin/class-admin-hub.php:343
+#: admin/class-admin-hub.php:289 admin/class-admin-hub.php:387
 msgid "This site is the hub for %s more site."
 msgid_plural "This site is the hub for %s more sites."
 msgstr[0] "Diese Website ist die Zentrale für %s weitere Website."
 msgstr[1] "Diese Website ist die Zentrale für %s weitere Websites."
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:260
+#: admin/class-admin-hub.php:292
 msgid "Every morning at %s the hub checks every site, also in Google Drive itself, and sends a mail when one falls silent. A weekly summary arrives on Mondays."
 msgstr "Jeden Morgen um %s Uhr sieht die Zentrale bei jeder Website nach, auch selbst in Google Drive, und mailt, wenn eine schweigt. Montags kommt eine Wochenübersicht."
 
-#: admin/class-admin-hub.php:261
+#: admin/class-admin-hub.php:293
 msgid "It also calls the connected sites every 5 minutes so that their nightly backup starts on time; for this only the hub needs a cron job."
 msgstr "Ausserdem ruft sie die verbundenen Websites alle 5 Minuten auf, damit deren Sicherung nachts pünktlich startet; dafür braucht nur die Zentrale einen Cronjob."
 
 #. translators: %s: mail address
-#: admin/class-admin-hub.php:263
+#: admin/class-admin-hub.php:295
 msgid "to %s"
 msgstr "an %s"
 
-#: admin/class-admin-hub.php:264
+#: admin/class-admin-hub.php:296
 msgid "Weekly summary and notifications. The sites keep sending their own notifications themselves, to their own recipients."
 msgstr "Wochenübersicht und Meldungen. Die Websites schicken ihre eigenen Meldungen weiter selbst, an ihre eigenen Empfänger."
 
-#: admin/class-admin-hub.php:265
+#: admin/class-admin-hub.php:297
 msgid "Morning check"
 msgstr "Morgenprüfung"
 
-#: admin/class-admin-hub.php:267 assets/hub.js:676
+#: admin/class-admin-hub.php:299 assets/hub.js:692
 msgid "Hub mails"
 msgstr "Mails der Zentrale"
 
-#: admin/class-admin-hub.php:269 admin/class-admin-settings.php:191 admin/class-admin-settings.php:313 admin/class-admin-settings.php:379 includes/class-updater.php:416
+#: admin/class-admin-hub.php:301 admin/class-admin-settings.php:191 admin/class-admin-settings.php:313 admin/class-admin-settings.php:379 includes/class-updater.php:416
 msgid "Change"
 msgstr "Ändern"
 
-#: admin/class-admin-hub.php:274
+#: admin/class-admin-hub.php:306
 msgid "Switch hub off"
 msgstr "Zentrale ausschalten"
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:289 admin/class-admin.php:108
+#: admin/class-admin-hub.php:321 admin/class-admin.php:108
 msgid "All sites"
 msgstr "Alle Websites"
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:289
+#: admin/class-admin-hub.php:321
 msgid "The state of the backups of all connected sites on one page. The hub checks every morning at %s, also in Google Drive itself, and sends a mail when a site falls silent."
 msgstr "Der Stand der Backups aller verbundenen Websites auf einer Seite. Die Zentrale sieht jeden Morgen um %s Uhr nach, auch selbst in Google Drive, und mailt, wenn eine Website schweigt."
 
-#: admin/class-admin-hub.php:292
+#: admin/class-admin-hub.php:324
 msgid "Settings, Hub"
 msgstr "Einstellungen, Zentrale"
 
-#: admin/class-admin-hub.php:293
+#: admin/class-admin-hub.php:325
 msgid "Hub switched off"
 msgstr "Zentrale ausgeschaltet"
 
 #. translators: %s: link to the settings section Hub
-#: admin/class-admin-hub.php:295
+#: admin/class-admin-hub.php:327
 msgid "This site is not a hub at the moment. You can switch it on under %s."
 msgstr "Diese Website ist im Moment keine Zentrale. Einschalten geht unter %s."
 
-#: admin/class-admin-hub.php:307
+#: admin/class-admin-hub.php:351
 msgid "Sites"
 msgstr "Websites"
 
-#: admin/class-admin-hub.php:307 admin/class-admin-hub.php:314 assets/hub.js:368
+#: admin/class-admin-hub.php:351 admin/class-admin-hub.php:358 assets/hub.js:373
 msgid "Add site"
 msgstr "Website hinzufügen"
 
-#: admin/class-admin-hub.php:308
+#: admin/class-admin-hub.php:352
 msgid "Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do."
 msgstr "Jede Website sichert sich jede Nacht selbst. Hier sehen Sie, ob das geklappt hat, und können bei Bedarf ein Backup anstossen. Ein Klick auf „Details“ zeigt, was los ist und was zu tun ist."
 
-#: admin/class-admin-hub.php:309
+#: admin/class-admin-hub.php:353
 msgid "Site"
 msgstr "Website"
 
-#: admin/class-admin-hub.php:309
+#: admin/class-admin-hub.php:353
 msgctxt "column of the hub table"
 msgid "State"
 msgstr "Stand"
 
-#: admin/class-admin-hub.php:309
+#: admin/class-admin-hub.php:353
 msgid "Last backup"
 msgstr "Letztes Backup"
 
-#: admin/class-admin-hub.php:309
+#: admin/class-admin-hub.php:353
 msgid "Actions"
 msgstr "Aktionen"
 
-#: admin/class-admin-hub.php:311
+#: admin/class-admin-hub.php:355
 msgid "No other site connected yet."
 msgstr "Noch keine andere Website verbunden."
 
 #. translators: %s: version number, e.g. 0.7.0
-#: admin/class-admin-hub.php:313
+#: admin/class-admin-hub.php:357
 msgid "Add the first one. All you need is its address and your login to the WP admin of that site. It must run bck-mcp %s or newer and be connected to Google Drive."
 msgstr "Fügen Sie die erste hinzu. Sie brauchen dafür nur ihre Adresse und Ihre Anmeldung im WP-Admin dieser Website. Dort muss bck-mcp %s oder neuer laufen und mit Google Drive verbunden sein."
 
-#: admin/class-admin-hub.php:316
+#: admin/class-admin-hub.php:360
 msgid "While this page is open, the hub asks every site for its state every minute and looks into Google Drive itself at most every five minutes. “Back up now” starts a backup on the site and then uploads it to Google Drive. The hub can turn on the schedule of a site and change its time; turning it off is only possible on the site itself. Deleting, downloading and opening a backup as a test are also only available there."
 msgstr "Solange diese Seite offen ist, fragt die Zentrale jede Minute bei jeder Website nach dem Stand und sieht höchstens alle fünf Minuten selbst in Google Drive nach. „Jetzt sichern“ startet auf der Website ein Backup und lädt es danach nach Google Drive hoch. Den Zeitplan einer Website kann die Zentrale einschalten und seine Uhrzeit ändern, ausschalten geht nur auf der Website selbst. Löschen, Herunterladen und das probeweise Öffnen eines Backups gibt es ebenfalls nur dort."
 
-#: admin/class-admin-hub.php:345
+#: admin/class-admin-hub.php:389
 msgid "The morning check, the hub mails and switching the hub off are on the page All sites."
 msgstr "Morgenprüfung, Mails der Zentrale und das Ausschalten stehen auf der Seite Alle Websites."
 
-#: admin/class-admin-hub.php:346
+#: admin/class-admin-hub.php:390
 msgid "Go to All sites"
 msgstr "Zu Alle Websites"
 
 #. translators: %s: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:350
+#: admin/class-admin-hub.php:394
 msgid "Last checked %s."
 msgstr "Zuletzt nachgesehen %s."
 
-#: admin/class-admin-hub.php:352
+#: admin/class-admin-hub.php:396
 msgid "It has not asked yet."
 msgstr "Sie hat noch nicht nachgefragt."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
-#: admin/class-admin-hub.php:355
+#: admin/class-admin-hub.php:399
 msgid "Connected to the hub %1$s since %2$s."
 msgstr "Verbunden mit der Zentrale %1$s seit %2$s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:361
+#: admin/class-admin-hub.php:405
 msgid "The new key %s of the hub is waiting. Accept it above under Key."
 msgstr "Der neue Schlüssel %s der Zentrale wartet. Übernehmen Sie ihn oben unter Schlüssel."
 
-#: admin/class-admin-hub.php:363 admin/class-admin-hub.php:464 admin/class-admin-restore.php:429
+#: admin/class-admin-hub.php:407 admin/class-admin-hub.php:508 admin/class-admin-restore.php:429
 msgid "Go to key"
 msgstr "Zum Schlüssel"
 
-#: admin/class-admin-hub.php:365
+#: admin/class-admin-hub.php:409
 msgid "The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line."
 msgstr "Die Zentrale kann hier nie Backups löschen, den Zeitplan ausschalten, die Website wiederherstellen, andere Einstellungen ändern, Software installieren oder Ihre Schlüsselzeile sehen."
 
-#: admin/class-admin-hub.php:366
+#: admin/class-admin-hub.php:410
 msgid "Change rights"
 msgstr "Rechte ändern"
 
-#: admin/class-admin-hub.php:367 assets/hub.js:766
+#: admin/class-admin-hub.php:411 assets/hub.js:782
 msgctxt "hub link"
 msgid "Disconnect"
 msgstr "Trennen"
 
-#: admin/class-admin-hub.php:373
+#: admin/class-admin-hub.php:417
 msgid "The hub needs a verified key. Please first create and check one above under Key."
 msgstr "Die Zentrale braucht einen geprüften Schlüssel. Bitte zuerst oben unter Schlüssel einen erzeugen und prüfen."
 
-#: admin/class-admin-hub.php:375
+#: admin/class-admin-hub.php:419
 msgid "The hub needs the connection to Google Drive to look there itself. Please connect Google Drive above first."
 msgstr "Die Zentrale braucht die Verbindung zu Google Drive, um dort selbst nachzusehen. Bitte zuerst oben Google Drive verbinden."
 
-#: admin/class-admin-hub.php:377
+#: admin/class-admin-hub.php:421
 msgid "This site belongs to no hub."
 msgstr "Diese Website gehört zu keiner Zentrale."
 
-#: admin/class-admin-hub.php:378
+#: admin/class-admin-hub.php:422
 msgid "With a hub you see the backups of several sites on one page. It checks every morning and sends a mail when a site falls silent. It can never delete, restore or change settings."
 msgstr "Mit einer Zentrale sehen Sie die Backups mehrerer Websites auf einer Seite. Sie sieht jeden Morgen nach und mailt, wenn eine Website schweigt. Löschen, wiederherstellen oder Einstellungen ändern kann sie nie."
 
-#: admin/class-admin-hub.php:379
+#: admin/class-admin-hub.php:423
 msgid "This site can be the hub itself. Or you connect it to another hub: there, click “Add site” under bck-mcp, All sites."
 msgstr "Diese Website kann selbst die Zentrale sein. Oder Sie verbinden sie mit einer anderen Zentrale: dort unter bck-mcp, Alle Websites auf „Website hinzufügen“ klicken."
 
-#: admin/class-admin-hub.php:383 assets/hub.js:643
+#: admin/class-admin-hub.php:427 assets/hub.js:659
 msgid "Make this site the hub"
 msgstr "Diese Website zur Zentrale machen"
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:409
+#: admin/class-admin-hub.php:453
 msgid "Until then this site keeps encrypting with %s."
 msgstr "Bis dahin verschliesst diese Website weiter mit %s."
 
-#: admin/class-admin-hub.php:411
+#: admin/class-admin-hub.php:455
 msgid "Until then no backup runs on this site, not even at night."
 msgstr "Bis dahin läuft auf dieser Website kein Backup, auch nachts nicht."
 
-#: admin/class-admin-hub.php:413
+#: admin/class-admin-hub.php:457
 msgid "New key from the hub."
 msgstr "Neuer Schlüssel der Zentrale."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:416
+#: admin/class-admin-hub.php:460
 msgid "The hub %1$s now encrypts new backups with key %2$s. Please accept it."
 msgstr "Die Zentrale %1$s verschliesst neue Backups jetzt mit dem Schlüssel %2$s. Bitte übernehmen Sie ihn."
 
-#: admin/class-admin-hub.php:421
+#: admin/class-admin-hub.php:465
 msgid "After that, the key line of the hub also opens the new backups of this site. Do not create a key of your own here."
 msgstr "Danach öffnet die Schlüsselzeile der Zentrale auch die neuen Backups dieser Website. Erzeugen Sie hier keinen eigenen Schlüssel."
 
-#: admin/class-admin-hub.php:422
+#: admin/class-admin-hub.php:466
 msgid "Accept key"
 msgstr "Schlüssel übernehmen"
 
 #. translators: %s: maximum number of backups a day, e.g. 3
-#: admin/class-admin-hub.php:434
+#: admin/class-admin-hub.php:478
 msgid "The hub may view, start backups (at most %s a day) and turn the schedule on and change its time."
 msgstr "Die Zentrale darf ansehen, Backups starten (höchstens %s am Tag) und den Zeitplan einschalten und seine Uhrzeit ändern."
 
 #. translators: %s: maximum number of backups a day, e.g. 3
-#: admin/class-admin-hub.php:438
+#: admin/class-admin-hub.php:482
 msgid "The hub may view and start backups (at most %s a day)."
 msgstr "Die Zentrale darf ansehen und Backups starten (höchstens %s am Tag)."
 
-#: admin/class-admin-hub.php:441
+#: admin/class-admin-hub.php:485
 msgid "The hub may view and turn the schedule on and change its time."
 msgstr "Die Zentrale darf ansehen und den Zeitplan einschalten und seine Uhrzeit ändern."
 
-#: admin/class-admin-hub.php:443
+#: admin/class-admin-hub.php:487
 msgid "The hub may only view."
 msgstr "Die Zentrale darf nur ansehen."
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-hub.php:460
+#: admin/class-admin-hub.php:504
 msgid "This site is controlled by the hub %s."
 msgstr "Diese Website wird von der Zentrale %s gesteuert."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:462
+#: admin/class-admin-hub.php:506
 msgid "The hub now encrypts new backups with key %s. Please accept it under Settings, Key."
 msgstr "Die Zentrale verschliesst neue Backups jetzt mit dem Schlüssel %s. Bitte übernehmen Sie ihn unter Einstellungen, Schlüssel."
 
-#: admin/class-admin-hub.php:463
+#: admin/class-admin-hub.php:507
 msgid "Until then no backup runs on this site."
 msgstr "Bis dahin läuft auf dieser Website kein Backup."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:481
+#: admin/class-admin-hub.php:525
 msgid "The hub %1$s removed this site %2$s."
 msgstr "Die Zentrale %1$s hat diese Website %2$s entfernt."
 
-#: admin/class-admin-hub.php:482
+#: admin/class-admin-hub.php:526
 msgid "It is no longer in the overview there, and the hub can no longer get in here."
 msgstr "Sie steht dort nicht mehr in der Übersicht, und die Zentrale kommt hier nicht mehr hinein."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:484
+#: admin/class-admin-hub.php:528
 msgid "This site keeps backing up as before, with key %s."
 msgstr "Diese Website sichert weiter wie bisher, mit dem Schlüssel %s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:484
+#: admin/class-admin-hub.php:528
 msgid "The settings of this site stay as they are."
 msgstr "Die Einstellungen dieser Website bleiben, wie sie sind."
 
-#: admin/class-admin-hub.php:485
+#: admin/class-admin-hub.php:529
 msgid "To connect it again, click “Add site” in the hub under bck-mcp, All sites."
 msgstr "Zum erneuten Verbinden in der Zentrale unter bck-mcp, Alle Websites auf „Website hinzufügen“ klicken."
 
-#: admin/class-admin-hub.php:488
+#: admin/class-admin-hub.php:532
 msgid "Hide this note"
 msgstr "Hinweis ausblenden"
 
-#: admin/class-admin-hub.php:498 admin/class-admin-hub.php:528
+#: admin/class-admin-hub.php:542 admin/class-admin-hub.php:572
 msgid "Not allowed."
 msgstr "Keine Berechtigung."
 
-#: admin/class-admin-hub.php:544
+#: admin/class-admin-hub.php:588
 msgid "This site is not (or no longer) a hub. Please reload the page."
 msgstr "Diese Website ist keine Zentrale (mehr). Bitte die Seite neu laden."
 
 #. translators: %s: mail address
-#: admin/class-admin-hub.php:713
+#: admin/class-admin-hub.php:757
 msgid "Saved. The hub mails go to %s."
 msgstr "Gespeichert. Die Mails der Zentrale gehen an %s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:772
+#: admin/class-admin-hub.php:816
 msgid "Accepted. From now on this site encrypts new backups with key %s."
 msgstr "Übernommen. Neue Backups verschliesst diese Website ab jetzt mit Schlüssel %s."
 
@@ -1385,7 +1420,7 @@ msgstr "Zugang vom %s"
 
 #. translators: %s: date and time
 #. translators: 1: version, e.g. 0.7.6, 2: date and time
-#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-ui.php:58 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036 includes/class-updater.php:406
+#: admin/class-admin-mcp.php:121 admin/class-admin-mcp.php:189 admin/class-admin-settings.php:36 admin/class-ui.php:60 includes/class-schedule.php:543 includes/class-schedule.php:803 includes/class-selftest.php:96 includes/class-selftest.php:1036 includes/class-updater.php:406
 msgctxt "date and time format"
 msgid "Y-m-d H:i"
 msgstr "d.m.Y H:i"
@@ -2138,7 +2173,7 @@ msgstr "Zurück zum vorherigen Stand: Die Website wird wieder so, wie sie unmitt
 msgid "Undo"
 msgstr "Rückgängig machen"
 
-#: admin/class-admin-restore.php:334 assets/backup.js:742 assets/hub.js:299
+#: admin/class-admin-restore.php:334 assets/backup.js:742 assets/hub.js:304
 msgid "(recommended)"
 msgstr "(empfohlen)"
 
@@ -2428,7 +2463,7 @@ msgstr "Schlüssel erzeugen"
 msgid "The plugin seals every backup with the public part. Only you see the private part, once, as a line of text. Keep it in your encrypted file and a second copy in another place, never in the same Google Drive or OneDrive as the backups."
 msgstr "Mit dem öffentlichen Teil verschliesst das Plugin jedes Backup. Den privaten Teil sehen nur Sie, einmal, als Textzeile. Bewahren Sie ihn in Ihrer verschlüsselten Datei auf und als zweite Kopie an einem anderen Ort, nie im selben Google Drive oder OneDrive wie die Backups."
 
-#: admin/class-admin-settings.php:107 admin/class-admin-setup.php:45 includes/class-hub.php:1705
+#: admin/class-admin-settings.php:107 admin/class-admin-setup.php:45 includes/class-hub.php:1725
 msgid "Key"
 msgstr "Schlüssel"
 
@@ -2620,7 +2655,7 @@ msgstr "Version %1$s ist verfügbar, installiert ist %2$s. Sie wird automatisch 
 
 #. translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub
 #. translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub
-#: admin/class-admin-settings.php:347 admin/class-admin-settings.php:369 includes/class-hub.php:1729
+#: admin/class-admin-settings.php:347 admin/class-admin-settings.php:369 includes/class-hub.php:1749
 msgctxt "version"
 msgid "unknown"
 msgstr "unbekannt"
@@ -2809,7 +2844,7 @@ msgstr "Verbunden mit %s."
 
 #. translators: %s: site address, e.g. my-site.com
 #. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-setup.php:243 assets/hub.js:492 assets/hub.js:889
+#: admin/class-admin-setup.php:243 assets/hub.js:497 assets/hub.js:905
 msgid "Connected."
 msgstr "Verbunden."
 
@@ -3044,10 +3079,6 @@ msgstr "Zu den Backups"
 msgid "If you do not want to wait until then, make the first full backup now; depending on the size of the site, this takes a few minutes."
 msgstr "Wer nicht bis dahin warten will, macht das erste Vollbackup jetzt; das dauert je nach Grösse der Website einige Minuten."
 
-#: admin/class-admin-setup.php:429
-msgid "Make the first backup now"
-msgstr "Erstes Backup jetzt machen"
-
 #: admin/class-admin-setup.php:432
 msgid "bck-mcp is set up."
 msgstr "bck-mcp ist eingerichtet."
@@ -3112,7 +3143,7 @@ msgctxt "button"
 msgid "Check"
 msgstr "Prüfen"
 
-#: admin/class-admin.php:56 admin/class-admin.php:80 assets/hub.js:419
+#: admin/class-admin.php:56 admin/class-admin.php:80 assets/hub.js:424
 msgid "Checking …"
 msgstr "Prüft …"
 
@@ -3349,10 +3380,15 @@ msgstr "Arbeitsordner: %s, von aussen gesperrt. Testdateien liegen dort in diagn
 
 #: admin/class-ui.php:33
 msgctxt "status chip"
+msgid "New"
+msgstr "neu"
+
+#: admin/class-ui.php:35
+msgctxt "status chip"
 msgid "Check"
 msgstr "prüfen"
 
-#: admin/class-ui.php:37
+#: admin/class-ui.php:39
 msgctxt "status chip"
 msgid "Info"
 msgstr "Info"
@@ -3628,7 +3664,7 @@ msgctxt "time of day"
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: assets/backup.js:481 assets/backup.js:522 assets/backup.js:553 assets/hub.js:686 assets/hub.js:741
+#: assets/backup.js:481 assets/backup.js:522 assets/backup.js:553 assets/hub.js:702 assets/hub.js:757
 msgid "Save"
 msgstr "Speichern"
 
@@ -3640,7 +3676,7 @@ msgstr "Zeitplan ausschalten?"
 msgid "Then no backup is made at night any more. Backups are only made when you start one by hand."
 msgstr "Dann entsteht nachts kein Backup mehr. Backups gibt es nur noch, wenn Sie eines von Hand starten."
 
-#: assets/backup.js:490 assets/hub.js:714
+#: assets/backup.js:490 assets/hub.js:730
 msgid "Switch off"
 msgstr "Ausschalten"
 
@@ -3683,16 +3719,16 @@ msgstr "Backup wird eingespielt …"
 msgid "No answer came back. The page loads again in a moment and shows what is there."
 msgstr "Es kam keine Antwort zurück. Die Seite lädt gleich neu und zeigt den Stand."
 
-#: assets/backup.js:742 assets/hub.js:299
+#: assets/backup.js:742 assets/hub.js:304
 msgid "Backs up everything that is new or changed since the last full backup. Usually takes a few minutes."
 msgstr "Sichert alles, was seit dem letzten Vollbackup neu oder geändert ist. Dauert meist wenige Minuten."
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/backup.js:746 assets/hub.js:296
+#: assets/backup.js:746 assets/hub.js:298
 msgid "Start backup for %s"
 msgstr "Backup für %s starten"
 
-#: assets/backup.js:749 assets/hub.js:301
+#: assets/backup.js:749 assets/hub.js:306
 msgid "Backs up the whole site. Takes as long as on Sundays."
 msgstr "Sichert die ganze Website. Dauert so lange wie sonntags."
 
@@ -3700,15 +3736,15 @@ msgstr "Sichert die ganze Website. Dauert so lange wie sonntags."
 msgid "Backs up the whole site. The first backup is always a full backup."
 msgstr "Sichert die ganze Website. Das erste Backup ist immer ein Vollbackup."
 
-#: assets/backup.js:750 assets/hub.js:302
+#: assets/backup.js:750 assets/hub.js:301 assets/hub.js:307
 msgid "You can close the page afterwards. The backup keeps running on the site and then goes to Google Drive."
 msgstr "Sie können die Seite danach schliessen, das Backup läuft auf der Website weiter und kommt danach nach Google Drive."
 
-#: assets/backup.js:755 assets/backup.js:771 assets/hub.js:307 assets/hub.js:326
+#: assets/backup.js:755 assets/backup.js:771 assets/hub.js:312 assets/hub.js:331
 msgid "Start backup"
 msgstr "Backup starten"
 
-#: assets/backup.js:761 assets/hub.js:312
+#: assets/backup.js:761 assets/hub.js:317
 msgid "Starting …"
 msgstr "Startet …"
 
@@ -3729,7 +3765,7 @@ msgstr "Datei"
 msgid "The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with \"Download\"; you need your key line for that."
 msgstr "Von aussen ist der Ordner gesperrt, erreichbar nur über den Dateimanager oder FTP Ihres Hostings. Zum Wiederherstellen laden Sie das Backup mit „Herunterladen“ herunter; dafür brauchen Sie Ihre Schlüsselzeile."
 
-#: assets/backup.js:824 assets/hub.js:503 assets/hub.js:810 assets/modal.js:101 assets/modal.js:131 assets/modal.js:160 assets/modal.js:163
+#: assets/backup.js:824 assets/hub.js:508 assets/hub.js:826 assets/modal.js:101 assets/modal.js:131 assets/modal.js:160 assets/modal.js:163
 msgid "Close"
 msgstr "Schliessen"
 
@@ -3955,360 +3991,369 @@ msgstr "Auf %s läuft schon ein Backup"
 msgid "The row shows its progress and is updated by itself."
 msgstr "Die Zeile zeigt den Fortschritt und aktualisiert sich von selbst."
 
-#: assets/hub.js:271 assets/hub.js:578
+#: assets/hub.js:271 assets/hub.js:583
 msgid "“Back up now” is not available right now"
 msgstr "Jetzt sichern geht gerade nicht"
 
 #. translators: %d: number of backups the hub may still start today
-#: assets/hub.js:293
+#: assets/hub.js:295
 msgid "The hub may start %d more backup on this site today."
 msgid_plural "The hub may start %d more backups on this site today."
 msgstr[0] "Die Zentrale darf heute noch %d Backup auf dieser Website starten."
 msgstr[1] "Die Zentrale darf heute noch %d Backups auf dieser Website starten."
 
-#: assets/hub.js:321
+#. translators: %s: site address, e.g. my-site.com
+#: assets/hub.js:298
+msgid "Make the first backup of %s"
+msgstr "Erstes Backup von %s machen"
+
+#: assets/hub.js:300
+msgid "The first backup is a full backup of the whole site. Depending on the size of the site, this takes a few minutes."
+msgstr "Das erste Backup ist ein Vollbackup der ganzen Website. Je nach Grösse der Website dauert das einige Minuten."
+
+#: assets/hub.js:326
 msgid "Full backup started"
 msgstr "Vollbackup gestartet"
 
-#: assets/hub.js:339
+#: assets/hub.js:344
 msgid "Remove site from the overview?"
 msgstr "Website aus der Übersicht entfernen?"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:341
+#: assets/hub.js:346
 msgid "%s keeps backing up as before. The site disappears from this overview, and the hub can no longer get in there."
 msgstr "%s sichert weiter wie bisher. Die Website verschwindet aus dieser Übersicht, und die Zentrale kommt dort nicht mehr hinein."
 
-#: assets/hub.js:342
+#: assets/hub.js:347
 msgid "You can add it again at any time with “Add site”."
 msgstr "Wieder aufnehmen geht jederzeit über „Website hinzufügen“."
 
-#: assets/hub.js:343
+#: assets/hub.js:348
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:354
+#: assets/hub.js:359
 msgid "Removed"
 msgstr "Entfernt"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:354
+#: assets/hub.js:359
 msgid "%s did not answer. It is no longer in the overview. On the site itself the connection still shows until you disconnect it there under Settings, Hub."
 msgstr "%s hat nicht geantwortet. Sie steht nicht mehr in der Übersicht. Auf der Website selbst erscheint die Verbindung noch, bis Sie sie dort unter Einstellungen, Zentrale trennen."
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:357
+#: assets/hub.js:362
 msgid "Site removed"
 msgstr "Website entfernt"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:357
+#: assets/hub.js:362
 msgid "%s is no longer in this overview. The site has dropped the connection as well and keeps backing up as before."
 msgstr "%s steht nicht mehr in dieser Übersicht. Die Website hat die Verbindung ebenfalls gelöst und sichert weiter wie bisher."
 
-#: assets/hub.js:359
+#: assets/hub.js:364
 msgid "Removing failed"
 msgstr "Entfernen gescheitert"
 
-#: assets/hub.js:370
+#: assets/hub.js:375
 msgid "Address of the site"
 msgstr "Adresse der Website"
 
-#: assets/hub.js:371
+#: assets/hub.js:376
 msgid "for example my-site.com"
 msgstr "zum Beispiel meine-website.de"
 
-#: assets/hub.js:372
+#: assets/hub.js:377
 msgid "Schedule of the site: every night at"
 msgstr "Zeitplan der Website: jede Nacht um"
 
-#: assets/hub.js:374
+#: assets/hub.js:379
 msgid "The suggested time is one at which none of your other sites backs up yet. If the schedule of the site is still off, the site turns it on at this time when you confirm. A schedule that is already on stays as it is."
 msgstr "Vorgeschlagen ist eine Zeit, zu der noch keine andere Ihrer Websites sichert. Ist der Zeitplan der Website noch aus, schaltet sie ihn beim Bestätigen auf diese Uhrzeit ein. Ein laufender Zeitplan bleibt, wie er ist."
 
 #. translators: %s: version number, e.g. 0.7.0
-#: assets/hub.js:376
+#: assets/hub.js:381
 msgid "Check first: bck-mcp %s or newer is installed there and connected to Google Drive, in the same Google account as this hub. And you can log in to the WP admin there."
 msgstr "Vorher prüfen: bck-mcp %s oder neuer ist dort installiert und mit Google Drive verbunden, im selben Google-Konto wie diese Zentrale. Und Sie können sich dort im WP-Admin anmelden."
 
-#: assets/hub.js:377
+#: assets/hub.js:382
 msgid "After “Next”, the site opens in a new tab. You confirm the connection there. This tab waits until then."
 msgstr "Nach „Weiter“ öffnet sich die Website in einem neuen Tab. Dort bestätigen Sie die Verbindung. Dieser Tab wartet so lange."
 
-#: assets/hub.js:383 assets/hub.js:435
+#: assets/hub.js:388 assets/hub.js:440
 msgid "Next"
 msgstr "Weiter"
 
-#: assets/hub.js:402 includes/class-hub.php:448
+#: assets/hub.js:407 includes/class-hub.php:448
 msgid "Please enter the address of the site, for example my-site.com."
 msgstr "Bitte die Adresse der Website eingeben, zum Beispiel meine-website.de."
 
-#: assets/hub.js:414
+#: assets/hub.js:419
 msgid "Preparing the connection …"
 msgstr "Verbindung wird vorbereitet …"
 
-#: assets/hub.js:415
+#: assets/hub.js:420
 msgid "The hub is checking the address. One moment …"
 msgstr "Die Zentrale prüft die Adresse. Einen Moment …"
 
-#: assets/hub.js:445
+#: assets/hub.js:450
 msgid "Waiting for your confirmation"
 msgstr "Warte auf Ihre Bestätigung"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:449
+#: assets/hub.js:454
 msgid "In the new tab, %s shows the question “Connect to the hub?”. Please click “Connect” there."
 msgstr "Im neuen Tab zeigt %s die Frage „Mit der Zentrale verbinden?“. Bitte dort auf „Verbinden“ klicken."
 
-#: assets/hub.js:450
+#: assets/hub.js:455
 msgid "The browser blocked the new tab. Please click “Open tab”."
 msgstr "Der Browser hat den neuen Tab blockiert. Bitte auf „Tab öffnen“ klicken."
 
-#: assets/hub.js:451
+#: assets/hub.js:456
 msgid "If a login page appears there, log in. If an error or an empty page appears, first log in on the site and then click “Open tab” here. The link is valid for 10 minutes."
 msgstr "Erscheint dort eine Anmeldeseite, melden Sie sich an. Erscheint ein Fehler oder eine leere Seite, melden Sie sich zuerst auf der Website an und klicken dann hier auf „Tab öffnen“. Der Link gilt 10 Minuten."
 
-#: assets/hub.js:453
+#: assets/hub.js:458
 msgid "waiting …"
 msgstr "wartet …"
 
-#: assets/hub.js:465
+#: assets/hub.js:470
 msgid "Open tab"
 msgstr "Tab öffnen"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:492
+#: assets/hub.js:497
 msgid "The hub now asks %s for the first time."
 msgstr "Die Zentrale fragt jetzt zum ersten Mal bei %s nach."
 
-#: assets/hub.js:500
+#: assets/hub.js:505
 msgid "Not connected"
 msgstr "Nicht verbunden"
 
-#: assets/hub.js:501
+#: assets/hub.js:506
 msgid "The confirmation did not come within 10 minutes. The old link is no longer valid."
 msgstr "Die Bestätigung kam nicht innerhalb von 10 Minuten. Der alte Link gilt nicht mehr."
 
-#: assets/hub.js:504
+#: assets/hub.js:509
 msgid "Try again"
 msgstr "Noch einmal versuchen"
 
-#: assets/hub.js:523
+#: assets/hub.js:528
 msgid "Save time"
 msgstr "Uhrzeit speichern"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:526
+#: assets/hub.js:531
 msgid "Time for %s"
 msgstr "Uhrzeit für %s"
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/hub.js:526
+#: assets/hub.js:531
 msgid "Turn schedule on for %s"
 msgstr "Zeitplan für %s einschalten"
 
-#: assets/hub.js:528
+#: assets/hub.js:533
 msgid "A backup every night at"
 msgstr "Jede Nacht ein Backup um"
 
-#: assets/hub.js:530
+#: assets/hub.js:535
 msgid "A full backup on Sundays, a daily backup on the other days. Ideally a time at which none of your other sites backs up."
 msgstr "Sonntags ein Vollbackup, an den anderen Tagen ein Tagesbackup. Am besten eine Zeit, zu der keine andere Ihrer Websites sichert."
 
-#: assets/hub.js:531
+#: assets/hub.js:536
 msgid "The schedule can only be turned off on the site itself. The change shows up in the log there, started by “Hub”."
 msgstr "Ausschalten lässt sich der Zeitplan nur auf der Website selbst. Die Änderung steht dort im Protokoll mit dem Anlass „Zentrale“."
 
-#: assets/hub.js:542
+#: assets/hub.js:547
 msgid "Please choose a time."
 msgstr "Bitte eine Uhrzeit wählen."
 
-#: assets/hub.js:546
+#: assets/hub.js:551
 msgid "Saving …"
 msgstr "Speichert …"
 
-#: assets/hub.js:553
+#: assets/hub.js:558
 msgid "Schedule saved"
 msgstr "Zeitplan gespeichert"
 
-#: assets/hub.js:593
+#: assets/hub.js:609
 msgid "Asking …"
 msgstr "Fragt nach …"
 
-#: assets/hub.js:624
+#: assets/hub.js:640
 msgid "The hub shows the backups of several sites on one page, checks each of them every morning at 07:00, also in Google Drive itself, and sends a mail when a site falls silent. It can never delete, restore or change settings."
 msgstr "Die Zentrale zeigt die Backups mehrerer Websites auf einer Seite, sieht jeden Morgen um 07:00 bei jeder nach, auch selbst in Google Drive, und mailt, wenn eine Website schweigt. Löschen, wiederherstellen oder Einstellungen ändern kann sie nie."
 
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date
-#: assets/hub.js:630
+#: assets/hub.js:646
 msgid "Key for all sites: the key of this site, fingerprint %1$s, verified on %2$s."
 msgstr "Schlüssel für alle Websites: der Schlüssel dieser Website, Fingerabdruck %1$s, geprüft am %2$s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: assets/hub.js:632
+#: assets/hub.js:648
 msgid "Key for all sites: the key of this site, fingerprint %s."
 msgstr "Schlüssel für alle Websites: der Schlüssel dieser Website, Fingerabdruck %s."
 
-#: assets/hub.js:634
+#: assets/hub.js:650
 msgid "Its key line, which you already keep, will also open the backups of the connected sites from now on."
 msgstr "Seine Schlüsselzeile, die Sie schon aufbewahren, öffnet künftig auch die Backups der verbundenen Websites."
 
-#: assets/hub.js:635
+#: assets/hub.js:651
 msgid "Send weekly summary and notifications to"
 msgstr "Wochenübersicht und Meldungen an"
 
-#: assets/hub.js:637
+#: assets/hub.js:653
 msgid "The weekly summary arrives every Monday at 07:00, even when all is well."
 msgstr "Die Wochenübersicht kommt jeden Montag um 07:00, auch wenn alles in Ordnung ist."
 
-#: assets/hub.js:649 assets/hub.js:661
+#: assets/hub.js:665 assets/hub.js:677
 msgid "Switch hub on"
 msgstr "Zentrale einschalten"
 
-#: assets/hub.js:655
+#: assets/hub.js:671
 msgid "Switching on …"
 msgstr "Schaltet ein …"
 
-#: assets/hub.js:678
+#: assets/hub.js:694
 msgid "Send hub mails to"
 msgstr "Mails der Zentrale an"
 
-#: assets/hub.js:680
+#: assets/hub.js:696
 msgid "Weekly summary and notifications. Leave empty for the address from the WordPress settings."
 msgstr "Wochenübersicht und Meldungen. Leer lassen für die Adresse aus den WordPress-Einstellungen."
 
-#: assets/hub.js:711
+#: assets/hub.js:727
 msgid "Switch the hub off?"
 msgstr "Zentrale ausschalten?"
 
-#: assets/hub.js:712
+#: assets/hub.js:728
 msgid "The connected sites keep backing up as before. The page “All sites”, the morning check and the hub mails stop."
 msgstr "Die verbundenen Websites sichern weiter wie bisher. Die Seite „Alle Websites“, die Morgenprüfung und die Mails der Zentrale entfallen."
 
-#: assets/hub.js:713
+#: assets/hub.js:729
 msgid "The connections stay stored. If you switch the hub on again, everything continues."
 msgstr "Die Verbindungen bleiben gespeichert. Schalten Sie die Zentrale wieder ein, geht es weiter."
 
-#: assets/hub.js:721
+#: assets/hub.js:737
 msgid "Switching off failed"
 msgstr "Ausschalten gescheitert"
 
-#: assets/hub.js:733
+#: assets/hub.js:749
 msgid "What the hub may do here"
 msgstr "Was die Zentrale hier darf"
 
-#: assets/hub.js:762
+#: assets/hub.js:778
 msgid "Disconnect from the hub?"
 msgstr "Von der Zentrale trennen?"
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: assets/hub.js:764
+#: assets/hub.js:780
 msgid "The hub %s will no longer see this site and can no longer start anything here."
 msgstr "Die Zentrale %s sieht diese Website danach nicht mehr und kann hier nichts mehr starten."
 
-#: assets/hub.js:765
+#: assets/hub.js:781
 msgid "The backups keep running as before, and the key stays too."
 msgstr "Die Backups laufen weiter wie bisher, auch der Schlüssel bleibt."
 
-#: assets/hub.js:768
+#: assets/hub.js:784
 msgid "Disconnecting failed"
 msgstr "Trennen gescheitert"
 
-#: assets/hub.js:780
+#: assets/hub.js:796
 msgid "Key accepted"
 msgstr "Schlüssel übernommen"
 
-#: assets/hub.js:784
+#: assets/hub.js:800
 msgid "Accepting failed"
 msgstr "Übernehmen gescheitert"
 
-#: assets/hub.js:807
+#: assets/hub.js:823
 msgid "Already connected to a hub"
 msgstr "Schon mit einer Zentrale verbunden"
 
 #. translators: %s: address of the other hub, e.g. my-site.com
-#: assets/hub.js:809
+#: assets/hub.js:825
 msgid "This site already belongs to the hub %s. Disconnect it here under “Hub” first, then choose “Add site” again in the new hub."
 msgstr "Diese Website gehört schon zur Zentrale %s. Trennen Sie sie hier unter „Zentrale“ zuerst, dann in der neuen Zentrale noch einmal „Website hinzufügen“."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: assets/hub.js:818
+#: assets/hub.js:834
 msgid "This site keeps encrypting new backups with your key %s. It is the same as in the hub."
 msgstr "Neue Backups verschliesst diese Website weiter mit Ihrem Schlüssel %s. Er ist derselbe wie in der Zentrale."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: assets/hub.js:821 assets/hub.js:827
+#: assets/hub.js:837 assets/hub.js:843
 msgid "From now on, new backups of this site are encrypted with your shared key, fingerprint %s."
 msgstr "Neue Backups dieser Website werden ab jetzt mit Ihrem gemeinsamen Schlüssel verschlossen, Fingerabdruck %s."
 
-#: assets/hub.js:822
+#: assets/hub.js:838
 msgid "You do not need a new key line."
 msgstr "Sie brauchen keine neue Schlüsselzeile."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: assets/hub.js:824 assets/hub.js:893
+#: assets/hub.js:840 assets/hub.js:909
 msgid "Older backups stay readable with the previous key %s. Please keep its line."
 msgstr "Ältere Backups bleiben mit dem bisherigen Schlüssel %s lesbar. Dessen Zeile bitte weiter aufbewahren."
 
-#: assets/hub.js:828
+#: assets/hub.js:844
 msgid "You do not need a key of your own here."
 msgstr "Einen eigenen Schlüssel brauchen Sie hier nicht."
 
 #. translators: %s: time, e.g. 02:00
-#: assets/hub.js:833
+#: assets/hub.js:849
 msgid "Already on: every night at %s. It stays that way."
 msgstr "Läuft schon: jede Nacht um %s Uhr. Er bleibt so."
 
 #. translators: %s: time field
-#: assets/hub.js:837
+#: assets/hub.js:853
 msgid "turn on now: every night at %s"
 msgstr "jetzt einschalten: jede Nacht um %s Uhr"
 
-#: assets/hub.js:848
+#: assets/hub.js:864
 msgid "Connect to the hub?"
 msgstr "Mit der Zentrale verbinden?"
 
 #. translators: 1: address of the hub, 2: address of this site
-#: assets/hub.js:851
+#: assets/hub.js:867
 msgid "The hub %1$s wants to add %2$s to its overview. There you can then see at a glance whether the backups of this site are running."
 msgstr "Die Zentrale %1$s möchte %2$s in ihre Übersicht aufnehmen. Dort sehen Sie dann auf einen Blick, ob die Backups dieser Website laufen."
 
-#: assets/hub.js:852 includes/class-hub.php:1724
+#: assets/hub.js:868 includes/class-hub.php:1744
 msgid "The hub may"
 msgstr "Die Zentrale darf"
 
-#: assets/hub.js:857
+#: assets/hub.js:873
 msgid "You can disconnect at any time under bck-mcp, Settings, Hub."
 msgstr "Trennen können Sie jederzeit unter bck-mcp, Einstellungen, Zentrale."
 
-#: assets/hub.js:868 assets/hub.js:907
+#: assets/hub.js:884 assets/hub.js:923
 msgid "Connect"
 msgstr "Verbinden"
 
-#: assets/hub.js:876
+#: assets/hub.js:892
 msgid "Connecting …"
 msgstr "Verbindet …"
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: assets/hub.js:889
+#: assets/hub.js:905
 msgid "The hub %s now shows this site."
 msgstr "Die Zentrale %s zeigt diese Website jetzt an."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: assets/hub.js:891
+#: assets/hub.js:907
 msgid "From now on, this site encrypts new backups with the shared key %s."
 msgstr "Neue Backups verschliesst diese Website ab jetzt mit dem gemeinsamen Schlüssel %s."
 
-#: assets/hub.js:898
+#: assets/hub.js:914
 msgid "Connected to the hub"
 msgstr "Mit der Zentrale verbunden"
 
-#: assets/hub.js:902
+#: assets/hub.js:918
 msgid "Close tab"
 msgstr "Tab schliessen"
 
-#: assets/hub.js:917
+#: assets/hub.js:933
 msgid "Connecting is not possible"
 msgstr "Verbinden nicht möglich"
 
@@ -5328,618 +5373,644 @@ msgid "%1$s %2$s at %3$s"
 msgstr "%1$s %2$s %3$s Uhr"
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1319
+#: includes/class-hub.php:1321
 msgid "Open %s in the browser."
 msgstr "%s im Browser öffnen."
 
-#: includes/class-hub.php:1320
+#: includes/class-hub.php:1322
 msgid "If the page does not load, the site itself has a problem. That is a case for the hosting provider."
 msgstr "Lädt die Seite nicht, ist die Website selbst gestört. Das ist ein Fall für das Hosting."
 
 #. translators: %s: day and time, e.g. today at 01:04
-#: includes/class-hub.php:1322 includes/class-hub.php:2012
+#: includes/class-hub.php:1324 includes/class-hub.php:2032
 msgid "The site has not answered since %s."
 msgstr "Die Website antwortet seit %s nicht."
 
-#: includes/class-hub.php:1329
+#: includes/class-hub.php:1331
 msgid "No answer from the site yet."
 msgstr "Noch keine Antwort von der Website."
 
 #. translators: 1: site address, e.g. my-site.com, 2: error message
-#: includes/class-hub.php:1331
+#: includes/class-hub.php:1333
 msgid "The hub has not received a status from %1$s yet: %2$s"
 msgstr "Die Zentrale hat von %1$s noch keinen Stand bekommen: %2$s"
 
-#: includes/class-hub.php:1333
+#: includes/class-hub.php:1335
 msgid "The hub has not asked yet."
 msgstr "Die Zentrale hat noch nicht nachgefragt."
 
-#: includes/class-hub.php:1334
+#: includes/class-hub.php:1336
 msgid "The first request is still pending."
 msgstr "Die erste Nachfrage steht noch aus."
 
-#: includes/class-hub.php:1336
+#: includes/class-hub.php:1338
 msgid "Click “Ask again”."
 msgstr "Auf „Erneut nachfragen“ klicken."
 
-#: includes/class-hub.php:1340
+#: includes/class-hub.php:1342
 msgid "The site has disconnected from the hub."
 msgstr "Die Website hat die Verbindung zur Zentrale getrennt."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1342
+#: includes/class-hub.php:1344
 msgid "%s no longer accepts requests from this hub. The backups there continue independently."
 msgstr "%s nimmt keine Anfragen dieser Zentrale mehr an. Die Backups dort laufen davon unabhängig weiter."
 
-#: includes/class-hub.php:1343
+#: includes/class-hub.php:1345
 msgid "To get the site back into the overview: “Remove site” here, then “Add site” again."
 msgstr "Soll die Website wieder in die Übersicht: hier „Website entfernen“ und danach neu „Website hinzufügen“."
 
-#: includes/class-hub.php:1343
+#: includes/class-hub.php:1345
 msgid "Otherwise just “Remove site”."
 msgstr "Sonst nur „Website entfernen“."
 
-#: includes/class-hub.php:1347
+#: includes/class-hub.php:1349
 msgid "The newest backup is incomplete in Google Drive."
 msgstr "Das neueste Backup ist in Google Drive unvollständig."
 
 #. translators: %s: what does not match, e.g. 2 of 5 files are missing
-#: includes/class-hub.php:1349
+#: includes/class-hub.php:1351
 msgid "The site reports a finished backup, but Google Drive does not match: %s."
 msgstr "Die Website meldet ein fertiges Backup, Google Drive passt aber nicht dazu: %s."
 
-#: includes/class-hub.php:1350
+#: includes/class-hub.php:1352
 msgid "“Back up now” for a fresh backup."
 msgstr "„Jetzt sichern“ für ein frisches Backup."
 
-#: includes/class-hub.php:1350
+#: includes/class-hub.php:1352
 msgid "If it happens again, look at Recent runs under Diagnostics, Log of that site."
 msgstr "Kommt es wieder vor, sehen Sie auf der Website unter Diagnose, Protokoll die Letzten Läufe an."
 
-#: includes/class-hub.php:1355 includes/class-hub.php:1549
+#: includes/class-hub.php:1357 includes/class-hub.php:1569
 msgid "The site has no verified key."
 msgstr "Die Website hat keinen geprüften Schlüssel."
 
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: site address, e.g. my-site.com
-#: includes/class-hub.php:1359
+#: includes/class-hub.php:1361
 msgid "The key %1$s of the hub is waiting on %2$s to be accepted. Until then no backup runs there."
 msgstr "Der Schlüssel %1$s der Zentrale wartet auf %2$s auf die Übernahme. Bis dahin läuft dort kein Backup."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1362
+#: includes/class-hub.php:1364
 msgid "Without a verified key, no backup runs on %s."
 msgstr "Ohne geprüften Schlüssel läuft auf %s keine Sicherung."
 
-#: includes/class-hub.php:1364
+#: includes/class-hub.php:1366
 msgid "On the site, click “Accept key” under bck-mcp, Settings, Key."
 msgstr "Auf der Website unter bck-mcp, Einstellungen, Schlüssel auf „Schlüssel übernehmen“ klicken."
 
-#: includes/class-hub.php:1368
+#: includes/class-hub.php:1370
 msgid "The site is no longer connected to Google Drive."
 msgstr "Die Website ist nicht mehr mit Google Drive verbunden."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1370
+#: includes/class-hub.php:1372
 msgid "%s cannot upload its backups to Google Drive. They are only on the server."
 msgstr "%s kann ihre Backups nicht nach Google Drive hochladen. Sie liegen nur auf dem Server."
 
-#: includes/class-hub.php:1371
+#: includes/class-hub.php:1373
 msgid "On the site, click “Connect Google Drive” under bck-mcp, Settings."
 msgstr "Auf der Website unter bck-mcp, Einstellungen „Google Drive verbinden“."
 
 #. translators: %s: day and time of the newest backup, e.g. yesterday at 01:04
-#: includes/class-hub.php:1379
+#: includes/class-hub.php:1381
 msgid "A new backup is being made. The last one in Google Drive is from %s."
 msgstr "Ein neues Backup entsteht gerade. Das letzte in Google Drive ist von %s."
 
-#: includes/class-hub.php:1381
+#: includes/class-hub.php:1383
 msgid "The first backup is being made."
 msgstr "Das erste Backup entsteht gerade."
 
-#: includes/class-hub.php:1383
+#: includes/class-hub.php:1385
 msgid "As soon as it is confirmed in Google Drive, the hub shows the site as fine. This page follows the progress by itself."
 msgstr "Sobald es in Google Drive bestätigt ist, zeigt die Zentrale die Website als in Ordnung. Diese Seite verfolgt den Fortschritt von selbst."
 
-#: includes/class-hub.php:1384
+#: includes/class-hub.php:1386
 msgid "Nothing. Leave the page open or come back later."
 msgstr "Nichts. Lassen Sie die Seite offen oder schauen Sie später wieder vorbei."
 
+#: includes/class-hub.php:1392
+msgid "Newly connected, no backup yet."
+msgstr "Neu verbunden, noch kein Backup."
+
+#. translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. today at 10:12
+#: includes/class-hub.php:1395
+msgid "%1$s was connected %2$s and has not made a backup yet. That is normal for a new site."
+msgstr "%1$s wurde %2$s verbunden und hat noch kein Backup gemacht. Bei einer neuen Website ist das normal."
+
+#: includes/class-hub.php:1398
+msgid "On the site, click “Back up now” under bck-mcp, Backups."
+msgstr "Auf der Website unter bck-mcp, Backups auf „Jetzt sichern“ klicken."
+
+#: includes/class-hub.php:1399
+msgid "Click “Back up now” here. The first backup is a full backup of the whole site."
+msgstr "Hier auf „Jetzt sichern“ klicken. Das erste Backup ist ein Vollbackup der ganzen Website."
+
+#. translators: %s: time, e.g. 02:00
+#: includes/class-hub.php:1402
+msgid "Or wait: the schedule of the site makes the first backup in the night at %s."
+msgstr "Oder warten: Der Zeitplan der Website macht das erste Backup in der Nacht um %s Uhr."
+
+#: includes/class-hub.php:1403
+msgid "The schedule of the site is off. Turn it on, so the backups run every night by themselves."
+msgstr "Der Zeitplan der Website ist aus. Schalten Sie ihn ein, damit die Backups jede Nacht von selbst laufen."
+
 #. translators: %s: number of hours
-#: includes/class-hub.php:1391
+#: includes/class-hub.php:1411
 msgid "No new backup in Google Drive for %s hour."
 msgid_plural "No new backup in Google Drive for %s hours."
 msgstr[0] "Seit %s Stunde kein neues Backup in Google Drive."
 msgstr[1] "Seit %s Stunden kein neues Backup in Google Drive."
 
 #. translators: %s: day and time, e.g. yesterday at 01:04
-#: includes/class-hub.php:1393
+#: includes/class-hub.php:1413
 msgid "The last backup in Google Drive is from %s. Nothing new has arrived since then."
 msgstr "Das letzte Backup in Google Drive ist von %s. Seitdem ist nichts Neues angekommen."
 
-#: includes/class-hub.php:1395
+#: includes/class-hub.php:1415
 msgid "No backup in Google Drive yet."
 msgstr "Noch kein Backup in Google Drive."
 
-#: includes/class-hub.php:1396
+#: includes/class-hub.php:1416
 msgid "There is no backup of this site in Google Drive yet."
 msgstr "Von dieser Website liegt noch kein Backup in Google Drive."
 
 #. translators: %s: error message of the run
 #. translators: %s: error message of the last run
-#: includes/class-hub.php:1400 includes/class-schedule.php:809
+#: includes/class-hub.php:1420 includes/class-schedule.php:809
 msgid "The last run failed: %s"
 msgstr "Der letzte Lauf ist gescheitert: %s"
 
-#: includes/class-hub.php:1404
+#: includes/class-hub.php:1424
 msgid "On the site, check under bck-mcp, Backups what the last run reports."
 msgstr "Auf der Website unter bck-mcp, Backups nachsehen, was der letzte Lauf meldet."
 
-#: includes/class-hub.php:1404
+#: includes/class-hub.php:1424
 msgid "Then “Back up now”, here or there."
 msgstr "Dann „Jetzt sichern“, hier oder dort."
 
-#: includes/class-hub.php:1405
+#: includes/class-hub.php:1425
 msgid "If it loads, click “Back up now” there under bck-mcp, Backups."
 msgstr "Lädt sie, dort unter bck-mcp, Backups auf „Jetzt sichern“ klicken."
 
-#: includes/class-hub.php:1409
+#: includes/class-hub.php:1429
 msgid "The schedule of the site is off."
 msgstr "Der Zeitplan der Website ist ausgeschaltet."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1411
+#: includes/class-hub.php:1431
 msgid "No backups are made on %s by themselves, only by hand."
 msgstr "Auf %s entstehen keine Backups von selbst, nur von Hand."
 
 #. translators: %s: day and time, e.g. yesterday at 01:04
-#: includes/class-hub.php:1414
+#: includes/class-hub.php:1434
 msgid "The last one is from %s."
 msgstr "Das letzte ist von %s."
 
-#: includes/class-hub.php:1417
+#: includes/class-hub.php:1437
 msgid "Click “Turn schedule on” here in the details and choose a time."
 msgstr "Hier in den Details auf „Zeitplan einschalten“ klicken und eine Uhrzeit wählen."
 
-#: includes/class-hub.php:1417
+#: includes/class-hub.php:1437
 msgid "Or, on the site, turn the schedule on under bck-mcp, Settings."
 msgstr "Oder auf der Website unter bck-mcp, Einstellungen den Zeitplan einschalten."
 
-#: includes/class-hub.php:1418
+#: includes/class-hub.php:1438
 msgid "On the site, turn the schedule on under bck-mcp, Settings."
 msgstr "Auf der Website unter bck-mcp, Einstellungen den Zeitplan einschalten."
 
 #. translators: 1: day and time since when the site does not answer, 2: day and time of the newest backup
-#: includes/class-hub.php:1425
+#: includes/class-hub.php:1445
 msgid "Not answering since %1$s. The backup from %2$s is still confirmed in Google Drive."
 msgstr "Antwortet seit %1$s nicht. Das Backup von %2$s ist trotzdem in Google Drive bestätigt."
 
 #. translators: 1: day and time since when the site does not answer, 2: day and time of the newest backup
-#: includes/class-hub.php:1427
+#: includes/class-hub.php:1447
 msgid "Not answering since %1$s. The backup from %2$s is still in Google Drive according to the site."
 msgstr "Antwortet seit %1$s nicht. Das Backup von %2$s ist trotzdem laut Website in Google Drive."
 
 #. translators: 1: day and time since when the site does not answer, 2: day and time of the newest backup
-#: includes/class-hub.php:1429
+#: includes/class-hub.php:1449
 msgid "Not answering since %1$s. The backup from %2$s is still in Google Drive."
 msgstr "Antwortet seit %1$s nicht. Das Backup von %2$s ist trotzdem in Google Drive."
 
 #. translators: 1: site address, 2: day and time since when, 3: error message, 4: day and time of the newest backup
-#: includes/class-hub.php:1433
+#: includes/class-hub.php:1453
 msgid "The hub has not reached %1$s since %2$s (%3$s). The backup from %4$s is confirmed in Google Drive, so nothing is lost."
 msgstr "Die Zentrale erreicht %1$s seit %2$s nicht (%3$s). Das Backup von %4$s liegt in Google Drive bestätigt, es ist also nichts verloren."
 
 #. translators: 1: site address, 2: day and time since when, 3: error message, 4: day and time of the newest backup
-#: includes/class-hub.php:1435
+#: includes/class-hub.php:1455
 msgid "The hub has not reached %1$s since %2$s (%3$s). The backup from %4$s is in Google Drive according to the site, so nothing is lost."
 msgstr "Die Zentrale erreicht %1$s seit %2$s nicht (%3$s). Das Backup von %4$s liegt laut Website in Google Drive, es ist also nichts verloren."
 
 #. translators: 1: site address, 2: day and time since when, 3: error message, 4: day and time of the newest backup
-#: includes/class-hub.php:1437
+#: includes/class-hub.php:1457
 msgid "The hub has not reached %1$s since %2$s (%3$s). The backup from %4$s is in Google Drive, so nothing is lost."
 msgstr "Die Zentrale erreicht %1$s seit %2$s nicht (%3$s). Das Backup von %4$s liegt in Google Drive, es ist also nichts verloren."
 
-#: includes/class-hub.php:1441
+#: includes/class-hub.php:1461
 msgid "If it loads, it was usually a short disruption. Click “Ask again”."
 msgstr "Lädt sie, war es meist eine kurze Störung. Auf „Erneut nachfragen“ klicken."
 
 #. translators: %s: number of the attempt, e.g. 2
-#: includes/class-hub.php:1451
+#: includes/class-hub.php:1471
 msgid "Backed up, but only on attempt %s."
 msgstr "Gesichert, aber erst beim %s. Versuch."
 
 #. translators: %s: number of the attempt, e.g. 2
-#: includes/class-hub.php:1454
+#: includes/class-hub.php:1474
 msgid "The nightly backup worked, but only on attempt %s. It is confirmed in Google Drive."
 msgstr "Das Backup der Nacht hat geklappt, aber erst beim %s. Anlauf. Es liegt in Google Drive bestätigt."
 
 #. translators: %s: number of the attempt, e.g. 2
-#: includes/class-hub.php:1456
+#: includes/class-hub.php:1476
 msgid "The nightly backup worked, but only on attempt %s. It is in Google Drive according to the site."
 msgstr "Das Backup der Nacht hat geklappt, aber erst beim %s. Anlauf. Es liegt laut Website in Google Drive."
 
 #. translators: %s: number of the attempt, e.g. 2
-#: includes/class-hub.php:1458
+#: includes/class-hub.php:1478
 msgid "The nightly backup worked, but only on attempt %s. It is in Google Drive."
 msgstr "Das Backup der Nacht hat geklappt, aber erst beim %s. Anlauf. Es liegt in Google Drive."
 
-#: includes/class-hub.php:1461
+#: includes/class-hub.php:1481
 msgid "Nothing, as long as it happens rarely."
 msgstr "Nichts, solange es selten vorkommt."
 
-#: includes/class-hub.php:1461
+#: includes/class-hub.php:1481
 msgid "If it happens several nights, look at Recent runs under Diagnostics, Log of that site."
 msgstr "Passiert es mehrere Nächte, sehen Sie auf der Website unter Diagnose, Protokoll die Letzten Läufe an."
 
 #. translators: %s: day and time of the newest backup, e.g. yesterday at 01:04
-#: includes/class-hub.php:1467
+#: includes/class-hub.php:1487
 msgid "The last run failed. But the backup from %s is confirmed in Google Drive."
 msgstr "Der letzte Lauf ist gescheitert. Das Backup von %s ist aber in Google Drive bestätigt."
 
 #. translators: %s: day and time of the newest backup, e.g. yesterday at 01:04
-#: includes/class-hub.php:1469
+#: includes/class-hub.php:1489
 msgid "The last run failed. But the backup from %s is in Google Drive according to the site."
 msgstr "Der letzte Lauf ist gescheitert. Das Backup von %s ist aber laut Website in Google Drive."
 
 #. translators: %s: day and time of the newest backup, e.g. yesterday at 01:04
-#: includes/class-hub.php:1471
+#: includes/class-hub.php:1491
 msgid "The last run failed. But the backup from %s is in Google Drive."
 msgstr "Der letzte Lauf ist gescheitert. Das Backup von %s ist aber in Google Drive."
 
 #. translators: 1: day and time of the run, e.g. today at 01:00, 2: error message
-#: includes/class-hub.php:1475
+#: includes/class-hub.php:1495
 msgid "The run from %1$s failed: %2$s"
 msgstr "Der Lauf von %1$s ist gescheitert: %2$s"
 
-#: includes/class-hub.php:1476
+#: includes/class-hub.php:1496
 msgid "Check on the site under bck-mcp, Backups."
 msgstr "Auf der Website unter bck-mcp, Backups nachsehen."
 
-#: includes/class-hub.php:1476
+#: includes/class-hub.php:1496
 msgid "Then “Back up now”."
 msgstr "Dann „Jetzt sichern“."
 
-#: includes/class-hub.php:1482
+#: includes/class-hub.php:1502
 msgid "Backed up last night and confirmed in Google Drive."
 msgstr "Heute Nacht gesichert und in Google Drive bestätigt."
 
-#: includes/class-hub.php:1483
+#: includes/class-hub.php:1503
 msgid "Backed up last night and in Google Drive according to the site."
 msgstr "Heute Nacht gesichert und laut Website in Google Drive."
 
-#: includes/class-hub.php:1484
+#: includes/class-hub.php:1504
 msgid "Backed up last night and in Google Drive."
 msgstr "Heute Nacht gesichert und in Google Drive."
 
 #. translators: %s: time, e.g. 06:10
-#: includes/class-hub.php:1490
+#: includes/class-hub.php:1510
 msgid "Backed up today at %s and confirmed in Google Drive."
 msgstr "Heute um %s Uhr gesichert und in Google Drive bestätigt."
 
 #. translators: %s: time, e.g. 06:10
-#: includes/class-hub.php:1492
+#: includes/class-hub.php:1512
 msgid "Backed up today at %s and in Google Drive according to the site."
 msgstr "Heute um %s Uhr gesichert und laut Website in Google Drive."
 
 #. translators: %s: time, e.g. 06:10
-#: includes/class-hub.php:1494
+#: includes/class-hub.php:1514
 msgid "Backed up today at %s and in Google Drive."
 msgstr "Heute um %s Uhr gesichert und in Google Drive."
 
 #. translators: %s: day and time of the newest backup, e.g. Fri 11/20 at 01:04
-#: includes/class-hub.php:1500
+#: includes/class-hub.php:1520
 msgid "Last backed up %s and confirmed in Google Drive."
 msgstr "Zuletzt gesichert %s und in Google Drive bestätigt."
 
 #. translators: %s: day and time of the newest backup, e.g. Fri 11/20 at 01:04
-#: includes/class-hub.php:1502
+#: includes/class-hub.php:1522
 msgid "Last backed up %s and in Google Drive according to the site."
 msgstr "Zuletzt gesichert %s und laut Website in Google Drive."
 
 #. translators: %s: day and time of the newest backup, e.g. Fri 11/20 at 01:04
-#: includes/class-hub.php:1504
+#: includes/class-hub.php:1524
 msgid "Last backed up %s and in Google Drive."
 msgstr "Zuletzt gesichert %s und in Google Drive."
 
 #. translators: 1: day and time of the newest backup, 2: result of the check in Google Drive
-#: includes/class-hub.php:1510
+#: includes/class-hub.php:1530
 msgid "All is well. The newest backup is from %1$s: %2$s."
 msgstr "Alles in Ordnung. Das neueste Backup ist von %1$s: %2$s."
 
 #. translators: %s: day and time of the newest backup, e.g. today at 01:04
-#: includes/class-hub.php:1513
+#: includes/class-hub.php:1533
 msgid "All is well. The newest backup is from %s."
 msgstr "Alles in Ordnung. Das neueste Backup ist von %s."
 
 #. translators: 1: time, e.g. 01:30, 2: error message
-#: includes/class-hub.php:1525
+#: includes/class-hub.php:1545
 msgid "The nightly run at %1$s failed: %2$s The newer backup covers it."
 msgstr "Der Nachtlauf um %1$s Uhr ist fehlgeschlagen: %2$s Das neuere Backup gleicht das aus."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: includes/class-hub.php:1530
+#: includes/class-hub.php:1550
 msgid "New key %s is waiting on the site for your confirmation."
 msgstr "Neuer Schlüssel %s wartet auf der Website auf Ihre Bestätigung."
 
-#: includes/class-hub.php:1533
+#: includes/class-hub.php:1553
 msgid "The hub cannot look into the Google Drive of this site itself."
 msgstr "Google Drive dieser Website kann die Zentrale nicht selbst einsehen."
 
-#: includes/class-hub.php:1543
+#: includes/class-hub.php:1563
 msgid "“Back up now” works only once the site answers again."
 msgstr "„Jetzt sichern“ geht erst, wenn die Website wieder antwortet."
 
-#: includes/class-hub.php:1545
+#: includes/class-hub.php:1565
 msgid "A task is running on the site right now. Please wait until it is finished."
 msgstr "Auf der Website läuft gerade eine Aufgabe. Bitte warten, bis sie fertig ist."
 
-#: includes/class-hub.php:1547
+#: includes/class-hub.php:1567
 msgid "The hub has already started three backups on this site today. It works again tomorrow."
 msgstr "Die Zentrale hat heute schon drei Backups auf dieser Website gestartet. Morgen geht es wieder."
 
 #. translators: 1: time, e.g. 01:04, 2: progress text
-#: includes/class-hub.php:1626
+#: includes/class-hub.php:1646
 msgid "Uploading since %1$s: %2$s"
 msgstr "Lädt hoch seit %1$s: %2$s"
 
 #. translators: %s: time, e.g. 01:04
-#: includes/class-hub.php:1629
+#: includes/class-hub.php:1649
 msgid "Uploading since %s"
 msgstr "Lädt hoch seit %s"
 
 #. translators: 1: time, e.g. 01:04, 2: progress text
-#: includes/class-hub.php:1634
+#: includes/class-hub.php:1654
 msgid "Backup running since %1$s: %2$s"
 msgstr "Backup läuft seit %1$s: %2$s"
 
 #. translators: %s: time, e.g. 01:04
-#: includes/class-hub.php:1637
+#: includes/class-hub.php:1657
 msgid "Backup running since %s"
 msgstr "Backup läuft seit %s"
 
 #. translators: 1: time, e.g. 01:04, 2: progress text
-#: includes/class-hub.php:1641
+#: includes/class-hub.php:1661
 msgid "Task running since %1$s: %2$s"
 msgstr "Aufgabe läuft seit %1$s: %2$s"
 
 #. translators: %s: time, e.g. 01:04
-#: includes/class-hub.php:1644
+#: includes/class-hub.php:1664
 msgid "Task running since %s"
 msgstr "Aufgabe läuft seit %s"
 
-#: includes/class-hub.php:1664
+#: includes/class-hub.php:1684
 msgid "switched off"
 msgstr "ausgeschaltet"
 
 #. translators: %s: time, e.g. 02:00
-#: includes/class-hub.php:1667
+#: includes/class-hub.php:1687
 msgid "every night at %s"
 msgstr "jede Nacht %s Uhr"
 
 #. translators: 1: time, e.g. 02:00, 2: day and time of the next run, e.g. Sun 11/22 at 02:00
-#: includes/class-hub.php:1670
+#: includes/class-hub.php:1690
 msgid "every night at %1$s, next run %2$s (full backup)"
 msgstr "jede Nacht %1$s Uhr, nächster Lauf %2$s (Vollbackup)"
 
 #. translators: 1: time, e.g. 02:00, 2: day and time of the next run, e.g. Sun 11/22 at 02:00
-#: includes/class-hub.php:1673
+#: includes/class-hub.php:1693
 msgid "every night at %1$s, next run %2$s (daily backup)"
 msgstr "jede Nacht %1$s Uhr, nächster Lauf %2$s (Tagesbackup)"
 
 #. translators: 1: day and time of the check, e.g. today at 07:00, 2: result of the check
-#: includes/class-hub.php:1684
+#: includes/class-hub.php:1704
 msgid "checked by the hub itself %1$s: %2$s"
 msgstr "von der Zentrale selbst nachgesehen %1$s: %2$s"
 
 #. translators: %s: day and time of the check, e.g. today at 07:00
-#: includes/class-hub.php:1687
+#: includes/class-hub.php:1707
 msgid "checked by the hub itself %s"
 msgstr "von der Zentrale selbst nachgesehen %s"
 
 #. translators: %s: error message
-#: includes/class-hub.php:1694
+#: includes/class-hub.php:1714
 msgid "Checking failed: %s"
 msgstr "Nachsehen gescheitert: %s"
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: includes/class-hub.php:1707
+#: includes/class-hub.php:1727
 msgid "%s, the shared key"
 msgstr "%s, der gemeinsame Schlüssel"
 
-#: includes/class-hub.php:1712
+#: includes/class-hub.php:1732
 msgid "Last answer"
 msgstr "Letzte Antwort"
 
-#: includes/class-hub.php:1713
+#: includes/class-hub.php:1733
 msgctxt "last answer of a site"
 msgid "none yet"
 msgstr "noch keine"
 
-#: includes/class-hub.php:1715
+#: includes/class-hub.php:1735
 msgid "view"
 msgstr "ansehen"
 
 #. translators: %s: number of backups the hub may still start today
-#: includes/class-hub.php:1718
+#: includes/class-hub.php:1738
 msgid "start backups (%s left today)"
 msgid_plural "start backups (%s left today)"
 msgstr[0] "Backups starten (heute noch %s)"
 msgstr[1] "Backups starten (heute noch %s)"
 
 #. translators: %s: number of backups the hub may still start today
-#: includes/class-hub.php:1718
+#: includes/class-hub.php:1738
 msgid "start backups"
 msgstr "Backups starten"
 
-#: includes/class-hub.php:1721
+#: includes/class-hub.php:1741
 msgid "turn the schedule on and change its time"
 msgstr "Zeitplan einschalten und Uhrzeit ändern"
 
-#: includes/class-hub.php:1728
+#: includes/class-hub.php:1748
 msgid "Version"
 msgstr "Version"
 
 #. translators: %s: error message
-#: includes/class-hub.php:1880
+#: includes/class-hub.php:1900
 msgid "Hub, morning check: %s"
 msgstr "Zentrale, Morgenprüfung: %s"
 
 #. translators: %s: error message
-#: includes/class-hub.php:1890
+#: includes/class-hub.php:1910
 msgid "Hub: %s"
 msgstr "Zentrale: %s"
 
 #. translators: %s: address of the page All sites
-#: includes/class-hub.php:1922
+#: includes/class-hub.php:1942
 msgid "Overview: %s"
 msgstr "Zur Übersicht: %s"
 
 #. translators: 1: plugin version, 2: address of the hub, e.g. my-site.com
-#: includes/class-hub.php:1932
+#: includes/class-hub.php:1952
 msgid "bck-mcp %1$s, hub %2$s"
 msgstr "bck-mcp %1$s, Zentrale %2$s"
 
 #. translators: %s: subject of the mail
-#: includes/class-hub.php:1952 includes/class-hub.php:2110
+#: includes/class-hub.php:1972 includes/class-hub.php:2130
 msgid "[bck-mcp Hub] %s"
 msgstr "[bck-mcp Zentrale] %s"
 
-#: includes/class-hub.php:1953
+#: includes/class-hub.php:1973
 msgid "This mail comes at most once a day while the problem lasts."
 msgstr "Diese Mail kommt höchstens einmal am Tag, solange das Problem besteht."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1979
+#: includes/class-hub.php:1999
 msgid "%s: backup in Google Drive incomplete"
 msgstr "%s: Backup in Google Drive unvollständig"
 
 #. translators: 1: address of the hub, 2: time of the morning check, e.g. 07:00, 3: site address
-#: includes/class-hub.php:1981
+#: includes/class-hub.php:2001
 msgid "The hub (%1$s) looked into Google Drive today at %2$s. For the newest backup of %3$s, Google Drive does not match what the site reported:"
 msgstr "Die Zentrale (%1$s) hat heute um %2$s Uhr in Google Drive nachgesehen. Beim neuesten Backup von %3$s passt Google Drive nicht zu dem, was die Website gemeldet hat:"
 
-#: includes/class-hub.php:1983 includes/class-hub.php:2014
+#: includes/class-hub.php:2003 includes/class-hub.php:2034
 msgid "What you can do:"
 msgstr "Was Sie tun können:"
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:1985
+#: includes/class-hub.php:2005
 msgid "1. In the overview, click “Back up now” for %s. This creates a fresh backup."
 msgstr "1. In der Übersicht bei %s auf „Jetzt sichern“ klicken. Das legt ein frisches Backup an."
 
-#: includes/class-hub.php:1986
+#: includes/class-hub.php:2006
 msgid "2. If it happens again, look at Recent runs under Diagnostics, Log of that site."
 msgstr "2. Kommt es wieder vor, sehen Sie auf der Website unter Diagnose, Protokoll die Letzten Läufe an."
 
 #. translators: 1: address of the hub, 2: time of the morning check, e.g. 07:00, 3: site address, 4: weekday, e.g. Friday, 5: short date, e.g. 11/20, 6: time, e.g. 01:04
-#: includes/class-hub.php:1999
+#: includes/class-hub.php:2019
 msgid "The hub (%1$s) checked today at %2$s: no new backup of %3$s has arrived in Google Drive since %4$s, %5$s at %6$s."
 msgstr "Die Zentrale (%1$s) hat heute um %2$s Uhr nachgesehen: Von %3$s ist seit %4$s, %5$s, %6$s Uhr kein neues Backup in Google Drive angekommen."
 
 #. translators: %s: short date of the newest backup, e.g. 11/20
-#: includes/class-hub.php:2001
+#: includes/class-hub.php:2021
 msgid "No. The backup from %s is in Google Drive. Only the backups since then are missing."
 msgstr "Nein. Das Backup vom %s liegt in Google Drive. Es fehlen nur die Backups seitdem."
 
 #. translators: 1: site address, e.g. my-site.com, 2: number of hours
-#: includes/class-hub.php:2003
+#: includes/class-hub.php:2023
 msgid "%1$s: no new backup for %2$s hour"
 msgid_plural "%1$s: no new backup for %2$s hours"
 msgstr[0] "%1$s: seit %2$s Stunde kein neues Backup"
 msgstr[1] "%1$s: seit %2$s Stunden kein neues Backup"
 
 #. translators: 1: address of the hub, 2: time of the morning check, e.g. 07:00, 3: site address
-#: includes/class-hub.php:2006
+#: includes/class-hub.php:2026
 msgid "The hub (%1$s) checked today at %2$s: no backup of %3$s has arrived in Google Drive yet."
 msgstr "Die Zentrale (%1$s) hat heute um %2$s Uhr nachgesehen: Von %3$s ist noch kein Backup in Google Drive angekommen."
 
-#: includes/class-hub.php:2007
+#: includes/class-hub.php:2027
 msgid "This site has no backup in Google Drive yet."
 msgstr "Von dieser Website gibt es noch kein Backup in Google Drive."
 
 #. translators: %s: site address, e.g. my-site.com
-#: includes/class-hub.php:2009
+#: includes/class-hub.php:2029
 msgid "%s: no backup yet"
 msgstr "%s: noch kein Backup"
 
-#: includes/class-hub.php:2013
+#: includes/class-hub.php:2033
 msgid "Is anything lost?"
 msgstr "Ist etwas verloren?"
 
 #. translators: 1: site address, e.g. my-site.com, 2: full address of the site
-#: includes/class-hub.php:2016
+#: includes/class-hub.php:2036
 msgid "1. Open %1$s in the browser: %2$s"
 msgstr "1. %1$s im Browser öffnen: %2$s"
 
-#: includes/class-hub.php:2017
+#: includes/class-hub.php:2037
 msgid "If the page does not load, the site has a problem: contact the hosting provider."
 msgstr "Lädt die Seite nicht, ist die Website gestört: das Hosting kontaktieren."
 
-#: includes/class-hub.php:2018
+#: includes/class-hub.php:2038
 msgid "2. If it loads, click “Back up now” there under bck-mcp, Backups."
 msgstr "2. Lädt sie, dort unter bck-mcp, Backups auf „Jetzt sichern“ klicken."
 
 #. translators: %s: size, e.g. 1.2 GB
-#: includes/class-hub.php:2070
+#: includes/class-hub.php:2090
 msgid "full backup %s"
 msgstr "Vollbackup %s"
 
 #. translators: %s: how many times the site could not be reached
-#: includes/class-hub.php:2074
+#: includes/class-hub.php:2094
 msgid "not reachable %s time"
 msgid_plural "not reachable %s times"
 msgstr[0] "%s-mal nicht erreichbar"
 msgstr[1] "%s-mal nicht erreichbar"
 
 #. translators: %s: one sentence about the state of the site
-#: includes/class-hub.php:2078
+#: includes/class-hub.php:2098
 msgid "now: %s"
 msgstr "jetzt: %s"
 
 #. translators: %s: version on the site, e.g. 0.7.3
-#: includes/class-hub.php:2082
+#: includes/class-hub.php:2102
 msgid "bck-mcp %s, older than on the hub"
 msgstr "bck-mcp %s, älter als auf der Zentrale"
 
 #. translators: 1: site address, e.g. my-site.com, 2: number of nights with a backup
-#: includes/class-hub.php:2085
+#: includes/class-hub.php:2105
 msgid "%1$s: %2$s of 7 nights backed up"
 msgstr "%1$s: %2$s von 7 Nächten gesichert"
 
 #. translators: 1: first day, e.g. 11/16, 2: last day, e.g. 11/22
-#: includes/class-hub.php:2090
+#: includes/class-hub.php:2110
 msgid "%1$s to %2$s"
 msgstr "%1$s bis %2$s"
 
 #. translators: %s: period, e.g. 11/16 to 11/22
-#: includes/class-hub.php:2094
+#: includes/class-hub.php:2114
 msgid "Weekly summary %s: all is well"
 msgstr "Wochenübersicht %s: alles in Ordnung"
 
 #. translators: %s: number of sites
-#: includes/class-hub.php:2096
+#: includes/class-hub.php:2116
 msgid "%s site backed up every night."
 msgid_plural "All %s sites backed up every night."
 msgstr[0] "%s Website hat jede Nacht gesichert."
 msgstr[1] "Alle %s Websites haben jede Nacht gesichert."
 
 #. translators: 1: period, e.g. 11/16 to 11/22, 2: number of sites to check
-#: includes/class-hub.php:2099
+#: includes/class-hub.php:2119
 msgid "Weekly summary %1$s: please check %2$s site"
 msgid_plural "Weekly summary %1$s: please check %2$s sites"
 msgstr[0] "Wochenübersicht %1$s: %2$s Website bitte prüfen"
 msgstr[1] "Wochenübersicht %1$s: %2$s Websites bitte prüfen"
 
-#: includes/class-hub.php:2100
+#: includes/class-hub.php:2120
 msgid "Not all sites backed up every night."
 msgstr "Nicht alle Websites haben jede Nacht gesichert."
 
 #. translators: 1: nights with a backup, 2: all nights of all sites
-#: includes/class-hub.php:2103
+#: includes/class-hub.php:2123
 msgid "%1$s of %2$s nights are in Google Drive."
 msgstr "%1$s von %2$s Nächten sind in Google Drive."
 
 #. translators: %s: address of the hub site
-#: includes/class-hub.php:2106
+#: includes/class-hub.php:2126
 msgid "This mail comes every Monday. If it does not arrive, the hub is not working. Then open %s."
 msgstr "Diese Mail kommt jeden Montag. Bleibt sie aus, arbeitet die Zentrale nicht. Öffnen Sie dann %s."
 

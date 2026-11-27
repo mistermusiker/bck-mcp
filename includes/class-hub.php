@@ -1248,7 +1248,7 @@ class Hub {
 	 * Evaluate a site: state in three steps, one sentence, what is going on, what to do.
 	 *
 	 * @param array $site Site.
-	 * @return array level (ok | busy | warn | bad), code, say, what, todo, hints, safe, reach, newest,
+	 * @return array level (ok | busy | new | warn | bad), code, say, what, todo, hints, safe, reach, newest,
 	 *               kind, bytes, confirmed, running, can_start, why, left, nights, facts, schedule.
 	 */
 	public static function evaluate( $site ) {
@@ -1284,6 +1284,8 @@ class Hub {
 			}
 		}
 		$schedule_why = self::schedule_why( $site );
+		// When the site was connected to this hub (not for the hub itself).
+		$linked = self::SELF === (string) $site['id'] ? 0 : (int) $site['since'];
 
 		$ev = array(
 			'level'     => 'ok',
@@ -1382,6 +1384,24 @@ class Hub {
 			}
 			$ev['what'] = __( 'As soon as it is confirmed in Google Drive, the hub shows the site as fine. This page follows the progress by itself.', 'bck-mcp' );
 			$ev['todo'] = array( __( 'Nothing. Leave the page open or come back later.', 'bck-mcp' ) );
+		} elseif ( ! $newest && $reach && $linked && $now - $linked < self::STALE && ! ( $last_run && 'failed' === $last_run['status'] ) ) {
+			// Connected within the last 26 hours and not backed up yet: nothing is wrong, the first
+			// backup is simply due. After a night without one, the site counts as "stale" below.
+			$ev['level'] = 'new';
+			$ev['code']  = 'first';
+			$ev['say']   = __( 'Newly connected, no backup yet.', 'bck-mcp' );
+			$at          = $enabled && ! empty( $st['schedule']['time'] ) ? (string) $st['schedule']['time'] : '';
+			/* translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. today at 10:12 */
+			$ev['what'] = sprintf( __( '%1$s was connected %2$s and has not made a backup yet. That is normal for a new site.', 'bck-mcp' ), $label, self::when( $linked ) );
+			$ev['todo'] = array(
+				empty( $site['start'] )
+					? __( 'On the site, click “Back up now” under bck-mcp, Backups.', 'bck-mcp' )
+					: __( 'Click “Back up now” here. The first backup is a full backup of the whole site.', 'bck-mcp' ),
+				'' !== $at
+					/* translators: %s: time, e.g. 02:00 */
+					? sprintf( __( 'Or wait: the schedule of the site makes the first backup in the night at %s.', 'bck-mcp' ), $at )
+					: __( 'The schedule of the site is off. Turn it on, so the backups run every night by themselves.', 'bck-mcp' ),
+			);
 		} elseif ( ! $fresh && $enabled ) {
 			$ev['level'] = 'bad';
 			$ev['code']  = 'stale';

@@ -20,7 +20,7 @@ class Ui {
 	/**
 	 * Word for a state, also read out to screen readers on status cards.
 	 *
-	 * @param string $state ok | busy | warn | bad | info.
+	 * @param string $state ok | busy | new | warn | bad | info.
 	 * @return string
 	 */
 	public static function state_label( $state ) {
@@ -29,6 +29,8 @@ class Ui {
 				return _x( 'OK', 'status chip', 'bck-mcp' );
 			case 'busy':
 				return _x( 'Running', 'status chip', 'bck-mcp' );
+			case 'new':
+				return _x( 'New', 'status chip', 'bck-mcp' );
 			case 'warn':
 				return _x( 'Check', 'status chip', 'bck-mcp' );
 			case 'bad':
@@ -101,12 +103,12 @@ class Ui {
 	/**
 	 * Small state chip.
 	 *
-	 * @param string $status ok | busy | warn | bad | info.
+	 * @param string $status ok | busy | new | warn | bad | info.
 	 * @param string $label  Text.
 	 * @return string
 	 */
 	public static function chip( $status, $label ) {
-		$status = in_array( $status, array( 'ok', 'busy', 'warn', 'bad', 'info' ), true ) ? $status : 'info';
+		$status = in_array( $status, array( 'ok', 'busy', 'new', 'warn', 'bad', 'info' ), true ) ? $status : 'info';
 		return '<span class="bck-chip bck-chip-' . $status . '">' . esc_html( $label ) . '</span>';
 	}
 

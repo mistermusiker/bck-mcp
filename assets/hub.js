@@ -289,13 +289,18 @@
 		var id = btn.getAttribute('data-hub-start');
 		var label = btn.getAttribute('data-label');
 		var left = parseInt(btn.getAttribute('data-left'), 10);
+		// The first backup of a site is always a full backup: nothing to choose.
+		var first = btn.getAttribute('data-first') === '1';
 		/* translators: %d: number of backups the hub may still start today */
 		var leftText = left >= 0 ? sprintf(_n('The hub may start %d more backup on this site today.', 'The hub may start %d more backups on this site today.', left, 'bck-mcp'), left) + ' ' : '';
 		window.bckDialog({
 			/* translators: %s: site address, e.g. my-site.com */
-			title: sprintf(__('Start backup for %s', 'bck-mcp'), label),
-			html:
-				'<label class="bck-hub-opt"><input type="radio" name="bck-hub-kind" value="daily" checked>' +
+			title: first ? sprintf(__('Make the first backup of %s', 'bck-mcp'), label) : sprintf(__('Start backup for %s', 'bck-mcp'), label),
+			html: first
+				? '<p>' + esc(__('The first backup is a full backup of the whole site. Depending on the size of the site, this takes a few minutes.', 'bck-mcp')) + '</p>' +
+				'<p class="bck-dialog-meta">' + esc(__('You can close the page afterwards. The backup keeps running on the site and then goes to Google Drive.', 'bck-mcp')) + '</p>' +
+				'<p class="bck-dialog-error"></p>'
+				: '<label class="bck-hub-opt"><input type="radio" name="bck-hub-kind" value="daily" checked>' +
 				'<span class="bck-hub-opt-text"><span><strong>' + esc(__('Daily backup', 'bck-mcp')) + '</strong> ' + esc(__('(recommended)', 'bck-mcp')) + '</span><small>' + esc(__('Backs up everything that is new or changed since the last full backup. Usually takes a few minutes.', 'bck-mcp')) + '</small></span></label>' +
 				'<label class="bck-hub-opt"><input type="radio" name="bck-hub-kind" value="full">' +
 				'<span class="bck-hub-opt-text"><span><strong>' + esc(__('Full backup', 'bck-mcp')) + '</strong></span><small>' + esc(__('Backs up the whole site. Takes as long as on Sundays.', 'bck-mcp')) + '</small></span></label>' +
@@ -311,7 +316,7 @@
 						b.disabled = true;
 						b.textContent = __('Starting …', 'bck-mcp');
 						setError(d, '');
-						post('start', { id: id, kind: kind ? kind.value : 'daily', open: isOpen(id) ? '1' : '0' })
+						post('start', { id: id, kind: first ? 'full' : (kind ? kind.value : 'daily'), open: isOpen(id) ? '1' : '0' })
 							.then(function (r) {
 								d.close();
 								replaceRow(id, r.html);
@@ -578,6 +583,17 @@
 					window.bckAlert({ title: __('“Back up now” is not available right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
 				} else {
 					startClicked(b);
+				}
+				return;
+			}
+			b = t.closest('[data-hub-first]');
+			if (b) {
+				// "Make the first backup now" in the sentence on top: the same as "Back up now" in the row.
+				var firstRow = rowOf(b.getAttribute('data-hub-first'));
+				var firstBtn = firstRow ? firstRow.querySelector('[data-hub-start]') : null;
+				if (firstBtn) {
+					b.disabled = true;
+					startClicked(firstBtn);
 				}
 				return;
 			}

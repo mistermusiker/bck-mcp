@@ -127,7 +127,7 @@
 .bck-status li > span:last-child { min-width: 0; }
 .bck-chip { display: inline-block; flex-shrink: 0; padding: 1px 8px; border-radius: 9999px; font-size: 12px; line-height: 18px; white-space: nowrap; }
 .bck-chip-ok { background: #e6f4ea; color: #1e6b34; }
-.bck-chip-busy { background: var(--bck-info-tint); color: var(--bck-info-ink); }
+.bck-chip-busy, .bck-chip-new { background: var(--bck-info-tint); color: var(--bck-info-ink); }
 .bck-chip-warn { background: #fcf0d6; color: #7a4f00; }
 .bck-chip-bad { background: #fbe4e2; color: #9b2c22; }
 .bck-chip-info { background: #f0f0f1; color: #50575e; }
@@ -407,12 +407,12 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
    site with its state as a word, a sign and a sentence; details fold open below. */
 .bck-hub-summary { display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; border: 2px solid var(--bck-hairline); border-radius: 8px; background: var(--bck-paper); }
 .bck-hub-summary--ok { background: var(--bck-green-tint); border-color: var(--bck-green); }
-.bck-hub-summary--busy { background: var(--bck-info-tint); border-color: var(--bck-info-edge); }
+.bck-hub-summary--busy, .bck-hub-summary--new { background: var(--bck-info-tint); border-color: var(--bck-info-edge); }
 .bck-hub-summary--warn { background: var(--bck-amber-tint); border-color: var(--bck-amber); }
 .bck-hub-summary--bad { background: var(--bck-red-tint); border-color: var(--bck-red); }
 .bck-hub-summary-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; line-height: 1; }
 .bck-hub-summary--ok .bck-hub-summary-icon { background: var(--bck-green); color: var(--bck-paper); }
-.bck-hub-summary--busy .bck-hub-summary-icon { background: var(--bck-info-ink); color: var(--bck-paper); }
+.bck-hub-summary--busy .bck-hub-summary-icon, .bck-hub-summary--new .bck-hub-summary-icon { background: var(--bck-info-ink); color: var(--bck-paper); }
 .bck-hub-summary--warn .bck-hub-summary-icon { background: var(--bck-amber); color: var(--bck-ink); }
 .bck-hub-summary--bad .bck-hub-summary-icon { background: var(--bck-red); color: var(--bck-paper); }
 .bck-wrap .bck-hub-summary-title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--bck-ink); text-wrap: balance; }
