@@ -83,7 +83,7 @@ class Admin {
 	}
 
 	/**
-	 * Menu: Backups, Restore, Settings, Diagnostics; MCP Server adds itself. On the hub, All sites comes
+	 * Menu: Backups, Setup, Restore, Emergency, Settings, Diagnostics; MCP Server adds itself. On the hub, All sites comes
 	 * first: WordPress links the menu "bck-mcp" to its first item, so a click on it opens the
 	 * overview of all sites there and the backups of this site everywhere else.
 	 */
@@ -108,6 +108,7 @@ class Admin {
 			self::$hooks[ Admin_Hub::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp All sites', 'bck-mcp' ), __( 'All sites', 'bck-mcp' ), self::CAP, Admin_Hub::SLUG, array( __NAMESPACE__ . '\\Admin_Hub', 'render' ), 0 );
 		}
 		self::$hooks[ Admin_Restore::SLUG ]  = (string) add_submenu_page( $main, __( 'bck-mcp Restore', 'bck-mcp' ), __( 'Restore', 'bck-mcp' ), self::CAP, Admin_Restore::SLUG, array( __NAMESPACE__ . '\\Admin_Restore', 'render' ) );
+		self::$hooks[ Admin_Emergency::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Emergency', 'bck-mcp' ), __( 'Emergency', 'bck-mcp' ), self::CAP, Admin_Emergency::SLUG, array( __NAMESPACE__ . '\\Admin_Emergency', 'render' ) );
 		self::$hooks[ Admin_Settings::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Settings', 'bck-mcp' ), __( 'Settings', 'bck-mcp' ), self::CAP, Admin_Settings::SLUG, array( __NAMESPACE__ . '\\Admin_Settings', 'render' ) );
 		self::$hooks[ self::SLUG ]           = (string) add_submenu_page( $main, __( 'bck-mcp Diagnostics', 'bck-mcp' ), __( 'Diagnostics', 'bck-mcp' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
 	}
@@ -139,6 +140,7 @@ class Admin {
 			Admin_Setup::SLUG    => array( 'backup', 'setup', 'hub' ),
 			Admin_Hub::SLUG      => array( 'hub' ),
 			Admin_Restore::SLUG  => array( 'backup' ),
+			Admin_Emergency::SLUG => array( 'backup' ),
 			Admin_Settings::SLUG => array( 'backup', 'google', 'admin', 'hub', 'setup' ),
 			self::SLUG           => array( 'admin', 'google', 'backup' ),
 		);

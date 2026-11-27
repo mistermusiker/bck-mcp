@@ -291,7 +291,7 @@ class Download {
 			$full    = Backup_Job::read_header_by_id( $base_id );
 			if ( ! $full ) {
 				/* translators: 1: backup ID of the daily backup, 2: backup ID of the full backup */
-				throw new \RuntimeException( sprintf( __( 'The daily backup %1$s belongs to the full backup %2$s, which is no longer on the server. It is still in Google Drive: “Prepare a backup” on the page Restore fetches it from there, and so does the rescue page.', 'bck-mcp' ), $id, $base_id ) );
+				throw new \RuntimeException( sprintf( __( 'The daily backup %1$s belongs to the full backup %2$s, which is no longer on the server. It is still in Google Drive: the page Restore fetches it from there, and so does the rescue page.', 'bck-mcp' ), $id, $base_id ) );
 			}
 		}
 
@@ -431,7 +431,7 @@ class Download {
 		$cpu = Engine::cpu() - self::$c0;
 		if ( $cpu > self::CPU_MAX ) {
 			/* translators: %s: CPU seconds used */
-			throw new \RuntimeException( sprintf( __( 'Stopped after %s s of CPU time, shortly before the limit at which many hosts end a request (about 60 s). The backup is too large for a download in one go. Use the rescue page instead (page Restore): it opens the week folder from Google Drive on your computer.', 'bck-mcp' ), number_format_i18n( round( $cpu ) ) ) );
+			throw new \RuntimeException( sprintf( __( 'Stopped after %s s of CPU time, shortly before the limit at which many hosts end a request (about 60 s). The backup is too large for a download in one go. Use the rescue page instead (page Emergency): it opens the week folder from Google Drive on your computer.', 'bck-mcp' ), number_format_i18n( round( $cpu ) ) ) );
 		}
 		if ( microtime( true ) - self::$beat >= 3 ) {
 			self::$beat        = microtime( true );

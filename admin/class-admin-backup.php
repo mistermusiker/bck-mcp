@@ -4,7 +4,7 @@
  * Google Drive) grouped by full backup, starting a backup by hand, and the recent runs. It is
  * the first page of the menu, except on the hub, where All sites comes first.
  * The key and the schedule are set on the page Settings, the tests live on the page
- * Diagnostics, opening a backup as a test and the check in Google Drive on the page Restore;
+ * Diagnostics, opening a backup as a test and the check in Google Drive on the page Emergency;
  * their AJAX handlers stay here.
  *
  * @package BCK_MCP
@@ -874,7 +874,7 @@ class Admin_Backup {
 
 
 	/**
-	 * Form for opening a backup as a test, as a template; the dialog on the page Restore shows a
+	 * Form for opening a backup as a test, as a template; the dialog on the page Emergency shows a
 	 * copy of it. Only backups on the server can be opened.
 	 *
 	 * @param array $local Backups.

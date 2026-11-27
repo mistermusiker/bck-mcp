@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.11 - 2026-11-27
+
+- Restore: the page now starts with the list of all backups of this site, the newest week open, older weeks folding open. Each row has the button "Put in"; it opens the dialog with this backup already chosen, so only the scope and the key line are left. A backup that is being prepared, is prepared or is in shows in a card above the list.
+- New page "Emergency": what you need when the website fails completely, and whether it is at hand. A sentence on top says what is still missing; below it the three things (Google account, key line, rescue page), the two checks of the backups, and the two ways to your data. The page notes when the rescue page was last saved. These sections stood on top of the page Restore before.
+
 ## 0.9.10 - 2026-11-27
 
 - Restore: one button for Google Drive instead of two. "Check backups in Google Drive" first adds every backup of this site that is in Google Drive but missing from the list (what "Read backups from Google Drive" did in 0.9.9), then checks every file of the last 14 days. The result names both. The separate button is gone; the section "Put a backup in" points to this one.

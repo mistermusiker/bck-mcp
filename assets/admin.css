@@ -330,6 +330,10 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-row-value > .bck-fold, .bck-row-value > .bck-more { margin-top: 8px; }
 .bck-row-act form { margin: 0; }
 
+/* Page Emergency: the steps of the way without the website */
+.bck-wrap ol.bck-way-steps { margin: 8px 0 0 20px; padding: 0; max-width: 680px; color: var(--bck-ink-soft); }
+.bck-wrap ol.bck-way-steps li { margin: 0 0 4px; padding-left: 2px; font-size: 13px; }
+
 /* One line that leads on to another page. */
 .bck-next-page { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
 
@@ -494,6 +498,9 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-hub-keybox b { font-family: Menlo, Consolas, monospace; font-weight: 600; color: #1d2327; }
 .bck-hub-note { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #f59e0b; border-radius: 6px; background: #fff9e6; color: #92400e; font-size: 13px; }
 .bck-hub-waiting { display: flex; align-items: center; gap: 8px; margin: 0; color: #475569; }
+/* Dialog "Put a backup in": the chosen backup, and the note below the key line */
+.bck-hub-keybox strong { color: #1d2327; }
+.bck-dialog-html p.bck-dialog-note.bck-hub-gap { margin-top: 12px; }
 
 .bck-wrap .bck-plain-list { margin: 0; padding: 0; list-style: none; }
 .bck-wrap .bck-plain-list li { margin: 0 0 4px; }

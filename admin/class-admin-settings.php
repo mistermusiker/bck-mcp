@@ -108,7 +108,7 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Where the key line of the active key is checked: on the page Restore.
+	 * Where the key line of the active key is checked: on the page Emergency.
 	 *
 	 * @param array|null $active  Active key.
 	 * @param string     $pending Fingerprint of a key waiting for its check, or ''.
@@ -118,8 +118,8 @@ class Admin_Settings {
 		if ( ! $active || '' !== $pending ) {
 			return '';
 		}
-		$page = '<a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Restore', 'bck-mcp' ) . '</a>';
-		/* translators: %s: link to the page Restore */
+		$page = '<a href="' . esc_url( Admin::url( Admin_Emergency::SLUG ) ) . '">' . esc_html__( 'Emergency', 'bck-mcp' ) . '</a>';
+		/* translators: %s: link to the page Emergency */
 		return self::sub( sprintf( esc_html__( 'Whether your key line still works, you check on the page %s.', 'bck-mcp' ), $page ) );
 	}
 

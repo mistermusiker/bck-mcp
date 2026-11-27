@@ -12,7 +12,7 @@
  * are: the Google account with the backups, the key line and the rescue page. On the hub there
  * is one sheet for every linked site.
  *
- * Both are offered on the page Restore (class-admin-restore.php).
+ * Both are offered on the page Emergency (class-admin-emergency.php).
  *
  * @package BCK_MCP
  */
@@ -94,6 +94,7 @@ class Admin_Rescue {
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
+		Admin_Emergency::note_saved( $lang ); // The page Emergency shows when it was last saved.
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . self::FILES[ $lang ] . '"' );

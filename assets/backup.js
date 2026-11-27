@@ -266,7 +266,7 @@
 		var cancel = $('bck-job-cancel');
 		progress.hidden = false;
 		if (cancel) { cancel.hidden = false; }
-		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start, #bck-restore-open, #bck-restore-discard, #bck-restore-apply, #bck-restore-undo, #bck-restore-old-delete'), function (b) { b.disabled = true; });
+		Array.prototype.forEach.call(document.querySelectorAll('#bck-backup-now, [data-download], [data-delete], #bck-verify-open, #bck-upload-start, [data-restore], #bck-drive-check, #bck-restore-discard, #bck-restore-apply, #bck-restore-undo, #bck-restore-old-delete'), function (b) { b.disabled = true; });
 		var kill = $('bck-test-kill');
 		if (kill) { kill.disabled = false; }
 
@@ -633,28 +633,31 @@
 	}
 
 	/*
-	 * Restore, first part: choose the backup and the scope, paste the key line. The job fetches,
+	 * Restore, first part: the backup comes from the row of the list; choose the scope and paste
+	 * the key line. The job fetches,
 	 * checks and unpacks the backup next to the website. Once it has started, the page is loaded
 	 * again and shows its progress in the row.
 	 */
-	function restoreDialog() {
+	function restoreDialog(chosen) {
 		var tpl = $('bck-restore-template');
 		if (!tpl) {
 			return;
 		}
 		var d = window.bckDialog({
-			title: __('Prepare a backup', 'bck-mcp'),
+			title: __('Put a backup in', 'bck-mcp'),
 			html: tpl.innerHTML,
 			wide: true,
 			sticky: true,
 			focus: '#bck-restore-line',
 			buttons: [
 				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
-				{ text: _x('Prepare', 'restore', 'bck-mcp'), kind: 'primary', onClick: start }
+				{ text: __('Prepare a backup', 'bck-mcp'), kind: 'primary', onClick: start }
 			]
 		});
-		var id = d.overlay.querySelector('#bck-restore-id');
-		var scope = d.overlay.querySelector('#bck-restore-scope');
+		// The backup was chosen in the list; the dialog names it and where it comes from.
+		d.overlay.querySelector('#bck-restore-name').textContent = chosen.getAttribute('data-name');
+		d.overlay.querySelector('#bck-restore-note').textContent = chosen.getAttribute('data-note');
+		var id = chosen.getAttribute('data-restore');
 		var line = d.overlay.querySelector('#bck-restore-line');
 		line.addEventListener('keydown', function (e) {
 			if (e.key === 'Enter') {
@@ -664,6 +667,7 @@
 		});
 		function start(dlg, btn) {
 			var err = dlg.overlay.querySelector('#bck-restore-error');
+			var scope = dlg.overlay.querySelector('input[name="bck-restore-scope"]:checked');
 			err.textContent = '';
 			if (!line.value.trim()) {
 				err.textContent = __('Please paste the key line.', 'bck-mcp');
@@ -671,11 +675,11 @@
 				return;
 			}
 			btn.disabled = true;
-			post('restore_start', { id: id.value, scope: scope.value, line: line.value })
+			post('restore_start', { id: id, scope: scope ? scope.value : 'all', line: line.value })
 				.then(function () {
 					line.value = '';
 					dlg.close();
-					// The page then shows the row of the running job: progress and "Cancel".
+					// The page then shows the card of the running job: progress and "Cancel".
 					location.reload();
 				})
 				.catch(function (e) {
@@ -838,6 +842,19 @@
 
 	document.addEventListener('click', function (e) {
 		var t = e.target;
+		// A button in the sentence on top of a page stands for a button further down.
+		var press = t.closest('[data-press]');
+		if (press) {
+			var stands = $(press.getAttribute('data-press'));
+			if (stands && !stands.disabled) {
+				stands.click();
+			}
+			return;
+		}
+		// Saving the rescue page is a download; afterwards the page shows that it was saved.
+		if (t.closest('[data-reload]')) {
+			setTimeout(function () { location.reload(); }, 2500);
+		}
 		if (t.id === 'bck-key-generate') {
 			generate(t);
 			return;
@@ -923,8 +940,9 @@
 			verifyStartDialog();
 			return;
 		}
-		if (t.id === 'bck-restore-open') {
-			restoreDialog();
+		var chosen = t.closest('[data-restore]');
+		if (chosen) {
+			restoreDialog(chosen);
 			return;
 		}
 		if (t.id === 'bck-restore-apply') {
