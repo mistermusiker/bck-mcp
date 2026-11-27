@@ -2,6 +2,15 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.8 - 2026-11-27
+
+- Texts reviewed throughout: about 220 messages and page texts are clearer. Wrong or outdated ones are fixed: where to switch the hub off, the progress of "Prepare a backup" (it said "Restore"), the hint on the server folder and on the rescue page, which said bck-mcp cannot put a backup back yet, and the copy hint that only named Cmd+C.
+- Dialog "Put the backup in": says what is lost, depending on the scope: what was added since the backup is then no longer on the website.
+- Cancelling on the page Backups: the dialog and its button name what is cancelled ("Cancel backup", "Cancel upload"), instead of a button "Cancel" that reads like "close the dialog". The note on the last failed or cancelled run names it too.
+- Hub, All sites: the sentence on top speaks of the backups of a site, not of the site ("The backups of all 4 sites are fine").
+- Messages without a next step now name one: server errors, Google Drive full, wrong key line, steps cut off by the server, a readable working folder, a missing header file on the rescue page.
+- German: one word for one thing: "verschlüsseln" (not "verschließen"), "Schlüsselzeile", "Schlüssel UBCK-..." (not "Fingerabdruck"), "Backup" (not "Sicherung", "Lauf", "Aufgabe"), "aufrufen", "einspielen", "Hochladen", "Versuch", "eingeschaltet".
+
 ## 0.9.7 - 2026-11-27
 
 - Removing a site from a hub, disconnecting and switching the hub off: the texts no longer say "as before". They say what it means: the site backs up on its own, without a hub, by its own schedule and with the same key.

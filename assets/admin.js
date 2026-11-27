@@ -25,12 +25,12 @@
 			.then(function (r) {
 				return r.json().catch(function () {
 					// translators: %s: HTTP status code, e.g. 500
-					throw new Error(sprintf(__('The server answered with HTTP %s and no usable data.', 'bck-mcp'), r.status));
+					throw new Error(sprintf(__('The server did not answer usably (HTTP %s). Reload the page and try again. If it stays that way, copy the report under Diagnostics.', 'bck-mcp'), r.status));
 				});
 			})
 			.then(function (j) {
 				if (!j || !j.success) {
-					throw new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					throw new Error((j && j.data && j.data.message) || __('Unknown error. Reload the page and try again.', 'bck-mcp'));
 				}
 				return j.data;
 			});
@@ -362,7 +362,7 @@
 					busy(rb, false);
 					$('bck-report-text').value = d.text;
 					$('bck-report-text').hidden = false;
-					copyText(d.text, $('bck-report-text'), __('The report is on the clipboard. You can now paste it into the chat.', 'bck-mcp'));
+					copyText(d.text, $('bck-report-text'), __('The report is on the clipboard. You can now paste it, for example into a mail or into the chat with Claude.', 'bck-mcp'));
 				})
 				.catch(function (err) { failed('report', rb, err); });
 		}

@@ -122,7 +122,7 @@ class Admin_Google {
 		$text .= ' ' . ( $p['ok'] ? __( 'The checksum at Google matches the original.', 'bck-mcp' ) : __( 'The checksum at Google differs!', 'bck-mcp' ) );
 		$h     = '<ul class="bck-status">' . Ui::status_item( self::chip( $p['ok'] ? 'ok' : 'bad', $p['ok'] ? _x( 'OK', 'status chip', 'bck-mcp' ) : _x( 'Problem', 'status chip', 'bck-mcp' ) ), esc_html( $text ) ) . '</ul>';
 		/* translators: 1: date, e.g. 2026-11-22, 2: time, e.g. 01:30, 3: file name in Google Drive */
-		$h .= '<p class="bck-time">' . esc_html( sprintf( __( 'Test upload on %1$s at %2$s, file "%3$s". You may delete the test file in Google Drive.', 'bck-mcp' ), self::day( $p['time'] ), wp_date( 'H:i', (int) $p['time'] ), $p['name'] ) ) . '</p>';
+		$h .= '<p class="bck-time">' . esc_html( sprintf( __( 'Test upload on %1$s at %2$s, file "%3$s". The test file is no longer needed. You can delete it in Google Drive.', 'bck-mcp' ), self::day( $p['time'] ), wp_date( 'H:i', (int) $p['time'] ), $p['name'] ) ) . '</p>';
 		if ( '' !== $s['folder_id'] ) {
 			$h .= '<p><a class="button" href="' . esc_url( Google::folder_url( $s['folder_id'] ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open folder in Google Drive', 'bck-mcp' ) . ' ↗</a></p>';
 		}
@@ -198,7 +198,7 @@ class Admin_Google {
 				. '<span class="bck-sub">' . esc_html__( 'The details of the Google app are missing in the plugin (includes/google-app.php). Without them no connection is possible.', 'bck-mcp' ) . '</span>';
 		} elseif ( ! Google::is_connected() ) {
 			$html = self::chip( 'bad', __( 'not connected', 'bck-mcp' ) )
-				. '<span class="bck-sub">' . esc_html__( 'Backups stay on the server. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to.', 'bck-mcp' ) . '</span>';
+				. '<span class="bck-sub">' . esc_html__( 'Backups are only on this server. If the server fails, they are gone with it. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to.', 'bck-mcp' ) . '</span>';
 			$actions = '<a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bck_mcp_google_connect' ), 'bck_mcp_google_connect' ) ) . '">' . esc_html__( 'Connect to Google', 'bck-mcp' ) . '</a>';
 		} else {
 			$since = esc_html( self::day( $s['connected'] ) );

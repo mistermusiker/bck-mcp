@@ -1050,7 +1050,7 @@ class Restore_Switch {
 			if ( ! $clean ) {
 				// The journal stays: recover() tries again when the page is shown.
 				/* translators: %s: error message */
-				throw new \RuntimeException( sprintf( __( 'The backup was not put in, and not everything could be taken back yet: %s', 'bck-mcp' ), $e->getMessage() ) );
+				throw new \RuntimeException( sprintf( __( 'The backup was not put in. Not everything has been taken back yet, though: %s Load the page again; it goes on tidying up.', 'bck-mcp' ), $e->getMessage() ) );
 			}
 			$back['neutral'] = false;
 			update_option( Restore_Job::OPTION, $back, false );
@@ -1058,7 +1058,7 @@ class Restore_Switch {
 			@unlink( self::journal_file() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			self::tidy( $back );
 			/* translators: %s: error message */
-			throw new \RuntimeException( sprintf( __( 'The backup was not put in, the website is as it was: %s', 'bck-mcp' ), $e->getMessage() ) );
+			throw new \RuntimeException( sprintf( __( 'The backup was not put in. The website is unchanged: %s', 'bck-mcp' ), $e->getMessage() ) );
 		}
 		self::refresh();
 		self::maintenance( false );
@@ -1183,14 +1183,14 @@ class Restore_Switch {
 			self::maintenance( false );
 			if ( ! $clean ) {
 				/* translators: %s: error message */
-				throw new \RuntimeException( sprintf( __( 'Putting the backup in was not undone, and not everything could be taken back yet: %s', 'bck-mcp' ), $e->getMessage() ) );
+				throw new \RuntimeException( sprintf( __( 'Putting the backup in was not undone. Not everything has been taken back yet, though: %s Load the page again; it goes on tidying up.', 'bck-mcp' ), $e->getMessage() ) );
 			}
 			$state['neutral'] = false;
 			update_option( Restore_Job::OPTION, $state, false );
 			@unlink( self::journal_file() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			self::tidy( $state );
 			/* translators: %s: error message */
-			throw new \RuntimeException( sprintf( __( 'Putting the backup in was not undone, the website is as it was: %s', 'bck-mcp' ), $e->getMessage() ) );
+			throw new \RuntimeException( sprintf( __( 'Putting the backup in was not undone. The website is unchanged: %s', 'bck-mcp' ), $e->getMessage() ) );
 		}
 		self::refresh();
 		self::maintenance( false );

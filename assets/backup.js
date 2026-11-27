@@ -34,13 +34,13 @@
 			.then(function (r) {
 				return r.json().catch(function () {
 					// translators: %s: HTTP status code, e.g. 500
-					throw new Error(sprintf(__('The server answered with HTTP %s and no usable data.', 'bck-mcp'), r.status));
+					throw new Error(sprintf(__('The server did not answer usably (HTTP %s). Reload the page and try again. If it stays that way, copy the report under Diagnostics.', 'bck-mcp'), r.status));
 				});
 			})
 			.then(function (j) {
 				if (!j || !j.success) {
 					// The server said no and named the reason; told apart from "no answer came".
-					var refusal = new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					var refusal = new Error((j && j.data && j.data.message) || __('Unknown error. Reload the page and try again.', 'bck-mcp'));
 					refusal.refused = true;
 					throw refusal;
 				}
@@ -81,7 +81,7 @@
 			if (ok) {
 				done();
 			} else {
-				window.bckAlert({ title: __('Copying is not possible', 'bck-mcp'), message: __('Please select the line in the dialog and copy it with Cmd+C.', 'bck-mcp'), type: 'info' });
+				window.bckAlert({ title: __('Copying is not possible', 'bck-mcp'), message: __('Please select the key line in the dialog and copy it: Ctrl+C, on a Mac Cmd+C.', 'bck-mcp'), type: 'info' });
 			}
 		};
 		if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -97,7 +97,7 @@
 	 */
 	function showKey(k) {
 		var html =
-			'<p>' + esc(__('This is your private key. It is shown only this once. Save it now, for example in your encrypted file, and keep a second copy in another place. Without it no backup can be opened.', 'bck-mcp')) + '</p>' +
+			'<p>' + esc(__('This is your key line. It is shown only this once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups. Without it no backup can be opened.', 'bck-mcp')) + '</p>' +
 			'<div class="bck-keyline">' + esc(k.line) + '</div>' +
 			// translators: 1: key ID, e.g. MRM2-QBWM, 2: date, 3: name of the site
 			'<p class="bck-dialog-meta">' + esc(sprintf(__('Key ID %1$s · created %2$s · %3$s', 'bck-mcp'), k.fingerprint, k.created, data.site)) + '</p>' +
@@ -274,6 +274,7 @@
 			post('job_status')
 				.then(function (s) {
 					if (s.status === 'running') {
+						if (cancel) { cancel.setAttribute('data-type', s.type || ''); } // The cancel dialog names what runs.
 						// translators: 1: progress of the job, 2: number of the current step
 						progress.textContent = sprintf(__('%1$s (step %2$s)', 'bck-mcp'), s.text, s.steps + 1);
 						setTimeout(tick, 2000);
@@ -285,7 +286,13 @@
 						progress.textContent = s.type === 'backup' ? __('Backup done, the upload to Google Drive starts …', 'bck-mcp') : __('Done.', 'bck-mcp');
 						setTimeout(function () { location.reload(); }, s.type === 'backup' ? 2500 : 300);
 					} else if (s.status === 'failed') {
-						window.bckAlert({ title: __('Job failed', 'bck-mcp'), message: s.error || __('Unknown error.', 'bck-mcp'), type: 'error', onClose: function () { location.reload(); } });
+						var failed = {
+							backup: __('Backup failed', 'bck-mcp'),
+							upload: __('Upload failed', 'bck-mcp'),
+							verify: __('Test failed', 'bck-mcp'),
+							restore: __('Preparing failed', 'bck-mcp')
+						};
+						window.bckAlert({ title: failed[s.type] || __('Job failed', 'bck-mcp'), message: s.error || __('Unknown error. Reload the page and try again.', 'bck-mcp'), type: 'error', onClose: function () { location.reload(); } });
 					} else {
 						location.reload();
 					}
@@ -317,7 +324,7 @@
 				// translators: %s: id of the full backup
 				: sprintf(esc(__('You get the full backup %s: all files and the database.', 'bck-mcp')), '<strong>' + esc(name) + '</strong>')) +
 			'</p>' +
-			'<p>' + esc(__('Your browser downloads a TAR file with database.sql and the folder files. The server decrypts on the fly, no decrypted file is created on the server. The key line is not stored.', 'bck-mcp')) + '</p>' +
+			'<p>' + esc(__('Your browser downloads an archive file (.tar). It holds the database (database.sql) and the folder files with all files of the website. On a Mac a double click opens the archive, on Windows for example 7-Zip. Decryption happens during the download; no decrypted file is created on the server. The key line is not stored.', 'bck-mcp')) + '</p>' +
 			'<input type="password" class="bck-dialog-input" id="bck-download-line" autocomplete="off" spellcheck="false" placeholder="bck_priv_…">' +
 			'<div class="bck-dialog-error" id="bck-download-error"></div>';
 		var d = window.bckDialog({
@@ -820,7 +827,7 @@
 				'<p>' + esc(__('The backup is in the folder', 'bck-mcp')) + '</p>' +
 				'<p><code class="bck-dialog-path">' + esc(button.getAttribute('data-path') || '').replace(/\//g, '/<wbr>') + '</code></p>' +
 				'<table class="bck-dialog-files"><thead><tr><th>' + esc(_x('File', 'column', 'bck-mcp')) + '</th><th class="bck-dialog-size">' + esc(_x('Size', 'column', 'bck-mcp')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-				'<p class="bck-dialog-note">' + esc(__('The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with "Download"; you need your key line for that.', 'bck-mcp')) + '</p>',
+				'<p class="bck-dialog-note">' + esc(__('The folder is locked from outside and can only be reached through the file manager or FTP of your host. You can put a backup in on the page Restore. “Download” gives it to you decrypted on your computer. For both you need your key line.', 'bck-mcp')) + '</p>',
 			buttons: [{ text: __('Close', 'bck-mcp'), kind: 'primary' }]
 		});
 	}
@@ -849,10 +856,18 @@
 			return;
 		}
 		if (t.id === 'bck-job-cancel') {
+			// Title and button name what is cancelled; a plain "Cancel" would read as "close the dialog".
+			var kinds = {
+				backup: [__('Cancel backup', 'bck-mcp'), __('The backup ends at its next step. The unfinished backup is deleted.', 'bck-mcp'), _x('Cancel backup', 'button', 'bck-mcp')],
+				upload: [__('Cancel upload', 'bck-mcp'), __('The upload ends at its next step. Next time it continues where it stopped.', 'bck-mcp'), _x('Cancel upload', 'button', 'bck-mcp')],
+				verify: [__('Cancel test', 'bck-mcp'), __('The test ends at its next step. Nothing changes in the backup.', 'bck-mcp'), _x('Cancel test', 'button', 'bck-mcp')],
+				restore: [__('Cancel preparing', 'bck-mcp'), __('The job ends at its next step. What was fetched and unpacked so far is removed. The website stays as it is.', 'bck-mcp'), _x('Cancel preparing', 'button', 'bck-mcp')]
+			};
+			var job = kinds[t.getAttribute('data-type')] || kinds.backup;
 			window.bckConfirm({
-				title: __('Cancel job', 'bck-mcp'),
-				message: __('The running job ends at its next step. An unfinished backup is deleted. An upload that has started continues next time where it stopped.', 'bck-mcp'),
-				confirmText: _x('Cancel job', 'button', 'bck-mcp'),
+				title: job[0],
+				message: job[1],
+				confirmText: job[2],
 				cancelText: __('Keep running', 'bck-mcp'),
 				confirmClass: 'danger',
 				onConfirm: function () {

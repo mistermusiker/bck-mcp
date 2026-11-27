@@ -88,14 +88,14 @@ class Admin_Hub {
 			$level = 'bad';
 			$named = $by['bad'];
 			/* translators: 1: number of sites, 2: list of site addresses */
-			$title = _n( '%1$s site has a problem: %2$s.', '%1$s sites have a problem: %2$s.', count( $named ), 'bck-mcp' );
+			$title = _n( '%1$s site has a problem with its backup: %2$s.', '%1$s sites have a problem with their backups: %2$s.', count( $named ), 'bck-mcp' );
 		} elseif ( $by['warn'] ) {
 			$level = 'warn';
 			$named = $by['warn'];
 			/* translators: 1: number of sites, 2: list of site addresses */
 			$title = _n( '%1$s site needs checking: %2$s.', '%1$s sites need checking: %2$s.', count( $named ), 'bck-mcp' );
 			if ( $safe ) {
-				$text .= __( 'The backups are safe.', 'bck-mcp' ) . ' ';
+				$text .= _n( 'There is a current backup of this site, though.', 'There is a current backup of each of these sites, though.', count( $named ), 'bck-mcp' ) . ' ';
 			}
 		} elseif ( $by['new'] ) {
 			// Nothing is wrong: the first backup is due. The sentence asks for it.
@@ -122,10 +122,10 @@ class Admin_Hub {
 		} else {
 			$level = 'ok';
 			if ( 1 === $n ) {
-				$title = __( 'The site is fine.', 'bck-mcp' );
+				$title = __( 'The backups of the site are fine.', 'bck-mcp' );
 			} else {
 				/* translators: %s: number of sites */
-				$title = sprintf( _n( '%s site is fine.', 'All %s sites are fine.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
+				$title = sprintf( _n( 'The backups of %s site are fine.', 'The backups of all %s sites are fine.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
 			}
 		}
 		$title = $named
@@ -141,7 +141,7 @@ class Admin_Hub {
 		}
 		if ( 'ok' !== $level && $by['ok'] ) {
 			/* translators: %s: list of site addresses, e.g. a.com, b.com and c.com */
-			$text .= sprintf( _n( '%s is fine.', '%s are fine.', count( $by['ok'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['ok'], 'label' ) ) ) . ' ';
+			$text .= sprintf( _n( 'The backups of %s are fine.', 'The backups of %s are fine.', count( $by['ok'] ), 'bck-mcp' ), wp_sprintf( '%l', wp_list_pluck( $by['ok'], 'label' ) ) ) . ' ';
 		}
 		$hs = Hub::settings();
 		if ( $hs['check_finished'] ) {
@@ -501,7 +501,7 @@ class Admin_Hub {
 		}
 		$own = Keys::active();
 		/* translators: %s: address of the hub, e.g. my-site.com */
-		$head = sprintf( __( 'This site is controlled by the hub %s.', 'bck-mcp' ), $link['hub_label'] );
+		$head = sprintf( __( 'This site belongs to the hub %s.', 'bck-mcp' ), $link['hub_label'] );
 		/* translators: %s: key ID, e.g. MRM2-QBWM */
 		$text = sprintf( __( 'The hub now encrypts new backups with key %s. Please accept it under Settings, Key.', 'bck-mcp' ), $link['offer']['fp'] )
 			. ( $own ? '' : ' ' . __( 'Until then no backup runs on this site.', 'bck-mcp' ) );

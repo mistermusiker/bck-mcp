@@ -27,7 +27,7 @@
 			})
 			.then(function (j) {
 				if (!j || !j.success) {
-					throw new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					throw new Error((j && j.data && j.data.message) || __('Unknown error. Reload the page and try again.', 'bck-mcp'));
 				}
 				return j.data;
 			});

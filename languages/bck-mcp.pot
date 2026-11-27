@@ -10,11 +10,11 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: bck-mcp\n"
 
-#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:888 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:749 assets/hub.js:306 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:71 admin/class-admin-backup.php:899 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:756 assets/hub.js:306 includes/class-backup-job.php:539
 msgid "Full backup"
 msgstr ""
 
-#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:892 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:742 assets/hub.js:304 includes/class-backup-job.php:539
+#: admin/class-admin-backup.php:73 admin/class-admin-backup.php:903 admin/class-admin-hub.php:215 admin/class-admin-restore.php:148 assets/backup.js:749 assets/hub.js:304 includes/class-backup-job.php:539
 msgid "Daily backup"
 msgstr ""
 
@@ -46,659 +46,679 @@ msgctxt "run result in text"
 msgid "running"
 msgstr ""
 
-#. translators: 1: date and time, 2: error message
-#: admin/class-admin-backup.php:135
-msgid "The last job failed (%1$s): %2$s"
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:136
+msgid "The last backup failed (%s)."
 msgstr ""
 
 #. translators: %s: date and time
 #: admin/class-admin-backup.php:138
-msgid "The last job failed (%s)."
-msgstr ""
-
-#. translators: 1: date and time, 2: error message
-#: admin/class-admin-backup.php:142
-msgid "The last job was cancelled (%1$s): %2$s"
+msgid "The last upload failed (%s)."
 msgstr ""
 
 #. translators: %s: date and time
-#: admin/class-admin-backup.php:145
-msgid "The last job was cancelled (%s)."
+#: admin/class-admin-backup.php:140
+msgid "The last test failed (%s)."
+msgstr ""
+
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:142
+msgid "Preparing a backup failed (%s)."
+msgstr ""
+
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:147
+msgid "The last backup was cancelled (%s)."
+msgstr ""
+
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:149
+msgid "The last upload was cancelled (%s)."
+msgstr ""
+
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:151
+msgid "The last test was cancelled (%s)."
+msgstr ""
+
+#. translators: %s: date and time
+#: admin/class-admin-backup.php:153
+msgid "Preparing a backup was cancelled (%s)."
 msgstr ""
 
 #. translators: %s: number of backups waiting for the upload
-#: admin/class-admin-backup.php:175
+#: admin/class-admin-backup.php:186
 msgid "Upload (%s)"
 msgstr ""
 
-#: admin/class-admin-backup.php:178 admin/class-admin-hub.php:222
+#: admin/class-admin-backup.php:189 admin/class-admin-hub.php:222
 msgid "Back up now"
 msgstr ""
 
-#: admin/class-admin-backup.php:179 admin/class-admin-restore.php:197 assets/backup.js:114 assets/backup.js:203 assets/backup.js:330 assets/backup.js:479 assets/backup.js:520 assets/backup.js:551 assets/backup.js:577 assets/backup.js:645 assets/backup.js:704 assets/backup.js:753 assets/hub.js:310 assets/hub.js:386 assets/hub.js:461 assets/hub.js:540 assets/hub.js:663 assets/hub.js:700 assets/hub.js:755 assets/hub.js:882 assets/modal.js:104
+#: admin/class-admin-backup.php:190 admin/class-admin-restore.php:197 assets/backup.js:114 assets/backup.js:203 assets/backup.js:337 assets/backup.js:486 assets/backup.js:527 assets/backup.js:558 assets/backup.js:584 assets/backup.js:652 assets/backup.js:711 assets/backup.js:760 assets/hub.js:310 assets/hub.js:386 assets/hub.js:461 assets/hub.js:540 assets/hub.js:663 assets/hub.js:700 assets/hub.js:755 assets/hub.js:882 assets/modal.js:104
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-admin-backup.php:185 admin/class-admin.php:93 admin/class-admin.php:563
+#: admin/class-admin-backup.php:196 admin/class-admin.php:93 admin/class-admin.php:563
 msgid "Backups"
 msgstr ""
 
-#: admin/class-admin-backup.php:185
+#: admin/class-admin-backup.php:196
 msgid "Every night bck-mcp backs up this site to Google Drive, encrypted. Here you see all backups and can start one by hand when needed. Google only sees encrypted files; a backup can only be opened with your key line."
 msgstr ""
 
-#: admin/class-admin-backup.php:195
+#: admin/class-admin-backup.php:206
 msgid "Backups of this site"
 msgstr ""
 
-#: admin/class-admin-backup.php:196
+#: admin/class-admin-backup.php:207
 msgid "A full backup on Sundays, on the other days a daily backup with everything that is new or changed since the full backup. Every backup goes to Google Drive right after it is made and is checked there. Only the current week stays on the server; older backups are only in Google Drive."
 msgstr ""
 
-#: admin/class-admin-backup.php:203
+#: admin/class-admin-backup.php:214
 msgid "Website down or data lost?"
 msgstr ""
 
-#: admin/class-admin-backup.php:203
+#: admin/class-admin-backup.php:214
 msgid "Go to the page Restore"
 msgstr ""
 
 #. translators: %s: time, e.g. 01:00
-#: admin/class-admin-backup.php:219
+#: admin/class-admin-backup.php:230
 msgid "tomorrow at %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:233
+#: admin/class-admin-backup.php:244
 msgid "Set up the key under Settings, Key."
 msgstr ""
 
-#: admin/class-admin-backup.php:236
+#: admin/class-admin-backup.php:247
 msgid "Connect Google Drive under Settings, Google Drive."
 msgstr ""
 
-#: admin/class-admin-backup.php:239
+#: admin/class-admin-backup.php:250
 msgid "Switch the schedule on under Settings, Schedule."
 msgstr ""
 
-#: admin/class-admin-backup.php:242
+#: admin/class-admin-backup.php:253
 msgid "Upload them with “Upload” above the list."
 msgstr ""
 
-#: admin/class-admin-backup.php:245
+#: admin/class-admin-backup.php:256
 msgid "Start a backup with “Back up now”. If that fails as well, run the tests under Diagnostics."
 msgstr ""
 
-#: admin/class-admin-backup.php:247
+#: admin/class-admin-backup.php:258
 msgid "Run the tests under Diagnostics."
 msgstr ""
 
-#: admin/class-admin-backup.php:250
+#: admin/class-admin-backup.php:261
 msgid "Check again on the page Restore with “Check backups in Google Drive”. If the problem stays, start a full backup."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: admin/class-admin-backup.php:290
+#: admin/class-admin-backup.php:301
 msgid "%s is being backed up right now."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: admin/class-admin-backup.php:294
+#: admin/class-admin-backup.php:305
 msgid "There is no backup of %s yet."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: admin/class-admin-backup.php:298
+#: admin/class-admin-backup.php:309
 msgid "%s is backed up."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: admin/class-admin-backup.php:302
-msgid "%s is backed up, but not everything is fine."
+#: admin/class-admin-backup.php:313
+msgid "%s is backed up. There is something to check, though, see below."
 msgstr ""
 
 #. translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. yesterday at 01:00
-#: admin/class-admin-backup.php:306
+#: admin/class-admin-backup.php:317
 msgid "The last backup of %1$s in Google Drive is from %2$s."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: admin/class-admin-backup.php:310
+#: admin/class-admin-backup.php:321
 msgid "No backup of %s is in Google Drive."
 msgstr ""
 
-#: admin/class-admin-backup.php:315
+#: admin/class-admin-backup.php:326
 msgid "The progress is shown below, above the list."
 msgstr ""
 
 #. translators: %s: day and time, e.g. today at 01:00
-#: admin/class-admin-backup.php:319
+#: admin/class-admin-backup.php:330
 msgid "Last backup %s, not in Google Drive yet."
 msgstr ""
 
 #. translators: %s: day and time, e.g. today at 01:00
-#: admin/class-admin-backup.php:322
+#: admin/class-admin-backup.php:333
 msgid "Last backup %s, confirmed in Google Drive."
 msgstr ""
 
-#: admin/class-admin-backup.php:327
-msgid "The next backup is due and starts with the next call of the website."
+#: admin/class-admin-backup.php:338 admin/class-admin-setup.php:434
+msgid "The next backup is due. It starts as soon as the website is called next: by a visitor, by the cron job or by the hub."
 msgstr ""
 
 #. translators: %s: day and time, e.g. tomorrow at 01:00
-#: admin/class-admin-backup.php:330
+#: admin/class-admin-backup.php:341
 msgid "Next backup %s."
 msgstr ""
 
-#: admin/class-admin-backup.php:351 admin/class-admin-hub.php:269
+#: admin/class-admin-backup.php:362 admin/class-admin-hub.php:269
 msgid "What is going on?"
 msgstr ""
 
-#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:270
+#: admin/class-admin-backup.php:363 admin/class-admin-hub.php:270
 msgid "What you can do"
 msgstr ""
 
-#: admin/class-admin-backup.php:352 admin/class-admin-hub.php:243
+#: admin/class-admin-backup.php:363 admin/class-admin-hub.php:243
 msgid "Nothing."
 msgstr ""
 
 #. translators: %s: address of the hub, e.g. my-site.com
-#: admin/class-admin-backup.php:367
+#: admin/class-admin-backup.php:378
 msgid "Connected to the hub %s."
 msgstr ""
 
-#: admin/class-admin-backup.php:368
+#: admin/class-admin-backup.php:379
 msgid "Hub connection"
 msgstr ""
 
 #. translators: %s: name of a week folder in Google Drive, e.g. week-2026-08-02
-#: admin/class-admin-backup.php:382
-msgid "The week folder %s in Google Drive is older than 3 months and can be deleted by hand."
+#: admin/class-admin-backup.php:393
+msgid "The week folder %s in Google Drive is older than 3 months. bck-mcp deletes nothing in Google Drive. If you need the space, delete the folder there yourself."
 msgstr ""
 
-#: admin/class-admin-backup.php:383
+#: admin/class-admin-backup.php:394
 msgctxt "status chip"
 msgid "Cleanup"
 msgstr ""
 
-#: admin/class-admin-backup.php:388
+#: admin/class-admin-backup.php:399
 msgid "Notes"
 msgstr ""
 
-#: admin/class-admin-backup.php:399
+#: admin/class-admin-backup.php:410
 msgctxt "key state"
 msgid "active"
 msgstr ""
 
-#: admin/class-admin-backup.php:400
+#: admin/class-admin-backup.php:411
 msgctxt "key state"
 msgid "waiting for its check"
 msgstr ""
 
-#: admin/class-admin-backup.php:401
+#: admin/class-admin-backup.php:412
 msgctxt "key state"
 msgid "old, keep it for older backups"
 msgstr ""
 
-#: admin/class-admin-backup.php:403
+#: admin/class-admin-backup.php:414
 msgctxt "column"
 msgid "Key ID"
 msgstr ""
 
-#: admin/class-admin-backup.php:403
+#: admin/class-admin-backup.php:414
 msgctxt "column"
 msgid "Created"
 msgstr ""
 
-#: admin/class-admin-backup.php:403
+#: admin/class-admin-backup.php:414
 msgctxt "column"
 msgid "Checked"
 msgstr ""
 
-#: admin/class-admin-backup.php:403 admin/class-admin-backup.php:469
+#: admin/class-admin-backup.php:414 admin/class-admin-backup.php:480
 msgctxt "column"
 msgid "State"
 msgstr ""
 
-#: admin/class-admin-backup.php:451
+#: admin/class-admin-backup.php:462
 msgid "No backup yet. “Back up now” makes the first one."
 msgstr ""
 
-#: admin/class-admin-backup.php:469
+#: admin/class-admin-backup.php:480
 msgctxt "column"
 msgid "Backup"
 msgstr ""
 
-#: admin/class-admin-backup.php:469 admin/class-admin-backup.php:783
+#: admin/class-admin-backup.php:480 admin/class-admin-backup.php:794
 msgctxt "column"
 msgid "Type"
 msgstr ""
 
-#: admin/class-admin-backup.php:469 assets/backup.js:822
+#: admin/class-admin-backup.php:480 assets/backup.js:829
 msgctxt "column"
 msgid "Size"
 msgstr ""
 
-#: admin/class-admin-backup.php:469
+#: admin/class-admin-backup.php:480
 msgctxt "column"
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: weekday and date of the full backup, e.g. Sun 11/22
-#: admin/class-admin-backup.php:509
+#: admin/class-admin-backup.php:520
 msgid "Week from %s"
 msgstr ""
 
 #. translators: %s: date of the full backup
-#: admin/class-admin-backup.php:512
+#: admin/class-admin-backup.php:523
 msgid "Daily backups for the full backup of %s"
 msgstr ""
 
 #. translators: 1: number of backups, 2: size, e.g. 1.2 GB
-#: admin/class-admin-backup.php:516
+#: admin/class-admin-backup.php:527
 msgid "%1$s backup · %2$s in total · only in Google Drive"
 msgid_plural "%1$s backups · %2$s in total · only in Google Drive"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of backups, 2: size, e.g. 1.2 GB
-#: admin/class-admin-backup.php:519
+#: admin/class-admin-backup.php:530
 msgid "%1$s backup · %2$s in total"
 msgid_plural "%1$s backups · %2$s in total"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of backups, 2: size, e.g. 1.2 GB
-#: admin/class-admin-backup.php:533
+#: admin/class-admin-backup.php:544
 msgid "In Google Drive: %1$s backup, %2$s."
 msgid_plural "In Google Drive: %1$s backups, %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of backups, 2: size, e.g. 1.2 GB, 3: name of the working folder
-#: admin/class-admin-backup.php:535
+#: admin/class-admin-backup.php:546
 msgid "On the server: %1$s backup, %2$s, in the working folder %3$s/backups, locked from outside."
 msgid_plural "On the server: %1$s backups, %2$s, in the working folder %3$s/backups, locked from outside."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:557 admin/class-admin-backup.php:719
+#: admin/class-admin-backup.php:568 admin/class-admin-backup.php:730
 msgctxt "status chip"
 msgid "Incomplete"
 msgstr ""
 
-#: admin/class-admin-backup.php:557
+#: admin/class-admin-backup.php:568
 msgid "no header.json, interrupted"
 msgstr ""
 
-#: admin/class-admin-backup.php:564
+#: admin/class-admin-backup.php:575
 msgctxt "backup row"
 msgid "Details"
 msgstr ""
 
-#: admin/class-admin-backup.php:566 assets/backup.js:331
+#: admin/class-admin-backup.php:577 assets/backup.js:338
 msgid "Download"
 msgstr ""
 
 #. translators: 1: number of files, 2: size, e.g. 1.2 GB
-#: admin/class-admin-backup.php:584 includes/class-selftest.php:509
+#: admin/class-admin-backup.php:595 includes/class-selftest.php:509
 msgid "%1$s file, %2$s"
 msgid_plural "%1$s files, %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of deleted files
-#: admin/class-admin-backup.php:588
+#: admin/class-admin-backup.php:599
 msgid "%s deleted"
 msgstr ""
 
 #. translators: 1: number of database tables, 2: size of the SQL dump, e.g. 12 MB
-#: admin/class-admin-backup.php:593
+#: admin/class-admin-backup.php:604
 msgid "%1$s table, %2$s SQL"
 msgid_plural "%1$s tables, %2$s SQL"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:596
+#: admin/class-admin-backup.php:607
 msgctxt "column"
 msgid "Content"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-backup.php:602
+#: admin/class-admin-backup.php:613
 msgctxt "column"
 msgid "Encrypted"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-backup.php:602
+#: admin/class-admin-backup.php:613
 msgid "%s file"
 msgid_plural "%s files"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: duration, e.g. 4 min 12 s, 2: number of steps
-#: admin/class-admin-backup.php:610
+#: admin/class-admin-backup.php:621
 msgid "%1$s, %2$s step"
 msgid_plural "%1$s, %2$s steps"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: duration of the upload, e.g. 2 min 5 s
-#: admin/class-admin-backup.php:616
+#: admin/class-admin-backup.php:627
 msgid "Upload %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:619
+#: admin/class-admin-backup.php:630
 msgctxt "column"
 msgid "Duration"
 msgstr ""
 
-#: admin/class-admin-backup.php:623
+#: admin/class-admin-backup.php:634
 msgctxt "backup detail"
 msgid "Name"
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-backup.php:627
+#: admin/class-admin-backup.php:638
 msgctxt "backup detail"
 msgid "Key"
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-backup.php:627
+#: admin/class-admin-backup.php:638
 msgid "%s, an older key. Its key line opens this backup."
 msgstr ""
 
-#: admin/class-admin-backup.php:629
+#: admin/class-admin-backup.php:640
 msgctxt "column"
 msgid "Location"
 msgstr ""
 
 #. translators: %s: number of warnings
-#: admin/class-admin-backup.php:639
+#: admin/class-admin-backup.php:650
 msgid "%s warning"
 msgid_plural "%s warnings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:642 admin/class-admin-backup.php:762
+#: admin/class-admin-backup.php:653 admin/class-admin-backup.php:773
 msgid "Delete on the server"
 msgstr ""
 
-#: admin/class-admin-backup.php:658
+#: admin/class-admin-backup.php:669
 msgid "problem in Google Drive"
 msgstr ""
 
-#: admin/class-admin-backup.php:660
+#: admin/class-admin-backup.php:671
 msgid "checked in Google Drive"
 msgstr ""
 
-#: admin/class-admin-backup.php:664
+#: admin/class-admin-backup.php:675
 msgid "upload incomplete"
 msgstr ""
 
-#: admin/class-admin-backup.php:666
+#: admin/class-admin-backup.php:677
 msgid "only on the server"
 msgstr ""
 
-#: admin/class-admin-backup.php:696 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-admin-restore.php:506 admin/class-admin-restore.php:535 admin/class-ui.php:37
+#: admin/class-admin-backup.php:707 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-admin-restore.php:510 admin/class-admin-restore.php:539 admin/class-ui.php:37
 msgctxt "status chip"
 msgid "Problem"
 msgstr ""
 
-#: admin/class-admin-backup.php:696
+#: admin/class-admin-backup.php:707
 msgctxt "status chip"
 msgid "Checked"
 msgstr ""
 
 #. translators: %s: date and time of the check
-#: admin/class-admin-backup.php:702
+#: admin/class-admin-backup.php:713
 msgid "during upload, %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:704
+#: admin/class-admin-backup.php:715
 msgid "during upload"
 msgstr ""
 
-#: admin/class-admin-backup.php:709
+#: admin/class-admin-backup.php:720
 msgid "(opens in a new tab)"
 msgstr ""
 
 #. translators: 1: number of uploaded files, 2: number of all files
-#: admin/class-admin-backup.php:718
+#: admin/class-admin-backup.php:729
 msgid "%1$s of %2$s file"
 msgid_plural "%1$s of %2$s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:721
+#: admin/class-admin-backup.php:732
 msgctxt "status chip"
 msgid "Not yet"
 msgstr ""
 
-#: admin/class-admin-backup.php:747 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:368 admin/class-admin.php:521
+#: admin/class-admin-backup.php:758 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:368 admin/class-admin.php:521
 msgid "Server"
 msgstr ""
 
 #. translators: %s: backup id, e.g. 2026-11-22-01-00-full-backup
-#: admin/class-admin-backup.php:760
+#: admin/class-admin-backup.php:771
 msgid "Delete backup %s on the server"
 msgstr ""
 
-#: admin/class-admin-backup.php:775
+#: admin/class-admin-backup.php:786
 msgid "No run logged yet."
 msgstr ""
 
-#: admin/class-admin-backup.php:778 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-ui.php:29
+#: admin/class-admin-backup.php:789 admin/class-admin-google.php:104 admin/class-admin-google.php:123 admin/class-admin-google.php:150 admin/class-ui.php:29
 msgctxt "status chip"
 msgid "OK"
 msgstr ""
 
-#: admin/class-admin-backup.php:779
+#: admin/class-admin-backup.php:790
 msgctxt "status chip"
 msgid "Failed"
 msgstr ""
 
-#: admin/class-admin-backup.php:780
+#: admin/class-admin-backup.php:791
 msgctxt "status chip"
 msgid "Cancelled"
 msgstr ""
 
-#: admin/class-admin-backup.php:781 admin/class-ui.php:31
+#: admin/class-admin-backup.php:792 admin/class-ui.php:31
 msgctxt "status chip"
 msgid "Running"
 msgstr ""
 
-#: admin/class-admin-backup.php:783
+#: admin/class-admin-backup.php:794
 msgctxt "column"
 msgid "Start"
 msgstr ""
 
-#: admin/class-admin-backup.php:783
+#: admin/class-admin-backup.php:794
 msgctxt "column"
 msgid "Started by"
 msgstr ""
 
-#: admin/class-admin-backup.php:783
+#: admin/class-admin-backup.php:794
 msgctxt "part of a run"
 msgid "Backup"
 msgstr ""
 
-#: admin/class-admin-backup.php:783
+#: admin/class-admin-backup.php:794
 msgctxt "column"
 msgid "Upload"
 msgstr ""
 
-#: admin/class-admin-backup.php:783 admin/class-admin.php:585
+#: admin/class-admin-backup.php:794 admin/class-admin.php:585
 msgctxt "column"
 msgid "Result"
 msgstr ""
 
 #. translators: %s: number of the attempt, e.g. 2
-#: admin/class-admin-backup.php:787
+#: admin/class-admin-backup.php:798
 msgid "Schedule, attempt %s"
 msgstr ""
 
-#: admin/class-admin-backup.php:789 admin/class-admin-settings.php:192 assets/backup.js:470 assets/hub.js:846 includes/class-hub.php:1696
+#: admin/class-admin-backup.php:800 admin/class-admin-settings.php:192 assets/backup.js:477 assets/hub.js:846 includes/class-hub.php:1696
 msgid "Schedule"
 msgstr ""
 
-#: admin/class-admin-backup.php:791 admin/class-admin-hub.php:304 admin/class-admin-hub.php:308 admin/class-admin-hub.php:436
+#: admin/class-admin-backup.php:802 admin/class-admin-hub.php:304 admin/class-admin-hub.php:308 admin/class-admin-hub.php:436
 msgid "Hub"
 msgstr ""
 
-#: admin/class-admin-backup.php:793
+#: admin/class-admin-backup.php:804
 msgid "By hand"
 msgstr ""
 
 #. translators: %s: planned time, e.g. 01:00
-#: admin/class-admin-backup.php:801
+#: admin/class-admin-backup.php:812
 msgid "planned %s"
 msgstr ""
 
 #. translators: %s: number of steps
-#: admin/class-admin-backup.php:834
+#: admin/class-admin-backup.php:845
 msgid "%s step"
 msgid_plural "%s steps"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of steps the server cut off
-#: admin/class-admin-backup.php:841
+#: admin/class-admin-backup.php:852
 msgid "%s interrupted and resumed"
 msgstr ""
 
 #. translators: %s: number of network errors
-#: admin/class-admin-backup.php:846
+#: admin/class-admin-backup.php:857
 msgid "%s network error retried"
 msgid_plural "%s network errors retried"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:857 admin/class-admin-backup.php:969 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin-restore.php:50 admin/class-admin.php:613
+#: admin/class-admin-backup.php:868 admin/class-admin-backup.php:980 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin-restore.php:50 admin/class-admin.php:613
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: admin/class-admin-backup.php:887
-msgid "Choose a full backup and, if you like, one of its daily backups. The key line only opens the data keys of these backups and is not stored."
+#: admin/class-admin-backup.php:898
+msgid "Choose a full backup and, if you like, one of its daily backups. bck-mcp needs the key line only to open these backups and does not store it. Next time you paste it again; it stays valid."
 msgstr ""
 
-#: admin/class-admin-backup.php:892
+#: admin/class-admin-backup.php:903
 msgctxt "daily backup"
 msgid "none"
 msgstr ""
 
-#: admin/class-admin-backup.php:896 admin/class-admin-restore.php:390
+#: admin/class-admin-backup.php:907 admin/class-admin-restore.php:394
 msgid "Key line"
 msgstr ""
 
-#: admin/class-admin-backup.php:909
+#: admin/class-admin-backup.php:920
 msgid "No backup opened as a test yet."
 msgstr ""
 
 #. translators: %s: list of file names
-#: admin/class-admin-backup.php:917
+#: admin/class-admin-backup.php:928
 msgid "mismatch: %s"
 msgstr ""
 
 #. translators: 1: number of files with a matching checksum, 2: number of all files
-#: admin/class-admin-backup.php:920
+#: admin/class-admin-backup.php:931
 msgid "%1$s of %2$s with a matching checksum"
 msgstr ""
 
 #. translators: 1: number of files found in the backup, 2: number of files in its list, 3: number of identical files
-#: admin/class-admin-backup.php:924
+#: admin/class-admin-backup.php:935
 msgid "%1$s of %2$s: %3$s identical byte for byte"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-backup.php:927
+#: admin/class-admin-backup.php:938
 msgid "%s changed since the backup (not compared)"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-backup.php:931
+#: admin/class-admin-backup.php:942
 msgid "%s deleted since then"
 msgstr ""
 
 #. translators: 1: number of files, 2: list of file paths
-#: admin/class-admin-backup.php:935
+#: admin/class-admin-backup.php:946
 msgid "%1$s DIFFERENT: %2$s"
 msgstr ""
 
-#: admin/class-admin-backup.php:938
+#: admin/class-admin-backup.php:949
 msgid "end of the TAR stream missing"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-backup.php:942
+#: admin/class-admin-backup.php:953
 msgid "%s marked as deleted"
 msgstr ""
 
-#: admin/class-admin-backup.php:948
+#: admin/class-admin-backup.php:959
 msgctxt "column"
 msgid "Encrypted files"
 msgstr ""
 
-#: admin/class-admin-backup.php:949
+#: admin/class-admin-backup.php:960
 msgctxt "column"
 msgid "Database"
 msgstr ""
 
-#: admin/class-admin-backup.php:950
+#: admin/class-admin-backup.php:961
 msgctxt "column"
 msgid "Files in the backup"
 msgstr ""
 
 #. translators: 1: date and time of the test, 2: duration
-#: admin/class-admin-backup.php:954
+#: admin/class-admin-backup.php:965
 msgid "Test run on %1$s, took %2$s."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-backup.php:1033
+#: admin/class-admin-backup.php:1044
 msgid "The line matches key %s. It is now active, new backups are locked with it."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-backup.php:1036
+#: admin/class-admin-backup.php:1047
 msgid "The line matches key %s."
 msgstr ""
 
-#: admin/class-admin-backup.php:1156 assets/backup.js:989
+#: admin/class-admin-backup.php:1167 assets/backup.js:1004
 msgid "Test mail"
 msgstr ""
 
-#: admin/class-admin-backup.php:1156
+#: admin/class-admin-backup.php:1167
 msgid "This is a test mail from bck-mcp. If you can read it, notifications about problems will reach you too."
 msgstr ""
 
 #. translators: %s: mail address
-#: admin/class-admin-backup.php:1158
+#: admin/class-admin-backup.php:1169
 msgid "WordPress could not send the mail to %s."
 msgstr ""
 
 #. translators: %s: mail address
-#: admin/class-admin-backup.php:1161
+#: admin/class-admin-backup.php:1172
 msgid "The test mail to %s is on its way. If it does not arrive, please also look in the spam folder."
 msgstr ""
 
-#: admin/class-admin-backup.php:1186
+#: admin/class-admin-backup.php:1197
 msgid "In the last 14 days the plugin has not uploaded any backup to Google Drive. There was nothing to check."
 msgstr ""
 
 #. translators: 1: number of checked backups, 2: number of complete backups
-#: admin/class-admin-backup.php:1190
+#: admin/class-admin-backup.php:1201
 msgid "Checked: %1$s backup of the last 14 days. %2$s complete and unchanged."
 msgid_plural "Checked: %1$s backups of the last 14 days. %2$s complete and unchanged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-backup.php:1211
+#: admin/class-admin-backup.php:1222
 msgid "No job is running right now. Start the test during a backup or an upload."
 msgstr ""
 
-#: admin/class-admin-backup.php:1214
+#: admin/class-admin-backup.php:1225
 msgid "The next step ends without saving. The job should then continue on its own. With the page open this takes about three minutes."
 msgstr ""
 
@@ -768,7 +788,7 @@ msgstr ""
 
 #. translators: 1: date, e.g. 2026-11-22, 2: time, e.g. 01:30, 3: file name in Google Drive
 #: admin/class-admin-google.php:125
-msgid "Test upload on %1$s at %2$s, file \"%3$s\". You may delete the test file in Google Drive."
+msgid "Test upload on %1$s at %2$s, file \"%3$s\". The test file is no longer needed. You can delete it in Google Drive."
 msgstr ""
 
 #: admin/class-admin-google.php:127
@@ -851,12 +871,12 @@ msgstr ""
 msgid "The details of the Google app are missing in the plugin (includes/google-app.php). Without them no connection is possible."
 msgstr ""
 
-#: admin/class-admin-google.php:200 admin/class-admin-restore.php:408 admin/class-admin-restore.php:530
+#: admin/class-admin-google.php:200 admin/class-admin-restore.php:412 admin/class-admin-restore.php:534
 msgid "not connected"
 msgstr ""
 
 #: admin/class-admin-google.php:201
-msgid "Backups stay on the server. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to."
+msgid "Backups are only on this server. If the server fails, they are gone with it. One click connects: Google asks for your account and shows that bck-mcp may only access files it creates itself. The account you sign in with decides which Drive the backups go to."
 msgstr ""
 
 #: admin/class-admin-google.php:202 admin/class-admin-setup.php:255
@@ -874,7 +894,7 @@ msgid "Connected since %s."
 msgstr ""
 
 #. translators: %s: folder path in Google Drive, e.g. bck-mcp/example.com
-#: admin/class-admin-google.php:215 admin/class-admin-restore.php:410
+#: admin/class-admin-google.php:215 admin/class-admin-restore.php:414
 msgid "Folder %s in Google Drive"
 msgstr ""
 
@@ -961,8 +981,8 @@ msgstr ""
 
 #. translators: 1: number of sites, 2: list of site addresses
 #: admin/class-admin-hub.php:91
-msgid "%1$s site has a problem: %2$s."
-msgid_plural "%1$s sites have a problem: %2$s."
+msgid "%1$s site has a problem with its backup: %2$s."
+msgid_plural "%1$s sites have a problem with their backups: %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -974,8 +994,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/class-admin-hub.php:98
-msgid "The backups are safe."
-msgstr ""
+msgid "There is a current backup of this site, though."
+msgid_plural "There is a current backup of each of these sites, though."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: number of sites, 2: list of site addresses
 #: admin/class-admin-hub.php:105
@@ -1009,13 +1031,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/class-admin-hub.php:125
-msgid "The site is fine."
+msgid "The backups of the site are fine."
 msgstr ""
 
 #. translators: %s: number of sites
 #: admin/class-admin-hub.php:128
-msgid "%s site is fine."
-msgid_plural "All %s sites are fine."
+msgid "The backups of %s site are fine."
+msgid_plural "The backups of all %s sites are fine."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1035,8 +1057,8 @@ msgstr[1] ""
 
 #. translators: %s: list of site addresses, e.g. a.com, b.com and c.com
 #: admin/class-admin-hub.php:144
-msgid "%s is fine."
-msgid_plural "%s are fine."
+msgid "The backups of %s are fine."
+msgid_plural "The backups of %s are fine."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1107,7 +1129,7 @@ msgstr ""
 msgid "Open site"
 msgstr ""
 
-#: admin/class-admin-hub.php:264 admin/class-admin-rescue.php:162 admin/class-admin-restore.php:468 admin/class-admin-restore.php:470
+#: admin/class-admin-hub.php:264 admin/class-admin-rescue.php:162 admin/class-admin-restore.php:472 admin/class-admin-restore.php:474
 msgid "Emergency sheet"
 msgstr ""
 
@@ -1256,7 +1278,7 @@ msgstr ""
 msgid "The new key %s of the hub is waiting. Accept it above under Key."
 msgstr ""
 
-#: admin/class-admin-hub.php:407 admin/class-admin-hub.php:508 admin/class-admin-restore.php:429
+#: admin/class-admin-hub.php:407 admin/class-admin-hub.php:508 admin/class-admin-restore.php:433
 msgid "Go to key"
 msgstr ""
 
@@ -1343,7 +1365,7 @@ msgstr ""
 
 #. translators: %s: address of the hub, e.g. my-site.com
 #: admin/class-admin-hub.php:504
-msgid "This site is controlled by the hub %s."
+msgid "This site belongs to the hub %s."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
@@ -1592,7 +1614,7 @@ msgstr ""
 msgid "not yet"
 msgstr ""
 
-#: admin/class-admin-mcp.php:387 admin/class-admin-restore.php:178 admin/class-admin-restore.php:317 assets/backup.js:885 assets/backup.js:940 assets/mcp.js:88
+#: admin/class-admin-mcp.php:387 admin/class-admin-restore.php:178 admin/class-admin-restore.php:317 assets/backup.js:900 assets/backup.js:955 assets/mcp.js:88
 msgid "Delete"
 msgstr ""
 
@@ -1819,7 +1841,7 @@ msgstr ""
 msgid "Keep the rescue page with the key line. It opens the backups on your own computer if the website no longer works."
 msgstr ""
 
-#: admin/class-admin-rescue.php:161 admin/class-admin-restore.php:465
+#: admin/class-admin-rescue.php:161 admin/class-admin-restore.php:469
 msgid "Save rescue page"
 msgstr ""
 
@@ -1883,7 +1905,7 @@ msgid "The same key opens the backups of the other websites of the hub: %s."
 msgstr ""
 
 #. translators: %s: address of the hub
-#: admin/class-admin-rescue.php:253 admin/class-admin-restore.php:418
+#: admin/class-admin-rescue.php:253 admin/class-admin-restore.php:422
 msgid "The key line is kept by whoever runs the hub %s."
 msgstr ""
 
@@ -2026,7 +2048,7 @@ msgstr ""
 msgid "A backup is put in in two steps. First it is fetched, checked and unpacked next to the website, which stays as it is. Then you put it in. The state from before stays until you delete it."
 msgstr ""
 
-#: admin/class-admin-restore.php:167 admin/class-admin-restore.php:170 admin/class-admin-restore.php:380
+#: admin/class-admin-restore.php:167 admin/class-admin-restore.php:170 admin/class-admin-restore.php:384
 msgid "Backup"
 msgstr ""
 
@@ -2035,7 +2057,7 @@ msgid "A backup is being put in or taken out right now. Please wait a moment and
 msgstr ""
 
 #: admin/class-admin-restore.php:170
-msgid "Putting a backup in, or undoing that, was cut off and could not be taken back completely. Nothing more is changed here. Load the page again; if this notice stays, please ask for help before you change anything."
+msgid "Putting a backup in, or undoing that, was cut off and could not be taken back completely. Nothing more is changed here. Load the page again. If this notice stays, do not change anything on the website. Copy the report under Diagnostics (“Copy report”) and give it to whoever looks after bck-mcp for you."
 msgstr ""
 
 #: admin/class-admin-restore.php:176 admin/class-admin-restore.php:315
@@ -2080,8 +2102,8 @@ msgstr[1] ""
 
 #. translators: %s: number of files
 #: admin/class-admin-restore.php:226
-msgid "%s file was left out: its name cannot be unpacked safely."
-msgid_plural "%s files were left out: their names cannot be unpacked safely."
+msgid "%s file is missing from the prepared backup and so also after putting it in: its name cannot be created safely on this server."
+msgid_plural "%s files are missing from the prepared backup and so also after putting it in: their names cannot be created safely on this server."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2099,7 +2121,7 @@ msgstr ""
 msgid "Discard"
 msgstr ""
 
-#: admin/class-admin-restore.php:244 assets/backup.js:699
+#: admin/class-admin-restore.php:244 assets/backup.js:706
 msgid "Put the backup in"
 msgstr ""
 
@@ -2132,7 +2154,7 @@ msgstr ""
 msgid "There is no complete backup yet."
 msgstr ""
 
-#: admin/class-admin-restore.php:269 assets/backup.js:639
+#: admin/class-admin-restore.php:269 assets/backup.js:646
 msgid "Prepare a backup"
 msgstr ""
 
@@ -2168,7 +2190,7 @@ msgstr ""
 msgid "Backup that is in"
 msgstr ""
 
-#: admin/class-admin-restore.php:310 assets/backup.js:921
+#: admin/class-admin-restore.php:310 assets/backup.js:936
 msgid "Undo putting the backup in"
 msgstr ""
 
@@ -2180,230 +2202,240 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: admin/class-admin-restore.php:334 assets/backup.js:742 assets/hub.js:304
+#: admin/class-admin-restore.php:334 assets/backup.js:749 assets/hub.js:304
 msgid "(recommended)"
 msgstr ""
 
-#. translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything
+#. translators: 1: day, time and kind of the backup, 2: scope, e.g. Database only
 #: admin/class-admin-restore.php:349
-msgid "The website is set to the backup of %1$s (scope: %2$s). For a few seconds, visitors see a maintenance notice."
+msgid "The database of the backup of %1$s is put in (scope: %2$s). Posts, pages, orders and comments are then as they were on that day. What was added since is then no longer on the website. The files stay as they are today. For a few seconds, visitors see a maintenance notice."
 msgstr ""
 
-#: admin/class-admin-restore.php:353
+#. translators: 1: day, time and kind of the backup, 2: scope, e.g. Files only
+#: admin/class-admin-restore.php:352
+msgid "The files of the backup of %1$s are put in (scope: %2$s). The files of the website are then as they were on that day. What was uploaded since is then no longer on the website. The database stays as it is today. For a few seconds, visitors see a maintenance notice."
+msgstr ""
+
+#. translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything
+#: admin/class-admin-restore.php:355
+msgid "The backup of %1$s is put in (scope: %2$s). The website is then as it was on that day. What was added since, for example posts, orders or uploaded files, is then no longer on the website. For a few seconds, visitors see a maintenance notice."
+msgstr ""
+
+#: admin/class-admin-restore.php:357
 msgid "The state from before stays next to the website until you delete it. Until then you can undo putting the backup in."
 msgstr ""
 
-#: admin/class-admin-restore.php:355
+#: admin/class-admin-restore.php:359
 msgid "Settings of bck-mcp (key, Google connection, hub, schedule)"
 msgstr ""
 
-#: admin/class-admin-restore.php:356
+#: admin/class-admin-restore.php:360
 msgid "Keep those of today"
 msgstr ""
 
-#: admin/class-admin-restore.php:356
+#: admin/class-admin-restore.php:360
 msgid "bck-mcp goes on backing up without a new setup."
 msgstr ""
 
-#: admin/class-admin-restore.php:358 admin/class-admin-restore.php:359
+#: admin/class-admin-restore.php:362 admin/class-admin-restore.php:363
 msgid "Take those of the backup"
 msgstr ""
 
-#: admin/class-admin-restore.php:358
+#: admin/class-admin-restore.php:362
 msgid "No longer possible for this prepared backup: an earlier try already replaced them. Discard it and prepare it again."
 msgstr ""
 
-#: admin/class-admin-restore.php:359
+#: admin/class-admin-restore.php:363
 msgid "As on the day of the backup. A key changed since then or a new Google connection would be lost."
 msgstr ""
 
-#: admin/class-admin-restore.php:362
+#: admin/class-admin-restore.php:366
 msgid "wp-config.php (access data of the database)"
 msgstr ""
 
-#: admin/class-admin-restore.php:363
+#: admin/class-admin-restore.php:367
 msgid "Keep the one of today"
 msgstr ""
 
-#: admin/class-admin-restore.php:363
+#: admin/class-admin-restore.php:367
 msgid "The website stays connected to its database. The file of the backup stays in the working folder."
 msgstr ""
 
-#: admin/class-admin-restore.php:364
+#: admin/class-admin-restore.php:368
 msgid "Take the one of the backup"
 msgstr ""
 
-#: admin/class-admin-restore.php:364
+#: admin/class-admin-restore.php:368
 msgid "If the access data changed since the backup, the website no longer reaches its database."
 msgstr ""
 
-#: admin/class-admin-restore.php:379
-msgid "The backup is fetched from Google Drive where it is no longer on the server, checked and unpacked next to the website. The website is not changed. The key line only opens the data keys of the backups needed and is not stored."
+#: admin/class-admin-restore.php:383
+msgid "The backup is fetched from Google Drive where it is no longer on the server, checked and unpacked next to the website. The website is not changed. bck-mcp needs the key line only to open the backups needed and does not store it. Next time you paste it again; it stays valid."
 msgstr ""
 
-#: admin/class-admin-restore.php:382
+#: admin/class-admin-restore.php:386
 msgid "on the server"
 msgstr ""
 
-#: admin/class-admin-restore.php:382
+#: admin/class-admin-restore.php:386
 msgid "from Google Drive"
 msgstr ""
 
-#: admin/class-admin-restore.php:384
-msgid "A daily backup is put back together with its full backup."
-msgstr ""
-
-#: admin/class-admin-restore.php:385
-msgid "Scope"
+#: admin/class-admin-restore.php:388
+msgid "A daily backup is prepared together with its full backup."
 msgstr ""
 
 #: admin/class-admin-restore.php:389
+msgid "Scope"
+msgstr ""
+
+#: admin/class-admin-restore.php:393
 msgid "This needs free space on the server and in the database, about as much as the website itself."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-restore.php:415
+#: admin/class-admin-restore.php:419
 msgid "Key %s. Only the key line of this key opens the backups."
 msgstr ""
 
 #. translators: %s: date of the last check
-#: admin/class-admin-restore.php:421
+#: admin/class-admin-restore.php:425
 msgid "Last verified on %s."
 msgstr ""
 
-#: admin/class-admin-restore.php:423
+#: admin/class-admin-restore.php:427
 msgid "Not verified yet."
 msgstr ""
 
-#: admin/class-admin-restore.php:426
+#: admin/class-admin-restore.php:430
 msgid "Verify key line"
 msgstr ""
 
-#: admin/class-admin-restore.php:428
+#: admin/class-admin-restore.php:432
 msgid "No key yet."
 msgstr ""
 
-#: admin/class-admin-restore.php:433
+#: admin/class-admin-restore.php:437
 msgid "Opens the backups on your own computer, without internet and without this website."
 msgstr ""
 
-#: admin/class-admin-restore.php:434
+#: admin/class-admin-restore.php:438
 msgid "Save it now and keep it with the key line."
 msgstr ""
 
 #. translators: 1: file name of the rescue page, 2: link to the rescue page in the other language
-#: admin/class-admin-restore.php:437
+#: admin/class-admin-restore.php:441
 msgid "%1$s works on any computer with a current Chrome, Edge, Firefox or Safari. Other language: %2$s"
 msgstr ""
 
-#: admin/class-admin-restore.php:443
+#: admin/class-admin-restore.php:447
 msgid "Where these three things are, on one sheet to print."
 msgstr ""
 
-#: admin/class-admin-restore.php:456
+#: admin/class-admin-restore.php:460
 msgid "Emergency sheet for each site:"
 msgstr ""
 
-#: admin/class-admin-restore.php:460
+#: admin/class-admin-restore.php:464
 msgid "1. Google account"
 msgstr ""
 
-#: admin/class-admin-restore.php:461
+#: admin/class-admin-restore.php:465
 msgid "2. Key line"
 msgstr ""
 
-#: admin/class-admin-restore.php:463
+#: admin/class-admin-restore.php:467
 msgid "3. Rescue page"
 msgstr ""
 
-#: admin/class-admin-restore.php:472
+#: admin/class-admin-restore.php:476
 msgid "What you need when the website fails"
 msgstr ""
 
-#: admin/class-admin-restore.php:473
+#: admin/class-admin-restore.php:477
 msgid "The rescue page gives you the files and the database of a backup on your own computer. It is for the day this website no longer runs at all. As long as it runs, you put a backup in further down."
 msgstr ""
 
 #. translators: %s: short date of the check
-#: admin/class-admin-restore.php:502 admin/class-admin-restore.php:540
+#: admin/class-admin-restore.php:506 admin/class-admin-restore.php:544
 msgid "checked %s"
 msgstr ""
 
 #. translators: %s: number of files
-#: admin/class-admin-restore.php:504
+#: admin/class-admin-restore.php:508
 msgid "%s file is identical with the original, byte for byte."
 msgid_plural "%s files are identical with the original, byte for byte."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-restore.php:507
+#: admin/class-admin-restore.php:511
 msgid "The last test found differences. The details are below."
 msgstr ""
 
-#: admin/class-admin-restore.php:510
+#: admin/class-admin-restore.php:514
 msgid "never checked"
 msgstr ""
 
-#: admin/class-admin-restore.php:511
+#: admin/class-admin-restore.php:515
 msgid "Opens a full backup and a daily backup with your key line, decrypts everything and compares every file byte for byte with the original. The line is not stored."
 msgstr ""
 
-#: admin/class-admin-restore.php:519 assets/backup.js:567
+#: admin/class-admin-restore.php:523 assets/backup.js:574
 msgid "The test needs a full backup on the server."
 msgstr ""
 
-#: admin/class-admin-restore.php:522 admin/class-admin.php:413
+#: admin/class-admin-restore.php:526 admin/class-admin.php:413
 msgctxt "test result"
 msgid "Details"
 msgstr ""
 
-#: admin/class-admin-restore.php:524 assets/backup.js:571
+#: admin/class-admin-restore.php:528 assets/backup.js:578
 msgid "Open a backup as a test"
 msgstr ""
 
-#: admin/class-admin-restore.php:530
-msgid "Backups stay on the server"
+#: admin/class-admin-restore.php:534
+msgid "Backups are only on the server"
 msgstr ""
 
 #. translators: 1: number of backups with a problem, 2: number of checked backups, 3: date and time of the check
-#: admin/class-admin-restore.php:537
+#: admin/class-admin-restore.php:541
 msgid "%1$s of %2$s backup has a problem, checked on %3$s. The page Backups shows which one."
 msgid_plural "%1$s of %2$s backups have a problem, checked on %3$s. The page Backups shows which ones."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of backups
-#: admin/class-admin-restore.php:542
+#: admin/class-admin-restore.php:546
 msgid "%s backup of the last 14 days is complete and unchanged."
 msgid_plural "All %s backups of the last 14 days are complete and unchanged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-restore.php:546
+#: admin/class-admin-restore.php:550
 msgid "Every backup is checked when it is uploaded. This check asks Google again whether every file of the last 14 days is still there, with the same size and checksum."
 msgstr ""
 
-#: admin/class-admin-restore.php:548 assets/backup.js:1001
+#: admin/class-admin-restore.php:552 assets/backup.js:1016
 msgid "Check backups in Google Drive"
 msgstr ""
 
-#: admin/class-admin-restore.php:550
+#: admin/class-admin-restore.php:554
 msgid "Can a backup be opened?"
 msgstr ""
 
-#: admin/class-admin-restore.php:551
+#: admin/class-admin-restore.php:555
 msgid "Is everything in Google Drive?"
 msgstr ""
 
-#: admin/class-admin-restore.php:552
+#: admin/class-admin-restore.php:556
 msgid "Check beforehand"
 msgstr ""
 
-#: admin/class-admin-restore.php:574 admin/class-admin-settings.php:121 admin/class-admin.php:110
+#: admin/class-admin-restore.php:578 admin/class-admin-settings.php:121 admin/class-admin.php:110
 msgid "Restore"
 msgstr ""
 
-#: admin/class-admin-restore.php:574
+#: admin/class-admin-restore.php:578
 msgid "If this website stops working, you get its data back with three things: the Google account with the backups, the key line and the rescue page. Have them ready now, while everything works."
 msgstr ""
 
@@ -2467,7 +2499,7 @@ msgid "Create key"
 msgstr ""
 
 #: admin/class-admin-settings.php:102
-msgid "The plugin seals every backup with the public part. Only you see the private part, once, as a line of text. Keep it in your encrypted file and a second copy in another place, never in the same Google Drive or OneDrive as the backups."
+msgid "The plugin encrypts every backup with the public part of the key. Only you see the key line, once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups."
 msgstr ""
 
 #: admin/class-admin-settings.php:107 admin/class-admin-setup.php:45 includes/class-hub.php:1725
@@ -2514,7 +2546,7 @@ msgid "The backup is planned for %s. Without a cron job it only starts when some
 msgstr ""
 
 #: admin/class-admin-settings.php:227
-msgid "Today's backup is due and starts with the next call of the website."
+msgid "Today's backup is due. It starts as soon as the website is called next: by a visitor, by the cron job or by the hub."
 msgstr ""
 
 #: admin/class-admin-settings.php:247 includes/class-probes.php:197
@@ -2617,7 +2649,7 @@ msgstr ""
 msgid "Send test mail"
 msgstr ""
 
-#: admin/class-admin-settings.php:315 assets/backup.js:512
+#: admin/class-admin-settings.php:315 assets/backup.js:519
 msgid "Notifications"
 msgstr ""
 
@@ -2727,7 +2759,7 @@ msgstr ""
 msgid "Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update."
 msgstr ""
 
-#: admin/class-admin-settings.php:380 assets/backup.js:542
+#: admin/class-admin-settings.php:380 assets/backup.js:549
 msgid "Updates"
 msgstr ""
 
@@ -2897,7 +2929,7 @@ msgid "active"
 msgstr ""
 
 #: admin/class-admin-setup.php:286
-msgid "Every backup is locked before it leaves the server. To open it you need the private key: a line of text that you see only once. It belongs in two safe places, for example in the password manager and on a USB stick, never in the same Google Drive as the backups."
+msgid "Every backup is encrypted before it leaves the server. To open it you need the key line, which you see only once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
@@ -3067,10 +3099,6 @@ msgstr ""
 #. translators: %s: reason
 #: admin/class-admin-setup.php:415
 msgid "A run then starts with the first page view after the set time. Other ways are listed later under Settings, Schedule."
-msgstr ""
-
-#: admin/class-admin-setup.php:434
-msgid "The next backup starts right away with the next call of the site."
 msgstr ""
 
 #. translators: 1: date, 2: time, e.g. 01:30
@@ -3405,12 +3433,12 @@ msgid "Info"
 msgstr ""
 
 #. translators: %s: HTTP status code, e.g. 500
-#: assets/admin.js:28 assets/backup.js:37
-msgid "The server answered with HTTP %s and no usable data."
+#: assets/admin.js:28 assets/backup.js:37 assets/hub.js:35 assets/setup.js:30
+msgid "The server did not answer usably (HTTP %s). Reload the page and try again. If it stays that way, copy the report under Diagnostics."
 msgstr ""
 
-#: assets/admin.js:33 assets/backup.js:43 assets/backup.js:288 assets/google.js:30 assets/hub.js:40 assets/setup.js:35
-msgid "Unknown error."
+#: assets/admin.js:33 assets/backup.js:43 assets/backup.js:295 assets/google.js:30 assets/hub.js:40 assets/setup.js:35
+msgid "Unknown error. Reload the page and try again."
 msgstr ""
 
 #: assets/admin.js:77
@@ -3542,7 +3570,7 @@ msgid "Creating …"
 msgstr ""
 
 #: assets/admin.js:365
-msgid "The report is on the clipboard. You can now paste it into the chat."
+msgid "The report is on the clipboard. You can now paste it, for example into a mail or into the chat with Claude."
 msgstr ""
 
 #: assets/backup.js:84
@@ -3550,11 +3578,11 @@ msgid "Copying is not possible"
 msgstr ""
 
 #: assets/backup.js:84
-msgid "Please select the line in the dialog and copy it with Cmd+C."
+msgid "Please select the key line in the dialog and copy it: Ctrl+C, on a Mac Cmd+C."
 msgstr ""
 
 #: assets/backup.js:100
-msgid "This is your private key. It is shown only this once. Save it now, for example in your encrypted file, and keep a second copy in another place. Without it no backup can be opened."
+msgid "This is your key line. It is shown only this once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups. Without it no backup can be opened."
 msgstr ""
 
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date, 3: name of the site
@@ -3623,295 +3651,337 @@ msgid "Keep the previous line: it opens all backups that were locked with the ol
 msgstr ""
 
 #. translators: 1: progress of the job, 2: number of the current step
-#: assets/backup.js:278
+#: assets/backup.js:279
 msgid "%1$s (step %2$s)"
 msgstr ""
 
-#: assets/backup.js:285
+#: assets/backup.js:286
 msgid "Backup done, the upload to Google Drive starts …"
 msgstr ""
 
-#: assets/backup.js:285
+#: assets/backup.js:286
 msgid "Done."
 msgstr ""
 
-#: assets/backup.js:288
+#: assets/backup.js:290
+msgid "Backup failed"
+msgstr ""
+
+#: assets/backup.js:291
+msgid "Upload failed"
+msgstr ""
+
+#: assets/backup.js:292
+msgid "Test failed"
+msgstr ""
+
+#: assets/backup.js:293
+msgid "Preparing failed"
+msgstr ""
+
+#: assets/backup.js:295
 msgid "Job failed"
 msgstr ""
 
 #. translators: 1: id of the daily backup, 2: id of its full backup
-#: assets/backup.js:316
+#: assets/backup.js:323
 msgid "You get the complete state of the daily backup %1$s: the full backup %2$s with all changes up to that day and the database of that day."
 msgstr ""
 
 #. translators: %s: id of the full backup
-#: assets/backup.js:318
+#: assets/backup.js:325
 msgid "You get the full backup %s: all files and the database."
 msgstr ""
 
-#: assets/backup.js:320
-msgid "Your browser downloads a TAR file with database.sql and the folder files. The server decrypts on the fly, no decrypted file is created on the server. The key line is not stored."
+#: assets/backup.js:327
+msgid "Your browser downloads an archive file (.tar). It holds the database (database.sql) and the folder files with all files of the website. On a Mac a double click opens the archive, on Windows for example 7-Zip. Decryption happens during the download; no decrypted file is created on the server. The key line is not stored."
 msgstr ""
 
-#: assets/backup.js:324
+#: assets/backup.js:331
 msgid "Download backup"
 msgstr ""
 
-#: assets/backup.js:345 assets/backup.js:607 assets/backup.js:662
+#: assets/backup.js:352 assets/backup.js:614 assets/backup.js:669
 msgid "Please paste the key line."
 msgstr ""
 
 #. translators: 1: file name, 2: size, e.g. 1.2 GB
-#: assets/backup.js:356
+#: assets/backup.js:363
 msgid "Download starts: %1$s (%2$s) …"
 msgstr ""
 
-#: assets/backup.js:472
+#: assets/backup.js:479
 msgid "Make a backup every night"
 msgstr ""
 
-#: assets/backup.js:473
+#: assets/backup.js:480
 msgctxt "time of day"
 msgid "Time"
 msgstr ""
 
-#: assets/backup.js:481 assets/backup.js:522 assets/backup.js:553 assets/hub.js:702 assets/hub.js:757
+#: assets/backup.js:488 assets/backup.js:529 assets/backup.js:560 assets/hub.js:702 assets/hub.js:757
 msgid "Save"
 msgstr ""
 
-#: assets/backup.js:488
+#: assets/backup.js:495
 msgid "Switch the schedule off?"
 msgstr ""
 
-#: assets/backup.js:489
+#: assets/backup.js:496
 msgid "Then no backup is made at night any more. Backups are only made when you start one by hand."
 msgstr ""
 
-#: assets/backup.js:490 assets/hub.js:730
+#: assets/backup.js:497 assets/hub.js:730
 msgid "Switch off"
 msgstr ""
 
-#: assets/backup.js:514
+#: assets/backup.js:521
 msgid "Send notifications about problems to"
 msgstr ""
 
-#: assets/backup.js:545
+#: assets/backup.js:552
 msgid "Waiting time for automatic updates"
 msgstr ""
 
-#: assets/backup.js:567
+#: assets/backup.js:574
 msgid "No full backup"
 msgstr ""
 
-#: assets/backup.js:578
+#: assets/backup.js:585
 msgctxt "test decryption"
 msgid "Start test"
 msgstr ""
 
-#: assets/backup.js:617 assets/backup.js:766
+#: assets/backup.js:624 assets/backup.js:773
 msgid "Started …"
 msgstr ""
 
-#: assets/backup.js:646
+#: assets/backup.js:653
 msgctxt "restore"
 msgid "Prepare"
 msgstr ""
 
-#: assets/backup.js:705 assets/backup.js:722
+#: assets/backup.js:712 assets/backup.js:729
 msgctxt "restore"
 msgid "Put in now"
 msgstr ""
 
-#: assets/backup.js:716
+#: assets/backup.js:723
 msgid "Putting the backup in …"
 msgstr ""
 
-#: assets/backup.js:727
+#: assets/backup.js:734
 msgid "No answer came back. The page loads again in a moment and shows what is there."
 msgstr ""
 
-#: assets/backup.js:742 assets/hub.js:304
+#: assets/backup.js:749 assets/hub.js:304
 msgid "Backs up everything that is new or changed since the last full backup. Usually takes a few minutes."
 msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
-#: assets/backup.js:746 assets/hub.js:298
+#: assets/backup.js:753 assets/hub.js:298
 msgid "Start backup for %s"
 msgstr ""
 
-#: assets/backup.js:749 assets/hub.js:306
+#: assets/backup.js:756 assets/hub.js:306
 msgid "Backs up the whole site. Takes as long as on Sundays."
 msgstr ""
 
-#: assets/backup.js:749
+#: assets/backup.js:756
 msgid "Backs up the whole site. The first backup is always a full backup."
 msgstr ""
 
-#: assets/backup.js:750 assets/hub.js:301 assets/hub.js:307
+#: assets/backup.js:757 assets/hub.js:301 assets/hub.js:307
 msgid "You can close the page afterwards. The backup keeps running on the site and then goes to Google Drive."
 msgstr ""
 
-#: assets/backup.js:755 assets/backup.js:771 assets/hub.js:312 assets/hub.js:331
+#: assets/backup.js:762 assets/backup.js:778 assets/hub.js:312 assets/hub.js:331
 msgid "Start backup"
 msgstr ""
 
-#: assets/backup.js:761 assets/hub.js:317
+#: assets/backup.js:768 assets/hub.js:317
 msgid "Starting …"
 msgstr ""
 
-#: assets/backup.js:817
+#: assets/backup.js:824
 msgid "On the server"
 msgstr ""
 
-#: assets/backup.js:820
+#: assets/backup.js:827
 msgid "The backup is in the folder"
 msgstr ""
 
-#: assets/backup.js:822
+#: assets/backup.js:829
 msgctxt "column"
 msgid "File"
 msgstr ""
 
-#: assets/backup.js:823
-msgid "The folder is locked from outside and can only be reached through the file manager or FTP of your host. To restore, download the backup with \"Download\"; you need your key line for that."
+#: assets/backup.js:830
+msgid "The folder is locked from outside and can only be reached through the file manager or FTP of your host. You can put a backup in on the page Restore. “Download” gives it to you decrypted on your computer. For both you need your key line."
 msgstr ""
 
-#: assets/backup.js:824 assets/hub.js:508 assets/hub.js:826 assets/modal.js:101 assets/modal.js:131 assets/modal.js:160 assets/modal.js:163
+#: assets/backup.js:831 assets/hub.js:508 assets/hub.js:826 assets/modal.js:101 assets/modal.js:131 assets/modal.js:160 assets/modal.js:163
 msgid "Close"
 msgstr ""
 
-#: assets/backup.js:853
-msgid "Cancel job"
+#: assets/backup.js:861
+msgid "Cancel backup"
 msgstr ""
 
-#: assets/backup.js:854
-msgid "The running job ends at its next step. An unfinished backup is deleted. An upload that has started continues next time where it stopped."
+#: assets/backup.js:861
+msgid "The backup ends at its next step. The unfinished backup is deleted."
 msgstr ""
 
-#: assets/backup.js:855
+#: assets/backup.js:861
 msgctxt "button"
-msgid "Cancel job"
+msgid "Cancel backup"
 msgstr ""
 
-#: assets/backup.js:856 assets/backup.js:958
+#: assets/backup.js:862
+msgid "Cancel upload"
+msgstr ""
+
+#: assets/backup.js:862
+msgid "The upload ends at its next step. Next time it continues where it stopped."
+msgstr ""
+
+#: assets/backup.js:862
+msgctxt "button"
+msgid "Cancel upload"
+msgstr ""
+
+#: assets/backup.js:863
+msgid "Cancel test"
+msgstr ""
+
+#: assets/backup.js:863
+msgid "The test ends at its next step. Nothing changes in the backup."
+msgstr ""
+
+#: assets/backup.js:863
+msgctxt "button"
+msgid "Cancel test"
+msgstr ""
+
+#: assets/backup.js:864 assets/backup.js:970
+msgid "Cancel preparing"
+msgstr ""
+
+#: assets/backup.js:864 assets/backup.js:971
+msgid "The job ends at its next step. What was fetched and unpacked so far is removed. The website stays as it is."
+msgstr ""
+
+#: assets/backup.js:864 assets/backup.js:972
+msgctxt "button"
+msgid "Cancel preparing"
+msgstr ""
+
+#: assets/backup.js:871 assets/backup.js:973
 msgid "Keep running"
 msgstr ""
 
-#: assets/backup.js:859 assets/backup.js:961
+#: assets/backup.js:874 assets/backup.js:976
 msgid "Cancelling is not possible"
 msgstr ""
 
-#: assets/backup.js:879
+#: assets/backup.js:894
 msgid "Delete backup"
 msgstr ""
 
 #. translators: %s: backup id
-#: assets/backup.js:882
+#: assets/backup.js:897
 msgid "The backup %s is deleted on the server. It stays in Google Drive."
 msgstr ""
 
 #. translators: %s: backup id
-#: assets/backup.js:884
+#: assets/backup.js:899
 msgid "The backup %s is deleted on the server. It is not in Google Drive and cannot be restored afterwards."
 msgstr ""
 
-#: assets/backup.js:890
+#: assets/backup.js:905
 msgid "Not deleted"
 msgstr ""
 
-#: assets/backup.js:922
+#: assets/backup.js:937
 msgid "The website becomes what it was right before the backup was put in. What has been added since then is lost. The backup then lies prepared next to the website again."
 msgstr ""
 
-#: assets/backup.js:923
+#: assets/backup.js:938
 msgctxt "button"
 msgid "Undo"
 msgstr ""
 
-#: assets/backup.js:930
+#: assets/backup.js:945
 msgid "Undoing is not possible"
 msgstr ""
 
-#: assets/backup.js:938
+#: assets/backup.js:953
 msgid "Delete the old state"
 msgstr ""
 
-#: assets/backup.js:947
+#: assets/backup.js:962
 msgid "Deleting is not possible"
 msgstr ""
 
-#: assets/backup.js:955
-msgid "Cancel preparing"
-msgstr ""
-
-#: assets/backup.js:956
-msgid "The job ends at its next step. What was fetched and unpacked so far is removed. The website stays as it is."
-msgstr ""
-
-#: assets/backup.js:957
-msgctxt "button"
-msgid "Cancel preparing"
-msgstr ""
-
-#: assets/backup.js:968
+#: assets/backup.js:983
 msgid "Discard the prepared backup"
 msgstr ""
 
-#: assets/backup.js:969
+#: assets/backup.js:984
 msgid "The unpacked files and the tables next to the website are removed. The website and the backups stay as they are."
 msgstr ""
 
-#: assets/backup.js:970
+#: assets/backup.js:985
 msgctxt "button"
 msgid "Discard"
 msgstr ""
 
-#: assets/backup.js:976
+#: assets/backup.js:991
 msgid "Discarding is not possible"
 msgstr ""
 
-#: assets/backup.js:990
+#: assets/backup.js:1005
 msgid "Test mail not sent"
 msgstr ""
 
-#: assets/backup.js:995
+#: assets/backup.js:1010
 msgctxt "Google Drive check"
 msgid "Checking …"
 msgstr ""
 
-#: assets/backup.js:998
+#: assets/backup.js:1013
 msgid "Backups in Google Drive checked"
 msgstr ""
 
-#: assets/backup.js:1000
+#: assets/backup.js:1015
 msgid "Check not possible"
 msgstr ""
 
-#: assets/backup.js:1008
+#: assets/backup.js:1023
 msgid "Upload starts …"
 msgstr ""
 
-#: assets/backup.js:1011
+#: assets/backup.js:1026
 msgid "Upload not started"
 msgstr ""
 
-#: assets/backup.js:1016
+#: assets/backup.js:1031
 msgid "Test an interruption"
 msgstr ""
 
-#: assets/backup.js:1017
+#: assets/backup.js:1032
 msgid "The next step of the running job ends without saving, as if the host stopped a process. The job should then continue on its own."
 msgstr ""
 
-#: assets/backup.js:1018
+#: assets/backup.js:1033
 msgid "Interrupt the next step"
 msgstr ""
 
-#: assets/backup.js:1021
+#: assets/backup.js:1036
 msgid "Interruption set"
 msgstr ""
 
-#: assets/backup.js:1022
+#: assets/backup.js:1037
 msgid "Test not possible"
 msgstr ""
 
@@ -3965,11 +4035,6 @@ msgstr ""
 #: assets/google.js:194
 msgctxt "confirm button"
 msgid "Disconnect"
-msgstr ""
-
-#. translators: %s: HTTP status code, e.g. 500
-#: assets/hub.js:35 assets/setup.js:30
-msgid "The server answered with HTTP %s without usable data."
 msgstr ""
 
 #: assets/hub.js:61
@@ -4373,7 +4438,7 @@ msgid "Copying not possible"
 msgstr ""
 
 #: assets/mcp.js:38
-msgid "Please select the text and copy it with Cmd+C."
+msgid "Please select the text and copy it: Ctrl+C, on a Mac Cmd+C."
 msgstr ""
 
 #: assets/mcp.js:82
@@ -4607,7 +4672,7 @@ msgstr ""
 
 #. translators: %s: file path relative to the WordPress folder
 #: includes/class-backup-job.php:1067
-msgid "File changed during the backup or not readable, filled with zeros: %s"
+msgid "This file is not usable in this backup because it changed during the backup or could not be read: %s"
 msgstr ""
 
 #: includes/class-backup-job.php:1229
@@ -4769,7 +4834,7 @@ msgid "%s ends without an end mark. The file is incomplete."
 msgstr ""
 
 #: includes/class-download.php:112
-msgid "There is no status for this download."
+msgid "Nothing is stored for this download any more. Please start it again on the page Backups."
 msgstr ""
 
 #: includes/class-download.php:121
@@ -4831,7 +4896,7 @@ msgstr ""
 
 #. translators: 1: backup ID of the daily backup, 2: backup ID of the full backup
 #: includes/class-download.php:294
-msgid "The daily backup %1$s belongs to the full backup %2$s, which is no longer on the server."
+msgid "The daily backup %1$s belongs to the full backup %2$s, which is no longer on the server. It is still in Google Drive: “Prepare a backup” on the page Restore fetches it from there, and so does the rescue page."
 msgstr ""
 
 #. translators: 1: file name, e.g. manifest.bck, 2: backup ID
@@ -4849,7 +4914,7 @@ msgstr ""
 
 #. translators: %s: CPU seconds used
 #: includes/class-download.php:434
-msgid "Stopped after %s s of CPU time, shortly before the limit at which many hosts end a request (about 60 s). The backup is too large for a download in one go."
+msgid "Stopped after %s s of CPU time, shortly before the limit at which many hosts end a request (about 60 s). The backup is too large for a download in one go. Use the rescue page instead (page Restore): it opens the week folder from Google Drive on your computer."
 msgstr ""
 
 #. translators: %s: backup ID
@@ -4877,8 +4942,8 @@ msgstr ""
 
 #. translators: 1: number of steps, 2: progress text of the job at that moment
 #: includes/class-engine.php:229
-msgid "The server cut off %1$s step in a row, the last one at \"%2$s\"."
-msgid_plural "The server cut off %1$s steps in a row, the last one at \"%2$s\"."
+msgid "The server cut off %1$s step in a row, the last one at \"%2$s\". Under Diagnostics, the test “CPU time limit” shows where the limit of this server lies."
+msgid_plural "The server cut off %1$s steps in a row, the last one at \"%2$s\". Under Diagnostics, the test “CPU time limit” shows where the limit of this server lies."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4990,7 +5055,7 @@ msgid "Google cannot find the file or folder."
 msgstr ""
 
 #: includes/class-google.php:693
-msgid "The storage in Google Drive is full."
+msgid "The storage in Google Drive is full. Make room there. Then the plugin tries the upload again by itself, every 30 minutes, up to 6 times a day."
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: error message from Google
@@ -5024,7 +5089,7 @@ msgid "No new key from the hub is waiting."
 msgstr ""
 
 #: includes/class-hub-link.php:303
-msgid "The announced key is damaged. Please have the hub ask again."
+msgid "The announced key is damaged. In the hub, click “Ask again” for this site."
 msgstr ""
 
 #: includes/class-hub-link.php:356
@@ -5156,7 +5221,7 @@ msgid "This site is connected to another hub. Please disconnect it first."
 msgstr ""
 
 #: includes/class-hub.php:374
-msgid "The hub itself cannot be removed. You can switch it off under Settings."
+msgid "The hub itself cannot be removed. You can switch it off on this page, at the bottom in the section Hub."
 msgstr ""
 
 #: includes/class-hub.php:378
@@ -5424,7 +5489,7 @@ msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
 #: includes/class-hub.php:1344
-msgid "%s no longer accepts requests from this hub. The backups there continue independently."
+msgid "%s no longer accepts requests from this hub. The site keeps backing up on its own, without a hub."
 msgstr ""
 
 #: includes/class-hub.php:1345
@@ -6047,7 +6112,7 @@ msgstr ""
 
 #. translators: 1: key ID of the pasted line, 2: key ID the backup was sealed with (both like 7KQ2-M9XD)
 #: includes/class-keys.php:388
-msgid "The line belongs to key %1$s; the backup was sealed with key %2$s."
+msgid "The line belongs to key %1$s; the backup was sealed with key %2$s. Use the key line of key %2$s."
 msgstr ""
 
 #: includes/class-keys.php:395
@@ -6398,7 +6463,7 @@ msgid "The data key of the restore cannot be read."
 msgstr ""
 
 #: includes/class-restore-job.php:551
-msgid "The restore was stopped: what it had fetched and unpacked was removed while it ran."
+msgid "Preparing was stopped: what it had fetched and unpacked was removed while it ran."
 msgstr ""
 
 #. translators: %s: file name, e.g. files-0001.bck
@@ -6436,7 +6501,7 @@ msgid "The database of the backup contains a statement that cannot be put back."
 msgstr ""
 
 #: includes/class-restore-job.php:934
-msgid "The server cut off the import of the database too often."
+msgid "The server cut off preparing the database too often."
 msgstr ""
 
 #. translators: 1: file name, e.g. database.bck, 2: backup ID
@@ -6464,43 +6529,43 @@ msgid "The files of %s end too early: the end mark of the stream is missing."
 msgstr ""
 
 #: includes/class-restore-job.php:1431
-msgid "Restore: fetching from Google Drive …"
+msgid "Preparing: fetching from Google Drive …"
 msgstr ""
 
 #. translators: 1: file name, e.g. files-0001.bck, 2: backup ID, 3: size fetched so far, e.g. 96 MB
 #: includes/class-restore-job.php:1434
-msgid "Restore: fetching %1$s of %2$s from Google Drive, %3$s so far …"
+msgid "Preparing: fetching %1$s of %2$s from Google Drive, %3$s so far …"
 msgstr ""
 
 #. translators: %s: backup ID
 #: includes/class-restore-job.php:1438
-msgid "Restore: checksums of the encrypted files of %s …"
+msgid "Preparing: checksums of the encrypted files of %s …"
 msgstr ""
 
 #: includes/class-restore-job.php:1440
-msgid "Restore: decrypting the content lists …"
+msgid "Preparing: decrypting the content lists …"
 msgstr ""
 
 #. translators: 1: number of tables so far, 2: size of the SQL so far, e.g. 12.5 MB
 #: includes/class-restore-job.php:1448
-msgid "Restore: putting the database next to the website, %1$s table, %2$s SQL so far …"
-msgid_plural "Restore: putting the database next to the website, %1$s tables, %2$s SQL so far …"
+msgid "Preparing: putting the database next to the website, %1$s table, %2$s SQL so far …"
+msgid_plural "Preparing: putting the database next to the website, %1$s tables, %2$s SQL so far …"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: backup ID, 2: number of the part, 3: number of files unpacked so far
 #: includes/class-restore-job.php:1461
-msgid "Restore: unpacking the files of %1$s, part %2$s, %3$s file so far …"
-msgid_plural "Restore: unpacking the files of %1$s, part %2$s, %3$s files so far …"
+msgid "Preparing: unpacking the files of %1$s, part %2$s, %3$s file so far …"
+msgid_plural "Preparing: unpacking the files of %1$s, part %2$s, %3$s files so far …"
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-restore-job.php:1467
-msgid "Restore: removing the files that were deleted before the backup …"
+msgid "Preparing: removing the files that were deleted before the backup …"
 msgstr ""
 
 #: includes/class-restore-job.php:1469
-msgid "Restore: finishing …"
+msgid "Preparing: finishing …"
 msgstr ""
 
 #: includes/class-restore-switch.php:142
@@ -6568,12 +6633,12 @@ msgstr ""
 
 #. translators: %s: error message
 #: includes/class-restore-switch.php:1053
-msgid "The backup was not put in, and not everything could be taken back yet: %s"
+msgid "The backup was not put in. Not everything has been taken back yet, though: %s Load the page again; it goes on tidying up."
 msgstr ""
 
 #. translators: %s: error message
 #: includes/class-restore-switch.php:1061
-msgid "The backup was not put in, the website is as it was: %s"
+msgid "The backup was not put in. The website is unchanged: %s"
 msgstr ""
 
 #: includes/class-restore-switch.php:1096 includes/class-restore-switch.php:1222
@@ -6594,12 +6659,12 @@ msgstr ""
 
 #. translators: %s: error message
 #: includes/class-restore-switch.php:1186
-msgid "Putting the backup in was not undone, and not everything could be taken back yet: %s"
+msgid "Putting the backup in was not undone. Not everything has been taken back yet, though: %s Load the page again; it goes on tidying up."
 msgstr ""
 
 #. translators: %s: error message
 #: includes/class-restore-switch.php:1193
-msgid "Putting the backup in was not undone, the website is as it was: %s"
+msgid "Putting the backup in was not undone. The website is unchanged: %s"
 msgstr ""
 
 #: includes/class-restore-switch.php:1241
@@ -7111,7 +7176,7 @@ msgid "Fetch from outside: HTTP %s"
 msgstr ""
 
 #: includes/class-selftest.php:475
-msgid "Files in the working folder can be read from outside!"
+msgid "Files in the working folder can be read from outside! The backups in it are encrypted, but the folder must still be locked. Please ask your host why the lock (.htaccess) does not work."
 msgstr ""
 
 #: includes/class-selftest.php:475

@@ -300,7 +300,7 @@ class Hub_Link {
 		$o  = $l['offer'];
 		$pk = base64_decode( (string) $o['pk'], true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 		if ( false === $pk || SODIUM_CRYPTO_BOX_PUBLICKEYBYTES !== strlen( $pk ) ) {
-			throw new \RuntimeException( __( 'The announced key is damaged. Please have the hub ask again.', 'bck-mcp' ) );
+			throw new \RuntimeException( __( 'The announced key is damaged. In the hub, click “Ask again” for this site.', 'bck-mcp' ) );
 		}
 		$r          = Keys::adopt( $pk, (int) $o['created'], (int) $o['verified'], (string) $l['hub_label'] );
 		$l['offer'] = null;

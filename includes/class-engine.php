@@ -226,7 +226,7 @@ class Engine {
 					throw new \RuntimeException(
 						sprintf(
 							/* translators: 1: number of steps, 2: progress text of the job at that moment */
-							_n( 'The server cut off %1$s step in a row, the last one at "%2$s".', 'The server cut off %1$s steps in a row, the last one at "%2$s".', $in_row, 'bck-mcp' ),
+							_n( 'The server cut off %1$s step in a row, the last one at "%2$s". Under Diagnostics, the test “CPU time limit” shows where the limit of this server lies.', 'The server cut off %1$s steps in a row, the last one at "%2$s". Under Diagnostics, the test “CPU time limit” shows where the limit of this server lies.', $in_row, 'bck-mcp' ),
 							number_format_i18n( $in_row ),
 							$class::describe( $job )
 						)

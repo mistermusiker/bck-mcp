@@ -385,7 +385,7 @@ class Keys {
 		if ( $fp !== $expected ) {
 			sodium_memzero( $sk );
 			/* translators: 1: key ID of the pasted line, 2: key ID the backup was sealed with (both like 7KQ2-M9XD) */
-			throw new \RuntimeException( sprintf( __( 'The line belongs to key %1$s; the backup was sealed with key %2$s.', 'bck-mcp' ), $fp, $expected ) );
+			throw new \RuntimeException( sprintf( __( 'The line belongs to key %1$s; the backup was sealed with key %2$s. Use the key line of key %2$s.', 'bck-mcp' ), $fp, $expected ) );
 		}
 		$kp = sodium_crypto_box_keypair_from_secretkey_and_publickey( $sk, $pk );
 		$dk = sodium_crypto_box_seal_open( (string) base64_decode( $sealed ), $kp ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode

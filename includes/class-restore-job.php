@@ -548,7 +548,7 @@ class Restore_Job {
 		if ( 'finish' !== $job['phase'] && ! is_file( $job['root'] . '/' . self::MARKER ) ) {
 			// Cancelled, failed or discarded in another request: what this job put next to the
 			// website is gone or going. Never go on with half of it.
-			throw new \RuntimeException( __( 'The restore was stopped: what it had fetched and unpacked was removed while it ran.', 'bck-mcp' ) );
+			throw new \RuntimeException( __( 'Preparing was stopped: what it had fetched and unpacked was removed while it ran.', 'bck-mcp' ) );
 		}
 		while ( 'running' === $job['status'] && ! Engine::stop() ) {
 			$before = $job['phase'];
@@ -931,7 +931,7 @@ class Restore_Job {
 			// saved step, which empties the table and fills it again.
 			$job['rewinds'] = ( isset( $job['rewinds'] ) ? (int) $job['rewinds'] : 0 ) + 1;
 			if ( (int) $job['rewinds'] > self::MAX_REWINDS ) {
-				throw new \RuntimeException( __( 'The server cut off the import of the database too often.', 'bck-mcp' ) );
+				throw new \RuntimeException( __( 'The server cut off preparing the database too often.', 'bck-mcp' ) );
 			}
 			if ( is_array( $d['mark'] ) ) {
 				$m           = $d['mark'];
@@ -1428,16 +1428,16 @@ class Restore_Job {
 				$it   = isset( $job['items'][ $job['i'] ] ) ? $job['items'][ $job['i'] ] : null;
 				$name = $it && isset( $it['need'][ $job['n'] ] ) ? (string) $it['need'][ $job['n'] ] : '';
 				if ( ! $it || '' === $name ) {
-					return __( 'Restore: fetching from Google Drive …', 'bck-mcp' );
+					return __( 'Preparing: fetching from Google Drive …', 'bck-mcp' );
 				}
 				/* translators: 1: file name, e.g. files-0001.bck, 2: backup ID, 3: size fetched so far, e.g. 96 MB */
-				return sprintf( __( 'Restore: fetching %1$s of %2$s from Google Drive, %3$s so far …', 'bck-mcp' ), $name, $it['id'], Selftest::size( (int) $job['res']['fetched'] ) );
+				return sprintf( __( 'Preparing: fetching %1$s of %2$s from Google Drive, %3$s so far …', 'bck-mcp' ), $name, $it['id'], Selftest::size( (int) $job['res']['fetched'] ) );
 			case 'sums':
 				$it = isset( $job['items'][ $job['i'] ] ) ? $job['items'][ $job['i'] ] : null;
 				/* translators: %s: backup ID */
-				return sprintf( __( 'Restore: checksums of the encrypted files of %s …', 'bck-mcp' ), $it ? $it['id'] : (string) $job['target'] );
+				return sprintf( __( 'Preparing: checksums of the encrypted files of %s …', 'bck-mcp' ), $it ? $it['id'] : (string) $job['target'] );
 			case 'manifest':
-				return __( 'Restore: decrypting the content lists …', 'bck-mcp' );
+				return __( 'Preparing: decrypting the content lists …', 'bck-mcp' );
 			case 'db':
 				$d = is_array( $job['db'] ) ? $job['db'] : array(
 					'tables' => 0,
@@ -1445,7 +1445,7 @@ class Restore_Job {
 				);
 				return sprintf(
 					/* translators: 1: number of tables so far, 2: size of the SQL so far, e.g. 12.5 MB */
-					_n( 'Restore: putting the database next to the website, %1$s table, %2$s SQL so far …', 'Restore: putting the database next to the website, %1$s tables, %2$s SQL so far …', (int) $d['tables'], 'bck-mcp' ),
+					_n( 'Preparing: putting the database next to the website, %1$s table, %2$s SQL so far …', 'Preparing: putting the database next to the website, %1$s tables, %2$s SQL so far …', (int) $d['tables'], 'bck-mcp' ),
 					number_format_i18n( (int) $d['tables'] ),
 					Selftest::size( (int) $d['sql'] )
 				);
@@ -1458,14 +1458,14 @@ class Restore_Job {
 				$it = isset( $job['items'][ $f['i'] ] ) ? $job['items'][ $f['i'] ] : null;
 				return sprintf(
 					/* translators: 1: backup ID, 2: number of the part, 3: number of files unpacked so far */
-					_n( 'Restore: unpacking the files of %1$s, part %2$s, %3$s file so far …', 'Restore: unpacking the files of %1$s, part %2$s, %3$s files so far …', (int) $f['n'], 'bck-mcp' ),
+					_n( 'Preparing: unpacking the files of %1$s, part %2$s, %3$s file so far …', 'Preparing: unpacking the files of %1$s, part %2$s, %3$s files so far …', (int) $f['n'], 'bck-mcp' ),
 					$it ? $it['id'] : (string) $job['target'],
 					number_format_i18n( (int) $f['pi'] + 1 ),
 					number_format_i18n( (int) $f['n'] )
 				);
 			case 'deleted':
-				return __( 'Restore: removing the files that were deleted before the backup …', 'bck-mcp' );
+				return __( 'Preparing: removing the files that were deleted before the backup …', 'bck-mcp' );
 		}
-		return __( 'Restore: finishing …', 'bck-mcp' );
+		return __( 'Preparing: finishing …', 'bck-mcp' );
 	}
 }

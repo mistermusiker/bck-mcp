@@ -690,7 +690,7 @@ class Google {
 			return __( 'Google cannot find the file or folder.', 'bck-mcp' );
 		}
 		if ( in_array( $reason, array( 'storageQuotaExceeded', 'quotaExceeded' ), true ) ) {
-			return __( 'The storage in Google Drive is full.', 'bck-mcp' );
+			return __( 'The storage in Google Drive is full. Make room there. Then the plugin tries the upload again by itself, every 30 minutes, up to 6 times a day.', 'bck-mcp' );
 		}
 		if ( '' !== $message ) {
 			/* translators: 1: HTTP status code, 2: error message from Google */

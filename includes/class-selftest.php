@@ -472,7 +472,7 @@ class Selftest {
 				/* translators: %s: HTTP status code */
 				sprintf( __( 'Fetch from outside: HTTP %s', 'bck-mcp' ), $code ),
 				$leak ? 'bad' : 'ok',
-				$leak ? __( 'Files in the working folder can be read from outside!', 'bck-mcp' ) : __( 'Blocked from outside.', 'bck-mcp' )
+				$leak ? __( 'Files in the working folder can be read from outside! The backups in it are encrypted, but the folder must still be locked. Please ask your host why the lock (.htaccess) does not work.', 'bck-mcp' ) : __( 'Blocked from outside.', 'bck-mcp' )
 			);
 		}
 		return $rows;

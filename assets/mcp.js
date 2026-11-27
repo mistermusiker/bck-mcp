@@ -35,7 +35,7 @@
 			if (ok) {
 				done();
 			} else {
-				window.bckAlert({ title: __('Copying not possible', 'bck-mcp'), message: __('Please select the text and copy it with Cmd+C.', 'bck-mcp'), type: 'info' });
+				window.bckAlert({ title: __('Copying not possible', 'bck-mcp'), message: __('Please select the text and copy it: Ctrl+C, on a Mac Cmd+C.', 'bck-mcp'), type: 'info' });
 			}
 		};
 		if (navigator.clipboard && navigator.clipboard.writeText) {

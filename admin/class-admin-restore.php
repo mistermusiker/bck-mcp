@@ -167,7 +167,7 @@ class Admin_Restore {
 			return $box . Ui::rows( Ui::row( __( 'Backup', 'bck-mcp' ), '<p class="bck-progress">' . esc_html__( 'A backup is being put in or taken out right now. Please wait a moment and load the page again.', 'bck-mcp' ) . '</p>' ) ) . Ui::close();
 		}
 		if ( ! Restore_Switch::settle() ) {
-			return $box . Ui::rows( Ui::row( __( 'Backup', 'bck-mcp' ), '<p class="bck-alert">' . esc_html__( 'Putting a backup in, or undoing that, was cut off and could not be taken back completely. Nothing more is changed here. Load the page again; if this notice stays, please ask for help before you change anything.', 'bck-mcp' ) . '</p>' ) ) . Ui::close();
+			return $box . Ui::rows( Ui::row( __( 'Backup', 'bck-mcp' ), '<p class="bck-alert">' . esc_html__( 'Putting a backup in, or undoing that, was cut off and could not be taken back completely. Nothing more is changed here. Load the page again. If this notice stays, do not change anything on the website. Copy the report under Diagnostics (“Copy report”) and give it to whoever looks after bck-mcp for you.', 'bck-mcp' ) . '</p>' ) ) . Ui::close();
 		}
 		$state = Restore_Job::state();
 		if ( $state && 'deleting' === $state['state'] ) {
@@ -223,7 +223,7 @@ class Admin_Restore {
 				$html .= '<span class="bck-sub">' . esc_html(
 					sprintf(
 						/* translators: %s: number of files */
-						_n( '%s file was left out: its name cannot be unpacked safely.', '%s files were left out: their names cannot be unpacked safely.', (int) $state['skipped'], 'bck-mcp' ),
+						_n( '%s file is missing from the prepared backup and so also after putting it in: its name cannot be created safely on this server.', '%s files are missing from the prepared backup and so also after putting it in: their names cannot be created safely on this server.', (int) $state['skipped'], 'bck-mcp' ),
 						number_format_i18n( (int) $state['skipped'] )
 					)
 				) . '</span>';
@@ -343,14 +343,18 @@ class Admin_Restore {
 	 * @return string HTML.
 	 */
 	private static function apply_template( $state, $scope ) {
-		$h = '<template id="bck-apply-template"><p>' . esc_html(
-			sprintf(
-				/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything */
-				__( 'The website is set to the backup of %1$s (scope: %2$s). For a few seconds, visitors see a maintenance notice.', 'bck-mcp' ),
-				self::backup_name( (string) $state['target'] ),
-				$scope
-			)
-		) . '</p><p>' . esc_html__( 'The state from before stays next to the website until you delete it. Until then you can undo putting the backup in.', 'bck-mcp' ) . '</p>';
+		// Say what is lost: everything added since the backup, for the parts that are put in.
+		if ( 'db' === $state['scope'] ) {
+			/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Database only */
+			$says = __( 'The database of the backup of %1$s is put in (scope: %2$s). Posts, pages, orders and comments are then as they were on that day. What was added since is then no longer on the website. The files stay as they are today. For a few seconds, visitors see a maintenance notice.', 'bck-mcp' );
+		} elseif ( 'files' === $state['scope'] ) {
+			/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Files only */
+			$says = __( 'The files of the backup of %1$s are put in (scope: %2$s). The files of the website are then as they were on that day. What was uploaded since is then no longer on the website. The database stays as it is today. For a few seconds, visitors see a maintenance notice.', 'bck-mcp' );
+		} else {
+			/* translators: 1: day, time and kind of the backup, 2: scope, e.g. Everything */
+			$says = __( 'The backup of %1$s is put in (scope: %2$s). The website is then as it was on that day. What was added since, for example posts, orders or uploaded files, is then no longer on the website. For a few seconds, visitors see a maintenance notice.', 'bck-mcp' );
+		}
+		$h = '<template id="bck-apply-template"><p>' . esc_html( sprintf( $says, self::backup_name( (string) $state['target'] ), $scope ) ) . '</p><p>' . esc_html__( 'The state from before stays next to the website until you delete it. Until then you can undo putting the backup in.', 'bck-mcp' ) . '</p>';
 		if ( 'files' !== $state['scope'] ) {
 			$h .= '<p class="bck-dialog-row">' . esc_html__( 'Settings of bck-mcp (key, Google connection, hub, schedule)', 'bck-mcp' ) . '</p>'
 				. self::choice( 'bck-apply-settings', 'current', true, __( 'Keep those of today', 'bck-mcp' ), __( 'bck-mcp goes on backing up without a new setup.', 'bck-mcp' ) )
@@ -376,12 +380,12 @@ class Admin_Restore {
 		if ( ! $choices ) {
 			return '';
 		}
-		$h = '<template id="bck-restore-template"><p>' . esc_html__( 'The backup is fetched from Google Drive where it is no longer on the server, checked and unpacked next to the website. The website is not changed. The key line only opens the data keys of the backups needed and is not stored.', 'bck-mcp' ) . '</p>'
+		$h = '<template id="bck-restore-template"><p>' . esc_html__( 'The backup is fetched from Google Drive where it is no longer on the server, checked and unpacked next to the website. The website is not changed. bck-mcp needs the key line only to open the backups needed and does not store it. Next time you paste it again; it stays valid.', 'bck-mcp' ) . '</p>'
 			. '<table class="bck-fields bck-dialog-fields"><tr><th><label for="bck-restore-id">' . esc_html__( 'Backup', 'bck-mcp' ) . '</label></th><td><select id="bck-restore-id" class="bck-dialog-select">';
 		foreach ( $choices as $c ) {
 			$h .= '<option value="' . esc_attr( $c['id'] ) . '">' . esc_html( self::backup_name( $c['id'] ) . ', ' . ( $c['local'] ? __( 'on the server', 'bck-mcp' ) : __( 'from Google Drive', 'bck-mcp' ) ) ) . '</option>';
 		}
-		$h .= '</select><span class="bck-hint">' . esc_html__( 'A daily backup is put back together with its full backup.', 'bck-mcp' ) . '</span></td></tr>'
+		$h .= '</select><span class="bck-hint">' . esc_html__( 'A daily backup is prepared together with its full backup.', 'bck-mcp' ) . '</span></td></tr>'
 			. '<tr><th><label for="bck-restore-scope">' . esc_html__( 'Scope', 'bck-mcp' ) . '</label></th><td><select id="bck-restore-scope" class="bck-dialog-select">';
 		foreach ( self::scopes() as $key => $label ) {
 			$h .= '<option value="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</option>';
@@ -527,7 +531,7 @@ class Admin_Restore {
 		$connected = Google::is_connected();
 		$chk       = Upload_Job::last_check();
 		if ( ! $connected ) {
-			$drive = Ui::chip( 'bad', __( 'not connected', 'bck-mcp' ) ) . '<span class="bck-sub">' . esc_html__( 'Backups stay on the server', 'bck-mcp' ) . '</span>';
+			$drive = Ui::chip( 'bad', __( 'not connected', 'bck-mcp' ) ) . '<span class="bck-sub">' . esc_html__( 'Backups are only on the server', 'bck-mcp' ) . '</span>';
 		} elseif ( $chk && ! empty( $chk['checked'] ) ) {
 			$n   = (int) $chk['checked'];
 			$bad = (int) $chk['problem_count'];

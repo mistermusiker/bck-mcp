@@ -283,7 +283,7 @@ class Admin_Setup {
 			return $h . Ui::close();
 		}
 		$pending = Keys::pending();
-		$h      .= Ui::lead( __( 'Every backup is locked before it leaves the server. To open it you need the private key: a line of text that you see only once. It belongs in two safe places, for example in the password manager and on a USB stick, never in the same Google Drive as the backups.', 'bck-mcp' ) );
+		$h      .= Ui::lead( __( 'Every backup is encrypted before it leaves the server. To open it you need the key line, which you see only once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups.', 'bck-mcp' ) );
 		if ( '' !== $pending ) {
 			/* translators: %s: key ID, e.g. MRM2-QBWM */
 			$h .= '<p class="bck-alert">' . sprintf( esc_html__( 'Key %s is waiting to be checked. Paste the line you saved. If you did not save the line, create a new key.', 'bck-mcp' ), '<strong>' . esc_html( $pending ) . '</strong>' ) . '</p>'
@@ -431,7 +431,7 @@ class Admin_Setup {
 			$next = Schedule::next_run();
 			$text = '';
 			if ( $next && $next['due'] ) {
-				$text = __( 'The next backup starts right away with the next call of the site.', 'bck-mcp' ) . ' ';
+				$text = __( 'The next backup is due. It starts as soon as the website is called next: by a visitor, by the cron job or by the hub.', 'bck-mcp' ) . ' ';
 			} elseif ( $next ) {
 				list( $day, $time ) = self::date_time( (int) $next['time'] );
 				/* translators: 1: date, 2: time, e.g. 01:30 */

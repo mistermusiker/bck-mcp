@@ -129,21 +129,32 @@ class Admin_Backup {
 		}
 		$when  = self::when( $job['updated'] );
 		$error = (string) $job['error'];
+		// Name what ran instead of "job": backup, upload, test or preparing a backup.
 		if ( 'failed' === $job['status'] ) {
-			if ( '' !== $error ) {
-				/* translators: 1: date and time, 2: error message */
-				$text = sprintf( __( 'The last job failed (%1$s): %2$s', 'bck-mcp' ), $when, $error );
-			} else {
+			$texts = array(
 				/* translators: %s: date and time */
-				$text = sprintf( __( 'The last job failed (%s).', 'bck-mcp' ), $when );
-			}
-		} elseif ( '' !== $error ) {
-			/* translators: 1: date and time, 2: error message */
-			$text = sprintf( __( 'The last job was cancelled (%1$s): %2$s', 'bck-mcp' ), $when, $error );
+				'backup'  => __( 'The last backup failed (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'upload'  => __( 'The last upload failed (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'verify'  => __( 'The last test failed (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'restore' => __( 'Preparing a backup failed (%s).', 'bck-mcp' ),
+			);
 		} else {
-			/* translators: %s: date and time */
-			$text = sprintf( __( 'The last job was cancelled (%s).', 'bck-mcp' ), $when );
+			$texts = array(
+				/* translators: %s: date and time */
+				'backup'  => __( 'The last backup was cancelled (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'upload'  => __( 'The last upload was cancelled (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'verify'  => __( 'The last test was cancelled (%s).', 'bck-mcp' ),
+				/* translators: %s: date and time */
+				'restore' => __( 'Preparing a backup was cancelled (%s).', 'bck-mcp' ),
+			);
 		}
+		$kind = isset( $texts[ (string) $job['type'] ] ) ? (string) $job['type'] : 'backup';
+		$text = sprintf( $texts[ $kind ], $when ) . ( '' !== $error ? ' ' . $error : '' );
 		return '<div class="notice notice-' . ( 'failed' === $job['status'] ? 'error' : 'warning' ) . '"><p>' . esc_html( $text ) . '</p></div>';
 	}
 
@@ -176,7 +187,7 @@ class Admin_Backup {
 		}
 		$actions = $upload
 			. '<button type="button" class="button button-primary" id="bck-backup-now" data-label="' . esc_attr( Hub_Link::plain( home_url() ) ) . '" data-full="' . ( $full ? '1' : '0' ) . '"' . disabled( ! $active || $running, true, false ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>'
-			. '<button type="button" class="button" id="bck-job-cancel"' . ( $running ? '' : ' hidden' ) . '>' . esc_html__( 'Cancel', 'bck-mcp' ) . '</button>';
+			. '<button type="button" class="button" id="bck-job-cancel" data-type="' . esc_attr( $running ? (string) $job['type'] : '' ) . '"' . ( $running ? '' : ' hidden' ) . '>' . esc_html__( 'Cancel', 'bck-mcp' ) . '</button>';
 		$problems = Schedule::problems();
 		?>
 		<div class="wrap bck-wrap bck-wrap--wide">
@@ -299,7 +310,7 @@ class Admin_Backup {
 		} elseif ( $fresh ) {
 			$level = $hard ? 'bad' : 'warn';
 			/* translators: %s: site address, e.g. my-site.com */
-			$title = sprintf( __( '%s is backed up, but not everything is fine.', 'bck-mcp' ), $label );
+			$title = sprintf( __( '%s is backed up. There is something to check, though, see below.', 'bck-mcp' ), $label );
 		} elseif ( $in_drive ) {
 			$level = $problems ? 'bad' : 'warn';
 			/* translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. yesterday at 01:00 */
@@ -324,7 +335,7 @@ class Admin_Backup {
 			$s    = Schedule::settings();
 			$next = Schedule::next_run();
 			if ( $s['enabled'] && $next && $next['due'] ) {
-				$text[] = __( 'The next backup is due and starts with the next call of the website.', 'bck-mcp' );
+				$text[] = __( 'The next backup is due. It starts as soon as the website is called next: by a visitor, by the cron job or by the hub.', 'bck-mcp' );
 			} elseif ( $s['enabled'] && $next ) {
 				/* translators: %s: day and time, e.g. tomorrow at 01:00 */
 				$text[] = sprintf( __( 'Next backup %s.', 'bck-mcp' ), self::soon( (int) $next['time'] ) );
@@ -379,7 +390,7 @@ class Admin_Backup {
 		$sum   = Upload_Job::summary();
 		foreach ( $sum['cleanup'] as $w ) {
 			/* translators: %s: name of a week folder in Google Drive, e.g. week-2026-08-02 */
-			$text   = sprintf( __( 'The week folder %s in Google Drive is older than 3 months and can be deleted by hand.', 'bck-mcp' ), $w );
+			$text   = sprintf( __( 'The week folder %s in Google Drive is older than 3 months. bck-mcp deletes nothing in Google Drive. If you need the space, delete the folder there yourself.', 'bck-mcp' ), $w );
 			$items .= Ui::status_item( self::chip( 'info', _x( 'Cleanup', 'status chip', 'bck-mcp' ) ), esc_html( $text ) );
 		}
 		if ( '' === $items ) {
@@ -884,7 +895,7 @@ class Admin_Backup {
 		if ( ! $full ) {
 			return '';
 		}
-		$h = '<template id="bck-verify-template"><p>' . esc_html__( 'Choose a full backup and, if you like, one of its daily backups. The key line only opens the data keys of these backups and is not stored.', 'bck-mcp' ) . '</p>'
+		$h = '<template id="bck-verify-template"><p>' . esc_html__( 'Choose a full backup and, if you like, one of its daily backups. bck-mcp needs the key line only to open these backups and does not store it. Next time you paste it again; it stays valid.', 'bck-mcp' ) . '</p>'
 			. '<table class="bck-fields bck-dialog-fields"><tr><th><label for="bck-verify-full">' . esc_html__( 'Full backup', 'bck-mcp' ) . '</label></th><td><select id="bck-verify-full">';
 		foreach ( $full as $id ) {
 			$h .= '<option value="' . esc_attr( $id ) . '">' . esc_html( $id ) . '</option>';

@@ -371,7 +371,7 @@ class Hub {
 	 */
 	public static function remove( $id ) {
 		if ( self::SELF === $id ) {
-			throw new \RuntimeException( __( 'The hub itself cannot be removed. You can switch it off under Settings.', 'bck-mcp' ) );
+			throw new \RuntimeException( __( 'The hub itself cannot be removed. You can switch it off on this page, at the bottom in the section Hub.', 'bck-mcp' ) );
 		}
 		$site = self::site( $id );
 		if ( ! $site ) {
@@ -1341,7 +1341,7 @@ class Hub {
 			$ev['code']  = 'unlinked';
 			$ev['say']   = __( 'The site has disconnected from the hub.', 'bck-mcp' );
 			/* translators: %s: site address, e.g. my-site.com */
-			$ev['what'] = sprintf( __( '%s no longer accepts requests from this hub. The backups there continue independently.', 'bck-mcp' ), $label );
+			$ev['what'] = sprintf( __( '%s no longer accepts requests from this hub. The site keeps backing up on its own, without a hub.', 'bck-mcp' ), $label );
 			$ev['todo'] = array( __( 'To get the site back into the overview: “Remove site” here, then “Add site” again.', 'bck-mcp' ), __( 'Otherwise just “Remove site”.', 'bck-mcp' ) );
 		} elseif ( in_array( $match, array( 'missing', 'mismatch' ), true ) ) {
 			$ev['level'] = 'bad';

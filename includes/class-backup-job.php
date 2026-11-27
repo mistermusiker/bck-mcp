@@ -1064,7 +1064,7 @@ class Backup_Job {
 					$data .= str_repeat( "\0", $want - strlen( $data ) );
 					if ( ! $c['short'] ) {
 						/* translators: %s: file path relative to the WordPress folder */
-						$job               = self::warn( $job, sprintf( __( 'File changed during the backup or not readable, filled with zeros: %s', 'bck-mcp' ), $c['rel'] ) );
+						$job               = self::warn( $job, sprintf( __( 'This file is not usable in this backup because it changed during the backup or could not be read: %s', 'bck-mcp' ), $c['rel'] ) );
 						$p['cur']['short'] = true;
 					}
 				}

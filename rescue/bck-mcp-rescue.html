@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="generator" content="bck-mcp 0.9.7">
+<meta name="generator" content="bck-mcp 0.9.8">
 <title>bck-mcp rescue</title>
 <style>
 /* One column of four steps in the bck-mcp tokens (DESIGN.md), light like the WP-Admin. */
@@ -74,7 +74,7 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 <body>
 <main class="page">
 <header>
-<p class="eyebrow">bck-mcp 0.9.7</p>
+<p class="eyebrow">bck-mcp 0.9.8</p>
 <h1>Get your website's data back</h1>
 <p class="lead">This page opens your bck-mcp backups on this computer and saves the day you choose as one file with the database and all files of the website.</p>
 <p class="offline">It works without internet. The key line and your data never leave this computer.</p>
@@ -133,13 +133,13 @@ textarea { width: 100%; font: 14px/1.5 var(--mono); padding: 8px 12px; border: 1
 <ul class="sub">
 <li>database.sql is the database of the website as plain SQL.</li>
 <li>The folder files holds the WordPress folder of the website with all files as they were on the server.</li>
-<li>To bring the website back, someone with access to the hosting copies the files to the server and imports database.sql. bck-mcp cannot do this step yet.</li>
+<li>If the website still runs, bck-mcp puts a backup in itself, on the page Restore. If the website has to be set up anew, someone with access to the hosting copies the files to the server and imports database.sql.</li>
 <li>The file is not encrypted. Keep it as safe as the key line and delete it once the website runs again.</li>
 </ul>
 </section>
 </div>
 <footer class="foot">
-<p>bck-mcp rescue page 0.9.7 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
+<p>bck-mcp rescue page 0.9.8 · backup format bck-1 · libsodium 0.8.4 (ISC)</p>
 <p>In German: <code>bck-mcp-rettung.html</code> · Newest version: <code>github.com/mistermusiker/bck-mcp/releases</code></p>
 </footer>
 </main>
@@ -492,7 +492,7 @@ window.BCK_L = {};
 
 	function openDataKey(key, b) {
 		if (key.fp !== String(b.header.fingerprint)) {
-			throw new Error(f('The line belongs to key %1$s; the backup %2$s was sealed with key %3$s.', key.fp, b.id, String(b.header.fingerprint)));
+			throw new Error(f('The line belongs to key %1$s; the backup %2$s was sealed with key %3$s. Use the key line of key %3$s.', key.fp, b.id, String(b.header.fingerprint)));
 		}
 		var dk = null;
 		try {
@@ -799,7 +799,7 @@ window.BCK_L = {};
 				});
 			});
 			if (!c.text && !cand['header.json']) {
-				b.problem = t('header.json is missing. Without it the backup cannot be opened; it is the last file Google Drive receives.');
+				b.problem = t('The header file header.json is missing. Without it the backup cannot be opened. Download the week folder from Google Drive again, completely. If it is missing there too, this backup was not fully uploaded.');
 			} else if (!h) {
 				b.problem = t('header.json cannot be read.');
 			} else if (String(h.format) !== FORMAT) {
@@ -1586,7 +1586,7 @@ window.BCK_L = {};
 				}
 				var other = need.filter(function (x) { return String(x.header.fingerprint) !== keyState.fp; });
 				if (other.length) {
-					msg.textContent = f('The line belongs to key %1$s; the selected backup was sealed with key %2$s.', keyState.fp, String(other[0].header.fingerprint));
+					msg.textContent = f('The line belongs to key %1$s; the selected backup was sealed with key %2$s. Use the key line of key %2$s.', keyState.fp, String(other[0].header.fingerprint));
 					msg.classList.add('keystate--bad');
 				} else {
 					msg.textContent = f('The line fits: key %1$s.', keyState.fp);

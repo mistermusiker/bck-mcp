@@ -99,7 +99,7 @@ class Admin_Settings {
 				$label = __( 'Create a new key', 'bck-mcp' );
 			} else {
 				$label = __( 'Create key', 'bck-mcp' );
-				$html .= self::sub( esc_html__( 'The plugin seals every backup with the public part. Only you see the private part, once, as a line of text. Keep it in your encrypted file and a second copy in another place, never in the same Google Drive or OneDrive as the backups.', 'bck-mcp' ) );
+				$html .= self::sub( esc_html__( 'The plugin encrypts every backup with the public part of the key. Only you see the key line, once. Keep the key line in two safe places, for example in the password manager and on a USB stick. Never in the same Google Drive as the backups.', 'bck-mcp' ) );
 			}
 			$actions .= '<button type="button" class="button' . ( ( ! $active && '' === $pending ) ? ' button-primary' : '' ) . '" id="bck-key-generate" data-has-active="' . ( $active ? '1' : '0' ) . '">' . esc_html( $label ) . '</button>';
 		}
@@ -224,7 +224,7 @@ class Admin_Settings {
 			$line = sprintf( esc_html__( 'The backup is planned for %s. Without a cron job it only starts when someone opens the website after that.', 'bck-mcp' ), $at );
 		}
 		if ( $next && ! empty( $next['due'] ) ) {
-			$line .= ' ' . esc_html__( "Today's backup is due and starts with the next call of the website.", 'bck-mcp' );
+			$line .= ' ' . esc_html__( "Today's backup is due. It starts as soon as the website is called next: by a visitor, by the cron job or by the hub.", 'bck-mcp' );
 		}
 		return '<p class="bck-start-line">' . $line . '</p>';
 	}

@@ -27,12 +27,12 @@
 			.then(function (r) {
 				return r.json().catch(function () {
 					// translators: %s: HTTP status code, e.g. 500
-					throw new Error(sprintf(__('The server answered with HTTP %s without usable data.', 'bck-mcp'), r.status));
+					throw new Error(sprintf(__('The server did not answer usably (HTTP %s). Reload the page and try again. If it stays that way, copy the report under Diagnostics.', 'bck-mcp'), r.status));
 				});
 			})
 			.then(function (j) {
 				if (!j || !j.success) {
-					throw new Error((j && j.data && j.data.message) || __('Unknown error.', 'bck-mcp'));
+					throw new Error((j && j.data && j.data.message) || __('Unknown error. Reload the page and try again.', 'bck-mcp'));
 				}
 				return j.data;
 			});
