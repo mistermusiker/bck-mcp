@@ -1,7 +1,7 @@
 <?php
 /**
  * Page "Setup": the four steps from installing to nightly backups, in one place. It opens by
- * itself after activation and stays in the menu until the setup is done. The server check runs
+ * itself after activation and stays in the menu afterwards, with every step ticked off. The server check runs
  * by itself on the first visit. Key and Google use the same actions as the Settings page (key
  * dialogs in backup.js, Google sign-in), so there is one way to do each thing.
  *

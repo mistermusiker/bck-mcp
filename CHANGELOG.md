@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.3 - 2026-11-27
+
+- The page Setup stays in the menu after all four steps are done. Before, its menu item disappeared then.
+
 ## 0.9.2 - 2026-11-27
 
 - Connecting a site to a hub: the result ("Connected.") stays open until you close it. Before, the tab closed by itself after three seconds. The result names the key that encrypts from now on and, where the site had a key of its own, the key that older backups still need.

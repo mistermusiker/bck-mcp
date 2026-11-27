@@ -80,7 +80,7 @@ msgstr "Jetzt sichern"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: admin/class-admin-backup.php:185 admin/class-admin.php:94 admin/class-admin.php:577
+#: admin/class-admin-backup.php:185 admin/class-admin.php:93 admin/class-admin.php:563
 msgid "Backups"
 msgstr "Backups"
 
@@ -477,7 +477,7 @@ msgctxt "status chip"
 msgid "Not yet"
 msgstr "noch nicht"
 
-#: admin/class-admin-backup.php:747 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:382 admin/class-admin.php:535
+#: admin/class-admin-backup.php:747 admin/class-admin-mcp.php:256 admin/class-admin-mcp.php:309 admin/class-admin.php:368 admin/class-admin.php:521
 msgid "Server"
 msgstr "Server"
 
@@ -530,7 +530,7 @@ msgctxt "column"
 msgid "Upload"
 msgstr "Hochladen"
 
-#: admin/class-admin-backup.php:783 admin/class-admin.php:599
+#: admin/class-admin-backup.php:783 admin/class-admin.php:585
 msgctxt "column"
 msgid "Result"
 msgstr "Ergebnis"
@@ -576,7 +576,7 @@ msgid_plural "%s network errors retried"
 msgstr[0] "%s Störung überbrückt"
 msgstr[1] "%s Störungen überbrückt"
 
-#: admin/class-admin-backup.php:857 admin/class-admin-backup.php:969 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin-restore.php:50 admin/class-admin.php:627
+#: admin/class-admin-backup.php:857 admin/class-admin-backup.php:969 admin/class-admin-rescue.php:84 admin/class-admin-rescue.php:171 admin/class-admin-restore.php:50 admin/class-admin.php:613
 msgid "You do not have permission to do this."
 msgstr "Keine Berechtigung."
 
@@ -710,11 +710,11 @@ msgctxt "date format"
 msgid "Y-m-d"
 msgstr "d.m.Y"
 
-#: admin/class-admin-google.php:73 admin/class-admin.php:568
+#: admin/class-admin-google.php:73 admin/class-admin.php:554
 msgid "Large upload test"
 msgstr "Großprobe"
 
-#: admin/class-admin-google.php:73 admin/class-admin.php:558 assets/admin.js:229
+#: admin/class-admin-google.php:73 admin/class-admin.php:544 assets/admin.js:229
 msgid "Test upload"
 msgstr "Probe-Upload"
 
@@ -1131,7 +1131,7 @@ msgid "Switch hub off"
 msgstr "Zentrale ausschalten"
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:289 admin/class-admin.php:111
+#: admin/class-admin-hub.php:289 admin/class-admin.php:108
 msgid "All sites"
 msgstr "Alle Websites"
 
@@ -2310,7 +2310,7 @@ msgstr "Öffnet ein Vollbackup und ein Tagesbackup mit Ihrer Schlüsselzeile, en
 msgid "The test needs a full backup on the server."
 msgstr "Für die Probe braucht es ein Vollbackup auf dem Server."
 
-#: admin/class-admin-restore.php:522 admin/class-admin.php:427
+#: admin/class-admin-restore.php:522 admin/class-admin.php:413
 msgctxt "test result"
 msgid "Details"
 msgstr "Einzelheiten"
@@ -2357,7 +2357,7 @@ msgstr "Liegt alles in Google Drive?"
 msgid "Check beforehand"
 msgstr "Vorher prüfen"
 
-#: admin/class-admin-restore.php:574 admin/class-admin-settings.php:121 admin/class-admin.php:113
+#: admin/class-admin-restore.php:574 admin/class-admin-settings.php:121 admin/class-admin.php:110
 msgid "Restore"
 msgstr "Restore"
 
@@ -2689,7 +2689,7 @@ msgstr "Gezählt ab dem Zeitpunkt, an dem diese Website eine neue Version zum er
 msgid "Updates"
 msgstr "Updates"
 
-#: admin/class-admin-settings.php:392 admin/class-admin-setup.php:493 admin/class-admin.php:114
+#: admin/class-admin-settings.php:392 admin/class-admin-setup.php:493 admin/class-admin.php:111
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -3077,7 +3077,7 @@ msgstr "Als Nächstes: %s."
 msgid "Only when everything is done do encrypted backups go to Google Drive every night. You can stop at any time and continue here later."
 msgstr "Erst wenn alles erledigt ist, kommen jede Nacht verschlüsselte Backups in Google Drive. Sie können jederzeit aufhören und später hier weitermachen."
 
-#: admin/class-admin-setup.php:476 admin/class-admin.php:102
+#: admin/class-admin-setup.php:476 admin/class-admin.php:99
 msgid "Setup"
 msgstr "Einrichtung"
 
@@ -3099,251 +3099,251 @@ msgstr "Der Zeitplan ist eingeschaltet. Den Cronjob konnte das Plugin aber nicht
 msgid "Without a cron job, a run starts with the first page view after the set time. How to set up a cron job is described under Settings, Schedule."
 msgstr "Ohne Cronjob beginnt ein Lauf mit dem ersten Seitenaufruf nach der Uhrzeit. Wie Sie einen Cronjob anlegen, steht unter Einstellungen, Zeitplan."
 
-#: admin/class-admin.php:54 assets/admin.js:225 includes/class-selftest.php:84
+#: admin/class-admin.php:53 assets/admin.js:225 includes/class-selftest.php:84
 msgid "Environment"
 msgstr "Umgebung"
 
-#: admin/class-admin.php:55
+#: admin/class-admin.php:54
 msgid "PHP, encryption, server limits, working folder and the connection to Google. Takes a few seconds."
 msgstr "PHP, Verschlüsselung, Grenzen des Servers, Arbeitsordner und Verbindung zu Google. Dauert wenige Sekunden."
 
-#: admin/class-admin.php:56 admin/class-admin.php:74 admin/class-admin.php:80 assets/backup.js:204
+#: admin/class-admin.php:55 admin/class-admin.php:73 admin/class-admin.php:79 assets/backup.js:204
 msgctxt "button"
 msgid "Check"
 msgstr "Prüfen"
 
-#: admin/class-admin.php:57 admin/class-admin.php:81 assets/hub.js:419
+#: admin/class-admin.php:56 admin/class-admin.php:80 assets/hub.js:419
 msgid "Checking …"
 msgstr "Prüft …"
 
-#: admin/class-admin.php:60 assets/admin.js:226 includes/class-selftest.php:85
+#: admin/class-admin.php:59 assets/admin.js:226 includes/class-selftest.php:85
 msgid "Packing and encryption"
 msgstr "Packen und Verschlüsseln"
 
-#: admin/class-admin.php:61
+#: admin/class-admin.php:60
 msgid "Packs up to 64 MB of program files, encrypts them with a throwaway key, decrypts them again as a check and reads the largest table. About 20 seconds."
 msgstr "Packt bis zu 64 MB Programmdateien, verschlüsselt sie mit einem Wegwerf-Schlüssel, entschlüsselt zur Kontrolle und liest die größte Tabelle. Rund 20 Sekunden."
 
-#: admin/class-admin.php:62 admin/class-admin.php:68
+#: admin/class-admin.php:61 admin/class-admin.php:67
 msgid "Measure"
 msgstr "Messen"
 
-#: admin/class-admin.php:63
+#: admin/class-admin.php:62
 msgid "Measuring, about 20 s …"
 msgstr "Misst, rund 20 s …"
 
-#: admin/class-admin.php:66 includes/class-selftest.php:86
+#: admin/class-admin.php:65 includes/class-selftest.php:86
 msgid "CPU time limit"
 msgstr "Rechenzeit-Grenze"
 
-#: admin/class-admin.php:67
+#: admin/class-admin.php:66
 msgid "Two test runs of up to 95 seconds: one computes, one waits. This shows whether the server stops a script by clock time or by CPU time."
 msgstr "Zwei Testläufe von bis zu 95 Sekunden: einer rechnet, einer wartet. Daran zeigt sich, ob der Server nach Uhrzeit oder nach Rechenzeit abbricht."
 
-#: admin/class-admin.php:69 admin/class-admin.php:75 assets/admin.js:42 assets/admin.js:123 assets/admin.js:191
+#: admin/class-admin.php:68 admin/class-admin.php:74 assets/admin.js:42 assets/admin.js:123 assets/admin.js:191
 msgid "Running …"
 msgstr "Läuft …"
 
-#: admin/class-admin.php:72 assets/admin.js:227 includes/class-selftest.php:87
+#: admin/class-admin.php:71 assets/admin.js:227 includes/class-selftest.php:87
 msgid "Loopback"
 msgstr "Selbstaufruf"
 
-#: admin/class-admin.php:73
+#: admin/class-admin.php:72
 msgid "The site calls itself 10 times in a row, the way the plugin moves on from step to step. A few seconds."
 msgstr "Die Website ruft sich 10-mal nacheinander selbst auf, so wie das Plugin von Schritt zu Schritt weiterspringt. Wenige Sekunden."
 
-#: admin/class-admin.php:78 assets/admin.js:228 includes/class-selftest.php:88
+#: admin/class-admin.php:77 assets/admin.js:228 includes/class-selftest.php:88
 msgid "Plugin cron job"
 msgstr "Cronjob vom Plugin"
 
-#: admin/class-admin.php:79
+#: admin/class-admin.php:78
 msgid "Checks whether the plugin could add the cron job for the punctual start at your host itself: whether PHP may run commands, whether there is a cron job list and whether curl or wget is available. Only reads, changes nothing."
 msgstr "Schaut nach, ob das Plugin den Cronjob für den pünktlichen Start selbst beim Hosting eintragen könnte: ob PHP Befehle ausführen darf, ob es eine Cronjob-Liste gibt und ob curl oder wget vorhanden ist. Liest nur, ändert nichts."
 
-#: admin/class-admin.php:94
+#: admin/class-admin.php:93
 msgid "bck-mcp Backups"
 msgstr "bck-mcp Backups"
 
 #. translators: %s: number of open setup steps
-#: admin/class-admin.php:105
+#: admin/class-admin.php:102
 msgid "%s step open"
 msgid_plural "%s steps open"
 msgstr[0] "%s Schritt offen"
 msgstr[1] "%s Schritte offen"
 
-#: admin/class-admin.php:108
+#: admin/class-admin.php:105
 msgid "bck-mcp Setup"
 msgstr "bck-mcp Einrichtung"
 
-#: admin/class-admin.php:111
+#: admin/class-admin.php:108
 msgid "bck-mcp All sites"
 msgstr "bck-mcp Alle Websites"
 
-#: admin/class-admin.php:113
+#: admin/class-admin.php:110
 msgid "bck-mcp Restore"
 msgstr "bck-mcp Restore"
 
-#: admin/class-admin.php:114
+#: admin/class-admin.php:111
 msgid "bck-mcp Settings"
 msgstr "bck-mcp Einstellungen"
 
-#: admin/class-admin.php:115
+#: admin/class-admin.php:112
 msgid "bck-mcp Diagnostics"
 msgstr "bck-mcp Diagnose"
 
-#: admin/class-admin.php:115 admin/class-admin.php:499
+#: admin/class-admin.php:112 admin/class-admin.php:485
 msgid "Diagnostics"
 msgstr "Diagnose"
 
-#: admin/class-admin.php:286
+#: admin/class-admin.php:272
 msgid "Not checked yet."
 msgstr "Noch nicht geprüft."
 
-#: admin/class-admin.php:332
+#: admin/class-admin.php:318
 msgctxt "status chip"
 msgid "Not checked"
 msgstr "nicht geprüft"
 
-#: admin/class-admin.php:340
+#: admin/class-admin.php:326
 msgctxt "status chip"
 msgid "Information only"
 msgstr "nur Angaben"
 
 #. translators: %s: number of tests with a problem
-#: admin/class-admin.php:387
+#: admin/class-admin.php:373
 msgid "%s problem"
 msgid_plural "%s problems"
 msgstr[0] "%s Problem"
 msgstr[1] "%s Probleme"
 
 #. translators: %s: number of tests to look at
-#: admin/class-admin.php:392
+#: admin/class-admin.php:378
 msgid "%s to check"
 msgstr "%s zu prüfen"
 
-#: admin/class-admin.php:396
+#: admin/class-admin.php:382
 msgctxt "status card value"
 msgid "OK"
 msgstr "In Ordnung"
 
 #. translators: 1: number of tests, 2: date of the last test
-#: admin/class-admin.php:398
+#: admin/class-admin.php:384
 msgid "%1$s test, last on %2$s"
 msgid_plural "%1$s tests, last on %2$s"
 msgstr[0] "%1$s Test, zuletzt %2$s"
 msgstr[1] "%1$s Tests, zuletzt %2$s"
 
-#: admin/class-admin.php:400
+#: admin/class-admin.php:386
 msgctxt "status card value"
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: admin/class-admin.php:401
+#: admin/class-admin.php:387
 msgid "Start the tests below"
 msgstr "Tests unten starten"
 
-#: admin/class-admin.php:403
+#: admin/class-admin.php:389
 msgid "Partly checked"
 msgstr "Teilweise geprüft"
 
 #. translators: 1: number of tests that ran, 2: number of all tests
-#: admin/class-admin.php:405
+#: admin/class-admin.php:391
 msgid "%1$s of %2$s test ran"
 msgid_plural "%1$s of %2$s tests ran"
 msgstr[0] "%1$s von %2$s Test gelaufen"
 msgstr[1] "%1$s von %2$s Tests gelaufen"
 
-#: admin/class-admin.php:442
+#: admin/class-admin.php:428
 msgid "Calls for the schedule"
 msgstr "Aufrufe für den Zeitplan"
 
-#: admin/class-admin.php:443
+#: admin/class-admin.php:429
 msgid "A backup that is due starts with the next call of the website. Here you see who called it in the last 24 hours: the cron job on the server, the hub, or WP-Cron on page views."
 msgstr "Ein fälliges Backup startet mit dem nächsten Aufruf der Website. Hier sehen Sie, wer sie in den letzten 24 Stunden aufgerufen hat: der Cronjob auf dem Server, die Zentrale oder WP-Cron bei Seitenaufrufen."
 
 #. translators: 1: planned time, e.g. 01:00, 2: list of start times
-#: admin/class-admin.php:456
+#: admin/class-admin.php:442
 msgid "Start of the last nightly runs (planned %1$s): %2$s."
 msgstr "Start der letzten Nachtläufe (geplant %1$s Uhr): %2$s."
 
-#: admin/class-admin.php:491 admin/class-admin.php:594
+#: admin/class-admin.php:477 admin/class-admin.php:580
 msgid "Tests"
 msgstr "Tests"
 
-#: admin/class-admin.php:492
+#: admin/class-admin.php:478
 msgctxt "tab"
 msgid "Log"
 msgstr "Protokoll"
 
-#: admin/class-admin.php:494
+#: admin/class-admin.php:480
 msgid "Parts of this page"
 msgstr "Bereiche dieser Seite"
 
-#: admin/class-admin.php:499
+#: admin/class-admin.php:485
 msgid "For checking and for support: the tests of the server and of the connection to Google Drive, and the log of what happened. You do not need this page day to day."
 msgstr "Zum Prüfen und für den Support: die Tests des Servers und der Verbindung zu Google Drive und das Protokoll dessen, was passiert ist. Im Alltag brauchen Sie diese Seite nicht."
 
-#: admin/class-admin.php:512
+#: admin/class-admin.php:498
 msgid "Recent runs"
 msgstr "Letzte Läufe"
 
-#: admin/class-admin.php:559
+#: admin/class-admin.php:545
 msgid "Uploads 32 MB of encrypted random data, like every part of a backup, and compares the checksum at Google."
 msgstr "32 MB Zufallsdaten verschlüsselt hochladen, so wie jedes Backup-Teil, und die Prüfsumme bei Google vergleichen."
 
-#: admin/class-admin.php:559
+#: admin/class-admin.php:545
 msgid "Connect to Google Drive first."
 msgstr "Erst mit Google Drive verbinden."
 
-#: admin/class-admin.php:562 admin/class-admin.php:572 admin/class-admin.php:599
+#: admin/class-admin.php:548 admin/class-admin.php:558 admin/class-admin.php:585
 msgid "Start"
 msgstr "Starten"
 
-#: admin/class-admin.php:569
+#: admin/class-admin.php:555
 msgid "Uploads about 1.5 GB of random data in parts, for the later copy test. Takes a few minutes; please keep this page open."
 msgstr "Rund 1,5 GB Zufallsdaten in Teilen hochladen, für den späteren Kopiertest. Dauert einige Minuten; die Seite bitte offen lassen."
 
-#: admin/class-admin.php:580
+#: admin/class-admin.php:566
 msgid "Interrupted step"
 msgstr "Abgebrochener Schritt"
 
-#: admin/class-admin.php:581
+#: admin/class-admin.php:567
 msgid "Hard-stops the next step of a running backup or upload, the way a host ends a process without notice when its time limit is reached. The job must then continue on its own. Only possible while something is running."
 msgstr "Bricht den nächsten Schritt einer laufenden Sicherung oder eines Uploads hart ab, so wie ein Hoster einen Prozess ohne Meldung beendet, wenn seine Zeitgrenze erreicht ist. Die Aufgabe muss danach von selbst weiterlaufen. Nur möglich, während etwas läuft."
 
-#: admin/class-admin.php:582
+#: admin/class-admin.php:568
 msgctxt "status chip"
 msgid "No result"
 msgstr "ohne Ergebnis"
 
-#: admin/class-admin.php:584
+#: admin/class-admin.php:570
 msgid "Interrupt"
 msgstr "Abbrechen lassen"
 
-#: admin/class-admin.php:594
+#: admin/class-admin.php:580
 msgid "Copy report"
 msgstr "Bericht kopieren"
 
-#: admin/class-admin.php:594
+#: admin/class-admin.php:580
 msgid "Run all quick tests"
 msgstr "Alle Schnelltests starten"
 
-#: admin/class-admin.php:595
+#: admin/class-admin.php:581
 msgid "One row per test with the last result. The details open below the name; tests marked \"Check\" or \"Problem\" are shown open. \"Run all quick tests\" runs Environment, Packing and encryption, Loopback, Plugin cron job and the Test upload one after the other, about one minute in total. CPU time limit and Large upload test are started one by one: they take longer or load the server. \"Copy report\" sums up all results as text, for example for a bug report."
 msgstr "Je Test eine Zeile mit dem letzten Ergebnis. Die Einzelheiten klappen unter dem Namen auf; Tests mit „prüfen“ oder „Problem“ stehen offen. „Alle Schnelltests starten“ prüft nacheinander Umgebung, Packen und Verschlüsseln, Selbstaufruf, Cronjob vom Plugin und den Probe-Upload, zusammen etwa eine Minute. Rechenzeit-Grenze und Großprobe starten Sie einzeln: Sie dauern länger oder belasten den Server. „Bericht kopieren“ fasst alle Ergebnisse als Text zusammen, zum Beispiel für eine Fehlermeldung."
 
-#: admin/class-admin.php:599
+#: admin/class-admin.php:585
 msgctxt "column"
 msgid "Test"
 msgstr "Test"
 
-#: admin/class-admin.php:599
+#: admin/class-admin.php:585
 msgctxt "column"
 msgid "Last run"
 msgstr "Zuletzt"
 
 #. translators: %s: name of the working folder
-#: admin/class-admin.php:610
+#: admin/class-admin.php:596
 msgid "Working folder: %s, locked from outside. Test files are kept there in diagnostics/ and deleted after each test."
 msgstr "Arbeitsordner: %s, von außen gesperrt. Testdateien liegen dort in diagnostics/ und werden nach jedem Test gelöscht."
 

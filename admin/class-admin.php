@@ -34,7 +34,6 @@ class Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_head', array( __CLASS__, 'hide_setup_item' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_init', array( __NAMESPACE__ . '\\Probes', 'schedule_wp_cron' ) );
 		$actions = array( 'environment', 'throughput', 'limit_start', 'limit_worker', 'limit_status', 'chain_start', 'chain_status', 'cronjob', 'report' );
@@ -92,10 +91,8 @@ class Admin {
 		$main = Admin_Backup::SLUG;
 		add_menu_page( 'bck-mcp', 'bck-mcp', self::CAP, $main, array( __NAMESPACE__ . '\\Admin_Backup', 'render' ), 'dashicons-shield', 81 );
 		self::$hooks[ $main ] = (string) add_submenu_page( $main, __( 'bck-mcp Backups', 'bck-mcp' ), __( 'Backups', 'bck-mcp' ), self::CAP, $main, array( __NAMESPACE__ . '\\Admin_Backup', 'render' ) );
-		// Setup: in the menu while steps are open, with their number. Once done, it stays
-		// registered under bck-mcp, so WordPress keeps the menu open on that page (reload after the
-		// last step, return from Google, links); only its menu item is hidden (hide_setup_item()).
-		// A page without a parent left the menu closed, the filter parent_file did not help.
+		// Setup: always in the menu, so the four steps can be looked up later as well. While
+		// steps are open, the item carries their number.
 		$open = Admin_Setup::open_count();
 		// The class of the Plugins counter: awaiting-mod takes the menu colour in some admin
 		// colour schemes when its item is the current one, and the bubble disappears.
@@ -113,17 +110,6 @@ class Admin {
 		self::$hooks[ Admin_Restore::SLUG ]  = (string) add_submenu_page( $main, __( 'bck-mcp Restore', 'bck-mcp' ), __( 'Restore', 'bck-mcp' ), self::CAP, Admin_Restore::SLUG, array( __NAMESPACE__ . '\\Admin_Restore', 'render' ) );
 		self::$hooks[ Admin_Settings::SLUG ] = (string) add_submenu_page( $main, __( 'bck-mcp Settings', 'bck-mcp' ), __( 'Settings', 'bck-mcp' ), self::CAP, Admin_Settings::SLUG, array( __NAMESPACE__ . '\\Admin_Settings', 'render' ) );
 		self::$hooks[ self::SLUG ]           = (string) add_submenu_page( $main, __( 'bck-mcp Diagnostics', 'bck-mcp' ), __( 'Diagnostics', 'bck-mcp' ), self::CAP, self::SLUG, array( __CLASS__, 'render' ) );
-	}
-
-	/**
-	 * Once the setup is done, its menu item is hidden on every admin page. The page itself stays
-	 * in the menu of WordPress, so the bck-mcp menu stays open when it is shown.
-	 */
-	public static function hide_setup_item() {
-		if ( ! current_user_can( self::CAP ) || ! Admin_Setup::complete() ) {
-			return;
-		}
-		echo '<style>#adminmenu li:has(> a[href$="page=' . esc_attr( Admin_Setup::SLUG ) . '"]){display:none}</style>' . "\n";
 	}
 
 	/**
