@@ -1356,47 +1356,55 @@ msgid "Until then no backup runs on this site."
 msgstr ""
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:525
+#: admin/class-admin-hub.php:526
 msgid "The hub %1$s removed this site %2$s."
 msgstr ""
 
-#: admin/class-admin-hub.php:526
-msgid "It is no longer in the overview there, and the hub can no longer get in here."
+#. translators: 1: time, e.g. 02:00, 2: key ID, e.g. MRM2-QBWM
+#: admin/class-admin-hub.php:530
+msgid "From now on this site backs up on its own, without a hub: every night at %1$s, with key %2$s."
+msgstr ""
+
+#: admin/class-admin-hub.php:533
+msgid "The hub no longer calls this site. Without a cron job of its own, a backup starts only with the first page view after that time. How to set one up is under Settings, Schedule."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:528
-msgid "This site keeps backing up as before, with key %s."
+#: admin/class-admin-hub.php:537
+msgid "From now on this site is on its own, without a hub. Its schedule is off, so no backup runs by itself. The key %s stays."
 msgstr ""
 
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:528
+#: admin/class-admin-hub.php:539
 msgid "The settings of this site stay as they are."
 msgstr ""
 
-#: admin/class-admin-hub.php:529
+#: admin/class-admin-hub.php:541
+msgid "It is no longer in the overview there, and the hub can no longer get in here."
+msgstr ""
+
+#: admin/class-admin-hub.php:542
 msgid "To connect it again, click “Add site” in the hub under bck-mcp, All sites."
 msgstr ""
 
-#: admin/class-admin-hub.php:532
+#: admin/class-admin-hub.php:545
 msgid "Hide this note"
 msgstr ""
 
-#: admin/class-admin-hub.php:542 admin/class-admin-hub.php:572
+#: admin/class-admin-hub.php:555 admin/class-admin-hub.php:585
 msgid "Not allowed."
 msgstr ""
 
-#: admin/class-admin-hub.php:588
+#: admin/class-admin-hub.php:601
 msgid "This site is not (or no longer) a hub. Please reload the page."
 msgstr ""
 
 #. translators: %s: mail address
-#: admin/class-admin-hub.php:757
+#: admin/class-admin-hub.php:770
 msgid "Saved. The hub mails go to %s."
 msgstr ""
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:816
+#: admin/class-admin-hub.php:829
 msgid "Accepted. From now on this site encrypts new backups with key %s."
 msgstr ""
 
@@ -4024,7 +4032,7 @@ msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
 #: assets/hub.js:346
-msgid "%s keeps backing up as before. The site disappears from this overview, and the hub can no longer get in there."
+msgid "%s then backs up on its own, without a hub: by its own schedule and with the same key. The hub no longer shows the site, no longer checks it and no longer mails when it falls silent."
 msgstr ""
 
 #: assets/hub.js:347
@@ -4052,7 +4060,7 @@ msgstr ""
 
 #. translators: %s: site address, e.g. my-site.com
 #: assets/hub.js:362
-msgid "%s is no longer in this overview. The site has dropped the connection as well and keeps backing up as before."
+msgid "%s is no longer in this overview. The site has dropped the connection as well. From now on it backs up on its own, without a hub: by its own schedule and with the same key."
 msgstr ""
 
 #: assets/hub.js:364
@@ -4231,7 +4239,7 @@ msgid "Switch the hub off?"
 msgstr ""
 
 #: assets/hub.js:728
-msgid "The connected sites keep backing up as before. The page “All sites”, the morning check and the hub mails stop."
+msgid "The connected sites keep backing up on their own, each by its own schedule and with the same key. The page “All sites”, the morning check and the hub mails stop."
 msgstr ""
 
 #: assets/hub.js:729
@@ -4256,7 +4264,7 @@ msgid "The hub %s will no longer see this site and can no longer start anything 
 msgstr ""
 
 #: assets/hub.js:781
-msgid "The backups keep running as before, and the key stays too."
+msgid "This site then backs up on its own, without a hub: by its own schedule and with the same key."
 msgstr ""
 
 #: assets/hub.js:784

@@ -1357,47 +1357,55 @@ msgid "Until then no backup runs on this site."
 msgstr "Bis dahin läuft auf dieser Website kein Backup."
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: day and time, e.g. today at 07:00
-#: admin/class-admin-hub.php:525
+#: admin/class-admin-hub.php:526
 msgid "The hub %1$s removed this site %2$s."
 msgstr "Die Zentrale %1$s hat diese Website %2$s entfernt."
 
-#: admin/class-admin-hub.php:526
-msgid "It is no longer in the overview there, and the hub can no longer get in here."
-msgstr "Sie steht dort nicht mehr in der Übersicht, und die Zentrale kommt hier nicht mehr hinein."
+#. translators: 1: time, e.g. 02:00, 2: key ID, e.g. MRM2-QBWM
+#: admin/class-admin-hub.php:530
+msgid "From now on this site backs up on its own, without a hub: every night at %1$s, with key %2$s."
+msgstr "Diese Website sichert ab jetzt allein weiter, ohne Zentrale: jede Nacht um %1$s Uhr, mit dem Schlüssel %2$s."
+
+#: admin/class-admin-hub.php:533
+msgid "The hub no longer calls this site. Without a cron job of its own, a backup starts only with the first page view after that time. How to set one up is under Settings, Schedule."
+msgstr "Die Zentrale ruft diese Website nicht mehr auf. Ohne eigenen Cronjob startet ein Backup erst mit dem ersten Seitenaufruf nach dieser Uhrzeit. Wie Sie einen anlegen, steht unter Einstellungen, Zeitplan."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:528
-msgid "This site keeps backing up as before, with key %s."
-msgstr "Diese Website sichert weiter wie bisher, mit dem Schlüssel %s."
+#: admin/class-admin-hub.php:537
+msgid "From now on this site is on its own, without a hub. Its schedule is off, so no backup runs by itself. The key %s stays."
+msgstr "Diese Website ist ab jetzt allein, ohne Zentrale. Ihr Zeitplan ist aus, es läuft also kein Backup von selbst. Der Schlüssel %s bleibt."
 
-#. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:528
+#: admin/class-admin-hub.php:539
 msgid "The settings of this site stay as they are."
 msgstr "Die Einstellungen dieser Website bleiben, wie sie sind."
 
-#: admin/class-admin-hub.php:529
+#: admin/class-admin-hub.php:541
+msgid "It is no longer in the overview there, and the hub can no longer get in here."
+msgstr "Sie steht dort nicht mehr in der Übersicht, und die Zentrale kommt hier nicht mehr hinein."
+
+#: admin/class-admin-hub.php:542
 msgid "To connect it again, click “Add site” in the hub under bck-mcp, All sites."
 msgstr "Zum erneuten Verbinden in der Zentrale unter bck-mcp, Alle Websites auf „Website hinzufügen“ klicken."
 
-#: admin/class-admin-hub.php:532
+#: admin/class-admin-hub.php:545
 msgid "Hide this note"
 msgstr "Hinweis ausblenden"
 
-#: admin/class-admin-hub.php:542 admin/class-admin-hub.php:572
+#: admin/class-admin-hub.php:555 admin/class-admin-hub.php:585
 msgid "Not allowed."
 msgstr "Keine Berechtigung."
 
-#: admin/class-admin-hub.php:588
+#: admin/class-admin-hub.php:601
 msgid "This site is not (or no longer) a hub. Please reload the page."
 msgstr "Diese Website ist keine Zentrale (mehr). Bitte die Seite neu laden."
 
 #. translators: %s: mail address
-#: admin/class-admin-hub.php:757
+#: admin/class-admin-hub.php:770
 msgid "Saved. The hub mails go to %s."
 msgstr "Gespeichert. Die Mails der Zentrale gehen an %s."
 
 #. translators: %s: key ID, e.g. MRM2-QBWM
-#: admin/class-admin-hub.php:816
+#: admin/class-admin-hub.php:829
 msgid "Accepted. From now on this site encrypts new backups with key %s."
 msgstr "Übernommen. Neue Backups verschließt diese Website ab jetzt mit Schlüssel %s."
 
@@ -4025,8 +4033,8 @@ msgstr "Website aus der Übersicht entfernen?"
 
 #. translators: %s: site address, e.g. my-site.com
 #: assets/hub.js:346
-msgid "%s keeps backing up as before. The site disappears from this overview, and the hub can no longer get in there."
-msgstr "%s sichert weiter wie bisher. Die Website verschwindet aus dieser Übersicht, und die Zentrale kommt dort nicht mehr hinein."
+msgid "%s then backs up on its own, without a hub: by its own schedule and with the same key. The hub no longer shows the site, no longer checks it and no longer mails when it falls silent."
+msgstr "%s sichert danach allein weiter, ohne Zentrale: nach dem eigenen Zeitplan und mit demselben Schlüssel. Die Zentrale zeigt die Website nicht mehr an, sieht dort nicht mehr nach und mailt nicht mehr, wenn sie schweigt."
 
 #: assets/hub.js:347
 msgid "You can add it again at any time with “Add site”."
@@ -4053,8 +4061,8 @@ msgstr "Website entfernt"
 
 #. translators: %s: site address, e.g. my-site.com
 #: assets/hub.js:362
-msgid "%s is no longer in this overview. The site has dropped the connection as well and keeps backing up as before."
-msgstr "%s steht nicht mehr in dieser Übersicht. Die Website hat die Verbindung ebenfalls gelöst und sichert weiter wie bisher."
+msgid "%s is no longer in this overview. The site has dropped the connection as well. From now on it backs up on its own, without a hub: by its own schedule and with the same key."
+msgstr "%s steht nicht mehr in dieser Übersicht. Die Website hat die Verbindung ebenfalls gelöst. Sie sichert ab jetzt allein weiter, ohne Zentrale: nach dem eigenen Zeitplan und mit demselben Schlüssel."
 
 #: assets/hub.js:364
 msgid "Removing failed"
@@ -4232,8 +4240,8 @@ msgid "Switch the hub off?"
 msgstr "Zentrale ausschalten?"
 
 #: assets/hub.js:728
-msgid "The connected sites keep backing up as before. The page “All sites”, the morning check and the hub mails stop."
-msgstr "Die verbundenen Websites sichern weiter wie bisher. Die Seite „Alle Websites“, die Morgenprüfung und die Mails der Zentrale entfallen."
+msgid "The connected sites keep backing up on their own, each by its own schedule and with the same key. The page “All sites”, the morning check and the hub mails stop."
+msgstr "Die verbundenen Websites sichern allein weiter, jede nach ihrem eigenen Zeitplan und mit demselben Schlüssel. Die Seite „Alle Websites“, die Morgenprüfung und die Mails der Zentrale entfallen."
 
 #: assets/hub.js:729
 msgid "The connections stay stored. If you switch the hub on again, everything continues."
@@ -4257,8 +4265,8 @@ msgid "The hub %s will no longer see this site and can no longer start anything 
 msgstr "Die Zentrale %s sieht diese Website danach nicht mehr und kann hier nichts mehr starten."
 
 #: assets/hub.js:781
-msgid "The backups keep running as before, and the key stays too."
-msgstr "Die Backups laufen weiter wie bisher, auch der Schlüssel bleibt."
+msgid "This site then backs up on its own, without a hub: by its own schedule and with the same key."
+msgstr "Diese Website sichert danach allein weiter, ohne Zentrale: nach dem eigenen Zeitplan und mit demselben Schlüssel."
 
 #: assets/hub.js:784
 msgid "Disconnecting failed"

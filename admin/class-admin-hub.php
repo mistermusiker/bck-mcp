@@ -521,11 +521,24 @@ class Admin_Hub {
 			return '';
 		}
 		$key = Keys::active();
+		$s   = Schedule::settings();
 		/* translators: 1: address of the hub, e.g. my-site.com, 2: day and time, e.g. today at 07:00 */
 		$head = sprintf( __( 'The hub %1$s removed this site %2$s.', 'bck-mcp' ), $left['hub_label'], Hub::when( $left['time'] ) );
-		$text = __( 'It is no longer in the overview there, and the hub can no longer get in here.', 'bck-mcp' ) . ' '
+		// What "on its own" means here: the schedule and the key of this site, said with their values.
+		if ( $key && $s['enabled'] ) {
+			/* translators: 1: time, e.g. 02:00, 2: key ID, e.g. MRM2-QBWM */
+			$own = sprintf( __( 'From now on this site backs up on its own, without a hub: every night at %1$s, with key %2$s.', 'bck-mcp' ), (string) $s['time'], $key['fp'] );
+			if ( Probes::last_tick( 'cron' ) <= time() - DAY_IN_SECONDS ) {
+				// The hub called this site every five minutes; no cron job of its own does.
+				$own .= ' ' . __( 'The hub no longer calls this site. Without a cron job of its own, a backup starts only with the first page view after that time. How to set one up is under Settings, Schedule.', 'bck-mcp' );
+			}
+		} elseif ( $key ) {
 			/* translators: %s: key ID, e.g. MRM2-QBWM */
-			. ( $key ? sprintf( __( 'This site keeps backing up as before, with key %s.', 'bck-mcp' ), $key['fp'] ) : __( 'The settings of this site stay as they are.', 'bck-mcp' ) ) . ' '
+			$own = sprintf( __( 'From now on this site is on its own, without a hub. Its schedule is off, so no backup runs by itself. The key %s stays.', 'bck-mcp' ), $key['fp'] );
+		} else {
+			$own = __( 'The settings of this site stay as they are.', 'bck-mcp' );
+		}
+		$text = __( 'It is no longer in the overview there, and the hub can no longer get in here.', 'bck-mcp' ) . ' ' . $own . ' '
 			. __( 'To connect it again, click “Add site” in the hub under bck-mcp, All sites.', 'bck-mcp' );
 		$form = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="bck_mcp_hub_left_seen">' . wp_nonce_field( 'bck_mcp_hub_left_seen', '_wpnonce', true, false )

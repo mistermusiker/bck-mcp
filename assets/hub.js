@@ -343,7 +343,7 @@
 		window.bckConfirm({
 			title: __('Remove site from the overview?', 'bck-mcp'),
 			/* translators: %s: site address, e.g. my-site.com */
-			message: sprintf(__('%s keeps backing up as before. The site disappears from this overview, and the hub can no longer get in there.', 'bck-mcp'), label) + '\n\n' +
+			message: sprintf(__('%s then backs up on its own, without a hub: by its own schedule and with the same key. The hub no longer shows the site, no longer checks it and no longer mails when it falls silent.', 'bck-mcp'), label) + '\n\n' +
 				__('You can add it again at any time with “Add site”.', 'bck-mcp'),
 			confirmText: __('Remove', 'bck-mcp'),
 			confirmClass: 'danger',
@@ -359,7 +359,7 @@
 						window.bckAlert({ title: __('Removed', 'bck-mcp'), message: sprintf(__('%s did not answer. It is no longer in the overview. On the site itself the connection still shows until you disconnect it there under Settings, Hub.', 'bck-mcp'), label), type: 'info' });
 					} else {
 						/* translators: %s: site address, e.g. my-site.com */
-						window.bckAlert({ title: __('Site removed', 'bck-mcp'), message: sprintf(__('%s is no longer in this overview. The site has dropped the connection as well and keeps backing up as before.', 'bck-mcp'), label), type: 'success' });
+						window.bckAlert({ title: __('Site removed', 'bck-mcp'), message: sprintf(__('%s is no longer in this overview. The site has dropped the connection as well. From now on it backs up on its own, without a hub: by its own schedule and with the same key.', 'bck-mcp'), label), type: 'success' });
 					}
 				}).catch(fail(__('Removing failed', 'bck-mcp')));
 			}
@@ -725,7 +725,7 @@
 		disable.addEventListener('click', function () {
 			window.bckConfirm({
 				title: __('Switch the hub off?', 'bck-mcp'),
-				message: __('The connected sites keep backing up as before. The page “All sites”, the morning check and the hub mails stop.', 'bck-mcp') + '\n\n' +
+				message: __('The connected sites keep backing up on their own, each by its own schedule and with the same key. The page “All sites”, the morning check and the hub mails stop.', 'bck-mcp') + '\n\n' +
 					__('The connections stay stored. If you switch the hub on again, everything continues.', 'bck-mcp'),
 				confirmText: __('Switch off', 'bck-mcp'),
 				onConfirm: function () {
@@ -778,7 +778,7 @@
 				title: __('Disconnect from the hub?', 'bck-mcp'),
 				/* translators: %s: address of the hub, e.g. my-site.com */
 				message: sprintf(__('The hub %s will no longer see this site and can no longer start anything here.', 'bck-mcp'), unlink.getAttribute('data-label')) + '\n\n' +
-					__('The backups keep running as before, and the key stays too.', 'bck-mcp'),
+					__('This site then backs up on its own, without a hub: by its own schedule and with the same key.', 'bck-mcp'),
 				confirmText: _x('Disconnect', 'hub link', 'bck-mcp'),
 				onConfirm: function () {
 					post('unlink', {}).then(function () { window.location.reload(); }).catch(fail(__('Disconnecting failed', 'bck-mcp')));

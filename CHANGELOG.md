@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.7 - 2026-11-27
+
+- Removing a site from a hub, disconnecting and switching the hub off: the texts no longer say "as before". They say what it means: the site backs up on its own, without a hub, by its own schedule and with the same key.
+- The note on a removed site names the time of its schedule and its key, and says when a cron job of its own is needed because the hub no longer calls the site.
+
 ## 0.9.6 - 2026-11-27
 
 - German wording: a backup is "erzeugt", no longer "gemacht" (button "Erstes Backup jetzt erzeugen" and the sentences around it).
