@@ -987,27 +987,27 @@ msgstr[1] "%1$s Websites sind neu verbunden und haben noch kein Backup: %2$s."
 
 #: admin/class-admin-hub.php:108
 msgid "Make the first backup now."
-msgstr "Machen Sie jetzt das erste Backup."
+msgstr "Erzeugen Sie jetzt das erste Backup."
 
 #: admin/class-admin-hub.php:109
 msgid "Make the first backup on the site itself, under bck-mcp, Backups."
-msgstr "Machen Sie das erste Backup auf der Website selbst, unter bck-mcp, Backups."
+msgstr "Erzeugen Sie das erste Backup auf der Website selbst, unter bck-mcp, Backups."
 
 #. translators: %s: time, e.g. 02:00
 #: admin/class-admin-hub.php:112
 msgid "Otherwise the schedule of the site makes it in the night at %s."
-msgstr "Sonst macht es der Zeitplan der Website in der Nacht um %s Uhr."
+msgstr "Sonst erzeugt es der Zeitplan der Website in der Nacht um %s Uhr."
 
 #: admin/class-admin-hub.php:115
 msgid "Make the first backups now, with “Back up now” in each row."
-msgstr "Machen Sie jetzt die ersten Backups, mit „Jetzt sichern“ in jeder Zeile."
+msgstr "Erzeugen Sie jetzt die ersten Backups, mit „Jetzt sichern“ in jeder Zeile."
 
 #. translators: 1: number of sites, 2: list of site addresses
 #: admin/class-admin-hub.php:121
 msgid "%1$s site is making a backup right now: %2$s."
 msgid_plural "%1$s sites are making a backup right now: %2$s."
-msgstr[0] "%1$s Website macht gerade ein Backup: %2$s."
-msgstr[1] "%1$s Websites machen gerade ein Backup: %2$s."
+msgstr[0] "%1$s Website erzeugt gerade ein Backup: %2$s."
+msgstr[1] "%1$s Websites erzeugen gerade ein Backup: %2$s."
 
 #: admin/class-admin-hub.php:125
 msgid "The site is fine."
@@ -1031,8 +1031,8 @@ msgstr[1] "%s sind neu verbunden und haben noch kein Backup."
 #: admin/class-admin-hub.php:140
 msgid "%s is making a backup right now."
 msgid_plural "%s are making a backup right now."
-msgstr[0] "%s macht gerade ein Backup."
-msgstr[1] "%s machen gerade ein Backup."
+msgstr[0] "%s erzeugt gerade ein Backup."
+msgstr[1] "%s erzeugen gerade ein Backup."
 
 #. translators: %s: list of site addresses, e.g. a.com, b.com and c.com
 #: admin/class-admin-hub.php:144
@@ -1053,7 +1053,7 @@ msgstr "Die erste Morgenprüfung kommt um %s Uhr."
 
 #: admin/class-admin-hub.php:157 admin/class-admin-setup.php:445
 msgid "Make the first backup now"
-msgstr "Erstes Backup jetzt machen"
+msgstr "Erstes Backup jetzt erzeugen"
 
 #: admin/class-admin-hub.php:159
 msgid "Show details"
@@ -3081,7 +3081,7 @@ msgstr "Zu den Backups"
 
 #: admin/class-admin-setup.php:444
 msgid "If you do not want to wait until then, make the first full backup now; depending on the size of the site, this takes a few minutes."
-msgstr "Wer nicht bis dahin warten will, macht das erste Vollbackup jetzt; das dauert je nach Größe der Website einige Minuten."
+msgstr "Wer nicht bis dahin warten will, erzeugt das erste Vollbackup jetzt; das dauert je nach Größe der Website einige Minuten."
 
 #: admin/class-admin-setup.php:448
 msgid "bck-mcp is set up."
@@ -3661,7 +3661,7 @@ msgstr "Download startet: %1$s (%2$s) …"
 
 #: assets/backup.js:472
 msgid "Make a backup every night"
-msgstr "Jede Nacht ein Backup machen"
+msgstr "Jede Nacht ein Backup erzeugen"
 
 #: assets/backup.js:473
 msgctxt "time of day"
@@ -4009,7 +4009,7 @@ msgstr[1] "Die Zentrale darf heute noch %d Backups auf dieser Website starten."
 #. translators: %s: site address, e.g. my-site.com
 #: assets/hub.js:298
 msgid "Make the first backup of %s"
-msgstr "Erstes Backup von %s machen"
+msgstr "Erstes Backup von %s erzeugen"
 
 #: assets/hub.js:300
 msgid "The first backup is a full backup of the whole site. Depending on the size of the site, this takes a few minutes."
@@ -5500,7 +5500,7 @@ msgstr "Neu verbunden, noch kein Backup."
 #. translators: 1: site address, e.g. my-site.com, 2: day and time, e.g. today at 10:12
 #: includes/class-hub.php:1395
 msgid "%1$s was connected %2$s and has not made a backup yet. That is normal for a new site."
-msgstr "%1$s wurde %2$s verbunden und hat noch kein Backup gemacht. Bei einer neuen Website ist das normal."
+msgstr "%1$s wurde %2$s verbunden und hat noch kein Backup erzeugt. Bei einer neuen Website ist das normal."
 
 #: includes/class-hub.php:1398
 msgid "On the site, click “Back up now” under bck-mcp, Backups."
@@ -5513,7 +5513,7 @@ msgstr "Hier auf „Jetzt sichern“ klicken. Das erste Backup ist ein Vollbacku
 #. translators: %s: time, e.g. 02:00
 #: includes/class-hub.php:1402
 msgid "Or wait: the schedule of the site makes the first backup in the night at %s."
-msgstr "Oder warten: Der Zeitplan der Website macht das erste Backup in der Nacht um %s Uhr."
+msgstr "Oder warten: Der Zeitplan der Website erzeugt das erste Backup in der Nacht um %s Uhr."
 
 #: includes/class-hub.php:1403
 msgid "The schedule of the site is off. Turn it on, so the backups run every night by themselves."

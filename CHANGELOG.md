@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.6 - 2026-11-27
+
+- German wording: a backup is "erzeugt", no longer "gemacht" (button "Erstes Backup jetzt erzeugen" and the sentences around it).
+
 ## 0.9.5 - 2026-11-27
 
 - Setup, step 3, "There is already a hub": the address of the site has a small button that copies it to the clipboard.
