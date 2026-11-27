@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.2 - 2026-11-27
+
+- Connecting a site to a hub: the result ("Connected.") stays open until you close it. Before, the tab closed by itself after three seconds. The result names the key that encrypts from now on and, where the site had a key of its own, the key that older backups still need.
+- Removing a site from a hub: the hub confirms it ("Site removed"). The site itself shows a note on every page of bck-mcp: which hub removed it and when, that it keeps backing up with its key, and how to connect it again. The note stays until "Hide this note" or until the site is connected again.
+
 ## 0.9.1 - 2026-11-26
 
 - Restore, second part: a prepared backup can be put in. "Put the backup in" makes the unpacked files and the website's files change places, and the tables of the backup and the website's tables as well. For a few seconds, visitors see a maintenance notice.

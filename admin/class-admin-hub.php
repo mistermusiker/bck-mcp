@@ -46,6 +46,7 @@ class Admin_Hub {
 		foreach ( $actions as $a ) {
 			add_action( 'wp_ajax_bck_mcp_hub_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
+		add_action( 'admin_post_bck_mcp_hub_left_seen', array( __CLASS__, 'post_left_seen' ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -462,6 +463,44 @@ class Admin_Hub {
 			. ( $own ? '' : ' ' . __( 'Until then no backup runs on this site.', 'bck-mcp' ) );
 		$button = '<a class="button button-primary" href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-key-card' ) ) . '">' . esc_html__( 'Go to key', 'bck-mcp' ) . '</a>';
 		return '<div class="notice notice-' . ( $own ? 'warning' : 'error' ) . ' bck-notice-action bck-hub-notice"><p><strong>' . esc_html( $head ) . '</strong> ' . esc_html( $text ) . '</p>' . $button . '</div>';
+	}
+
+	/**
+	 * Notice on every page of a site that its hub removed: who removed it and when, and what
+	 * stays. It is shown until "Hide this note" or until the site is connected again.
+	 *
+	 * @return string HTML, '' without such a note.
+	 */
+	public static function left_notice() {
+		$left = Hub_Link::left();
+		if ( ! $left ) {
+			return '';
+		}
+		$key = Keys::active();
+		/* translators: 1: address of the hub, e.g. my-site.com, 2: day and time, e.g. today at 07:00 */
+		$head = sprintf( __( 'The hub %1$s removed this site %2$s.', 'bck-mcp' ), $left['hub_label'], Hub::when( $left['time'] ) );
+		$text = __( 'It is no longer in the overview there, and the hub can no longer get in here.', 'bck-mcp' ) . ' '
+			/* translators: %s: key ID, e.g. MRM2-QBWM */
+			. ( $key ? sprintf( __( 'This site keeps backing up as before, with key %s.', 'bck-mcp' ), $key['fp'] ) : __( 'The settings of this site stay as they are.', 'bck-mcp' ) ) . ' '
+			. __( 'To connect it again, click “Add site” in the hub under bck-mcp, All sites.', 'bck-mcp' );
+		$form = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+			. '<input type="hidden" name="action" value="bck_mcp_hub_left_seen">' . wp_nonce_field( 'bck_mcp_hub_left_seen', '_wpnonce', true, false )
+			. '<button type="submit" class="button">' . esc_html__( 'Hide this note', 'bck-mcp' ) . '</button></form>';
+		return '<div class="notice notice-info bck-notice-action bck-hub-notice"><p><strong>' . esc_html( $head ) . '</strong> ' . esc_html( $text ) . '</p>' . $form . '</div>';
+	}
+
+	/**
+	 * "Hide this note": drop the note that the hub removed this site, back to the page.
+	 */
+	public static function post_left_seen() {
+		check_admin_referer( 'bck_mcp_hub_left_seen' );
+		if ( ! current_user_can( Admin::CAP ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'bck-mcp' ), '', array( 'response' => 403 ) );
+		}
+		Hub_Link::forget_left();
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : Admin::url( Admin_Settings::SLUG, 'bck-hub' ) );
+		exit;
 	}
 
 	/* ------------------------------------------------------------------ */

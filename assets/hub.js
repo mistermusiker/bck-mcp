@@ -352,6 +352,9 @@
 					if (!r.told) {
 						/* translators: %s: site address, e.g. my-site.com */
 						window.bckAlert({ title: __('Removed', 'bck-mcp'), message: sprintf(__('%s did not answer. It is no longer in the overview. On the site itself the connection still shows until you disconnect it there under Settings, Hub.', 'bck-mcp'), label), type: 'info' });
+					} else {
+						/* translators: %s: site address, e.g. my-site.com */
+						window.bckAlert({ title: __('Site removed', 'bck-mcp'), message: sprintf(__('%s is no longer in this overview. The site has dropped the connection as well and keeps backing up as before.', 'bck-mcp'), label), type: 'success' });
 					}
 				}).catch(fail(__('Removing failed', 'bck-mcp')));
 			}
@@ -833,6 +836,14 @@
 					/* translators: %s: time field */
 					schedule += '<label class="bck-dialog-check bck-hub-check"><input type="checkbox" id="bck-hub-schedule-on"' + (wish ? ' checked' : '') + '> ' + sprintf(esc(__('turn on now: every night at %s', 'bck-mcp')), at) + '</label>';
 				}
+				/* Once connected, the result stays until it is closed: it names the key that
+				   encrypts from now on. The button closes the tab the hub opened; a tab that
+				   cannot be closed by a script shows the page again instead. */
+				var done = false;
+				var leave = function () {
+					window.close();
+					setTimeout(function () { window.location.reload(); }, 400);
+				};
 				var d = window.bckDialog({
 					title: __('Connect to the hub?', 'bck-mcp'),
 					html:
@@ -846,12 +857,21 @@
 						'<p class="bck-dialog-meta">' + esc(__('You can disconnect at any time under bck-mcp, Settings, Hub.', 'bck-mcp')) + '</p>' +
 						'<p class="bck-dialog-error"></p>',
 					sticky: true,
+					onClose: function () {
+						if (done) {
+							window.location.reload();
+						}
+					},
 					buttons: [
 						{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
 						{
 							text: __('Connect', 'bck-mcp'),
 							kind: 'primary',
 							onClick: function (dd, b) {
+								if (done) {
+									leave();
+									return;
+								}
 								b.disabled = true;
 								b.textContent = __('Connecting …', 'bck-mcp');
 								setError(dd, '');
@@ -866,17 +886,21 @@
 								})
 									.then(function (r) {
 										/* translators: %s: address of the hub, e.g. my-site.com */
-										dd.body.innerHTML = '<p><strong>' + esc(__('Connected.', 'bck-mcp')) + '</strong> ' + esc(sprintf(__('The hub %s now shows this site. This tab closes in a moment.', 'bck-mcp'), r.hub_label)) + '</p>' +
+										dd.body.innerHTML = '<p><strong>' + esc(__('Connected.', 'bck-mcp')) + '</strong> ' + esc(sprintf(__('The hub %s now shows this site.', 'bck-mcp'), r.hub_label)) + '</p>' +
 											/* translators: %s: key ID, e.g. MRM2-QBWM */
 											(r.key_changed ? '<p>' + esc(sprintf(__('From now on, this site encrypts new backups with the shared key %s.', 'bck-mcp'), r.fp)) + '</p>' : '') +
+											/* translators: %s: key ID, e.g. MRM2-QBWM */
+											(r.key_changed && info.key_state === 'new' ? '<p>' + esc(sprintf(__('Older backups stay readable with the previous key %s. Please keep its line.', 'bck-mcp'), info.own_fp)) + '</p>' : '') +
 											(r.schedule_note ? '<p>' + esc(r.schedule_note) + '</p>' : '');
-										b.hidden = true;
-										dd.button(0).textContent = __('Close', 'bck-mcp');
-										dd.button(0).onclick = function () { window.location.reload(); };
-										setTimeout(function () {
-											window.close();
-											setTimeout(function () { window.location.reload(); }, 400);
-										}, 3000);
+										done = true;
+										var title = dd.overlay.querySelector('.bck-dialog-header h3');
+										if (title) {
+											title.textContent = __('Connected to the hub', 'bck-mcp');
+										}
+										dd.button(0).hidden = true;
+										b.disabled = false;
+										b.textContent = __('Close tab', 'bck-mcp');
+										b.focus();
 									})
 									.catch(function (e) {
 										b.disabled = false;

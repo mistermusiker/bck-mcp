@@ -28,6 +28,7 @@
 		'.bck-dialog-body { padding: 20px; font-size: 14px; line-height: 1.5; color: #374151; white-space: pre-line; }',
 		'.bck-dialog-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px 20px; border-top: 1px solid #e5e7eb; }',
 		'.bck-dialog-btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; line-height: 1.4; }',
+		'.bck-dialog-overlay [hidden] { display: none !important; }',
 		'.bck-dialog-btn-secondary { background: #fff; color: #374151; border: 1px solid #d1d5db; }',
 		'.bck-dialog-btn-secondary:hover { background: #f9fafb; }',
 		'.bck-dialog-btn-primary { background: #1e40af; color: #fff; }',

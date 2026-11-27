@@ -255,6 +255,7 @@ class Admin {
 	public static function notices( $on_setup = false ) {
 		// A key of the hub that waits comes first: without it no backup runs.
 		$h  = Admin_Hub::link_notice();
+		$h .= Admin_Hub::left_notice();
 		$h .= $on_setup ? '' : Admin_Setup::notice();
 		return $h;
 	}

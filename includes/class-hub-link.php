@@ -35,6 +35,7 @@ class Hub_Link {
 
 	const OPTION    = 'bck_mcp_hub_link';
 	const NONCES    = 'bck_mcp_hub_nonces';
+	const LEFT      = 'bck_mcp_hub_left'; // Note that the hub removed this site: hub_label, time.
 	const NS        = 'bck-mcp/v1';
 	const MAX_SKEW  = 300;
 	const START_MAX = 3;
@@ -227,6 +228,30 @@ class Hub_Link {
 	}
 
 	/**
+	 * The note that the hub removed this site. It stays until it is hidden on a page of the
+	 * plugin or the site is connected again.
+	 *
+	 * @return array|null hub_label, time; null without a note or while the site belongs to a hub.
+	 */
+	public static function left() {
+		$n = get_option( self::LEFT, array() );
+		if ( ! is_array( $n ) || empty( $n['time'] ) || self::get() ) {
+			return null;
+		}
+		return array(
+			'hub_label' => isset( $n['hub_label'] ) ? (string) $n['hub_label'] : '',
+			'time'      => (int) $n['time'],
+		);
+	}
+
+	/**
+	 * Drop the note that the hub removed this site.
+	 */
+	public static function forget_left() {
+		delete_option( self::LEFT );
+	}
+
+	/**
 	 * What the hub may do here besides looking.
 	 *
 	 * @param bool $start    Start backups.
@@ -369,6 +394,14 @@ class Hub_Link {
 						'result' => self::schedule_from_hub( isset( $args['time'] ) ? (string) $args['time'] : '' ),
 					);
 				case 'forget':
+					update_option(
+						self::LEFT,
+						array(
+							'hub_label' => (string) $link['hub_label'],
+							'time'      => time(),
+						),
+						false
+					);
 					self::unlink();
 					return array( 'ok' => true );
 			}
@@ -834,6 +867,7 @@ class Hub_Link {
 			)
 		);
 		delete_option( self::NONCES );
+		delete_option( self::LEFT );
 		$schedule_note = '';
 		$s             = Schedule::settings();
 		if ( '' !== $time && ! $s['enabled'] ) {
