@@ -633,6 +633,22 @@ class Upload_Job {
 	}
 
 	/**
+	 * Add entries read back from Google Drive (Drive_Import). Entries already in the index stay
+	 * as they are; the index is read again here, so an entry written meanwhile is kept.
+	 *
+	 * @param array $records Entries by backup id, in the form of index_add().
+	 */
+	public static function index_import( $records ) {
+		$idx = self::index();
+		foreach ( $records as $id => $rec ) {
+			if ( ! isset( $idx[ $id ] ) ) {
+				$idx[ $id ] = $rec;
+			}
+		}
+		self::index_save( $idx );
+	}
+
+	/**
 	 * Note an uploaded backup with sizes and checksums of all its files.
 	 *
 	 * @param array $cur Upload state.

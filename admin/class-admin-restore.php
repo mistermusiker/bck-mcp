@@ -34,7 +34,7 @@ class Admin_Restore {
 	 * Hooks (the page itself is registered by Admin::menu).
 	 */
 	public static function init() {
-		foreach ( array( 'restore_start', 'restore_discard', 'restore_apply', 'restore_undo', 'restore_old_delete' ) as $a ) {
+		foreach ( array( 'restore_start', 'restore_discard', 'restore_apply', 'restore_undo', 'restore_old_delete', 'drive_import' ) as $a ) {
 			add_action( 'wp_ajax_bck_mcp_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
 	}
@@ -54,6 +54,18 @@ class Admin_Restore {
 		} catch ( \Throwable $e ) {
 			wp_send_json_error( array( 'message' => $e->getMessage() ), 400 );
 		}
+	}
+
+	/**
+	 * Read backups from Google Drive into the list: the first call finds the week folders, the
+	 * next ones ("more") read them, each for a few seconds, until "done".
+	 */
+	public static function ajax_drive_import() {
+		self::answer(
+			function () {
+				return empty( $_POST['more'] ) ? Drive_Import::start() : Drive_Import::step(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in answer().
+			}
+		);
 	}
 
 	/**
@@ -259,13 +271,21 @@ class Admin_Restore {
 			if ( $left ) {
 				$html .= '<p class="bck-alert">' . esc_html__( 'Files or tables of an earlier run are still there. “Discard” removes them.', 'bck-mcp' ) . '</p>';
 			}
-			$html .= esc_html__( 'Nothing is prepared.', 'bck-mcp' )
+			$connected = Google::is_connected();
+			$html     .= esc_html__( 'Nothing is prepared.', 'bck-mcp' )
 				. '<span class="bck-sub">' . esc_html(
 					$choices
 						? __( 'Choose a backup and what to put back: everything, only the database or only the files.', 'bck-mcp' )
 						: __( 'There is no complete backup yet.', 'bck-mcp' )
 				) . '</span>';
+			if ( $connected ) {
+				// After the plugin was installed again, or on a fresh WordPress, the list is empty
+				// although the backups are still in Google Drive.
+				$html .= '<span class="bck-sub">' . esc_html__( 'A backup is missing from the list although it is in Google Drive, for example after the plugin was installed again? “Read backups from Google Drive” adds every complete backup of this site from there.', 'bck-mcp' ) . '</span>'
+					. '<p class="bck-progress" id="bck-import-progress" hidden></p>';
+			}
 			$actions = ( $left ? '<button type="button" class="button bck-button-danger" id="bck-restore-discard">' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>' : '' )
+				. ( $connected ? '<button type="button" class="button" id="bck-drive-import"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Read backups from Google Drive', 'bck-mcp' ) . '</button>' : '' )
 				. '<button type="button" class="button button-primary" id="bck-restore-open"' . ( $choices && ! $running ? '' : ' disabled' ) . '>' . esc_html__( 'Prepare a backup', 'bck-mcp' ) . '</button>';
 		}
 

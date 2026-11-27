@@ -943,6 +943,30 @@ class Google {
 		if ( '' !== $name ) {
 			$q .= " and name = '" . self::q( $name ) . "'";
 		}
+		return self::files_where( $q, $name );
+	}
+
+	/**
+	 * Folders with this name anywhere in Drive (only those the plugin created, drive.file), for
+	 * example the folder of this site after the plugin was installed again.
+	 *
+	 * @param string $name Folder name.
+	 * @return array List of id, name, size, md5Checksum, mimeType.
+	 * @throws \RuntimeException On failure.
+	 */
+	public static function find_folders( $name ) {
+		return self::files_where( "name = '" . self::q( $name ) . "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false", $name );
+	}
+
+	/**
+	 * Files and folders matching a Drive query, all pages.
+	 *
+	 * @param string $q    Drive query.
+	 * @param string $name Only entries with exactly this name ('' for all).
+	 * @return array List of id, name, size, md5Checksum, mimeType.
+	 * @throws \RuntimeException On failure.
+	 */
+	private static function files_where( $q, $name ) {
 		$out   = array();
 		$token = '';
 		do {

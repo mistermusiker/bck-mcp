@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.9 - 2026-11-27
+
+- Restore: new button "Read backups from Google Drive". After the plugin was deleted and installed again, or on a fresh WordPress at the same address, the list of backups is empty although the backups are still in Google Drive. The button reads every complete backup of the last 200 days from the folders of this site in Google Drive back into the list, so "Prepare a backup" can fetch and put them in. It needs no key line, changes nothing in Google Drive and says at the end how many backups it read, which key line opens them and which backups it left out and why.
+- Backups: when the list is empty, a note names this button.
+
 ## 0.9.8 - 2026-11-27
 
 - Texts reviewed throughout: about 220 messages and page texts are clearer. Wrong or outdated ones are fixed: where to switch the hub off, the progress of "Prepare a backup" (it said "Restore"), the hint on the server folder and on the rescue page, which said bck-mcp cannot put a backup back yet, and the copy hint that only named Cmd+C.
