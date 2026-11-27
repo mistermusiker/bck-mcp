@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.10 - 2026-11-27
+
+- Restore: one button for Google Drive instead of two. "Check backups in Google Drive" first adds every backup of this site that is in Google Drive but missing from the list (what "Read backups from Google Drive" did in 0.9.9), then checks every file of the last 14 days. The result names both. The separate button is gone; the section "Put a backup in" points to this one.
+
 ## 0.9.9 - 2026-11-27
 
 - Restore: new button "Read backups from Google Drive". After the plugin was deleted and installed again, or on a fresh WordPress at the same address, the list of backups is empty although the backups are still in Google Drive. The button reads every complete backup of the last 200 days from the folders of this site in Google Drive back into the list, so "Prepare a backup" can fetch and put them in. It needs no key line, changes nothing in Google Drive and says at the end how many backups it read, which key line opens them and which backups it left out and why.

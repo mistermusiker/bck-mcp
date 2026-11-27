@@ -14,8 +14,9 @@
  * Drive is changed. Google is asked again up to three times when it is busy; a run that
  * stopped goes on with the next click.
  *
- * The page calls start() and then step() until it is done; each step stops after STEP_SECONDS,
- * so a large folder does not run into the time limit of the host.
+ * The button "Check backups in Google Drive" calls start() and then step() until it is done
+ * (each step stops after STEP_SECONDS, so a large folder does not run into the time limit of the
+ * host), then Upload_Job::check() for the files of the last 14 days.
  *
  * @package BCK_MCP
  */
@@ -427,10 +428,6 @@ class Drive_Import {
 				/* translators: %s: list of key names, e.g. UBCK-WMHD and UBCK-K2PA */
 				$lines[] = sprintf( __( 'To open them, you need the key lines of the keys %s.', 'bck-mcp' ), wp_sprintf( '%l', $keys ) );
 			}
-		}
-		if ( $known ) {
-			/* translators: %s: number of backups */
-			$lines[] = sprintf( _n( '%s backup was already in the list.', '%s backups were already in the list.', $known, 'bck-mcp' ), number_format_i18n( $known ) );
 		}
 		if ( ! $added && ! $known && ! $skipped && empty( $state['too_old'] ) ) {
 			/* translators: %s: address of this site, e.g. example.com */

@@ -1006,18 +1006,8 @@
 			return;
 		}
 		if (t.id === 'bck-drive-check') {
-			t.disabled = true;
-			t.textContent = _x('Checking …', 'Google Drive check', 'bck-mcp');
-			post('drive_check')
-				.then(function (r) {
-					window.bckAlert({ title: __('Backups in Google Drive checked', 'bck-mcp'), message: r.message, type: r.ok === false ? 'error' : 'success', onClose: function () { location.reload(); } });
-				})
-				.catch(function (e) { fail(__('Check not possible', 'bck-mcp'))(e); })
-				.then(function () { t.disabled = false; t.textContent = __('Check backups in Google Drive', 'bck-mcp'); });
-			return;
-		}
-		if (t.id === 'bck-drive-import') {
-			// First call finds the week folders, the next ones read them, a few seconds each.
+			// One button for Google Drive: first add the backups that are there but missing from
+			// the list (several short calls), then check every file of the last 14 days.
 			var line = $('bck-import-progress');
 			var label = t.textContent;
 			var stop = function () {
@@ -1025,22 +1015,35 @@
 				t.textContent = label;
 				if (line) { line.hidden = true; }
 			};
-			var next = function (more) {
+			var checkFiles = function (read) {
+				if (line) { line.hidden = false; line.textContent = __('Checking every file of the last 14 days …', 'bck-mcp'); }
+				post('drive_check')
+					.then(function (c) {
+						stop();
+						var text = [read.message, c.message].filter(function (s) { return s; }).join('\n\n');
+						var type = c.ok === false ? 'error' : (read.ok === false ? 'info' : 'success');
+						window.bckAlert({ title: __('Backups in Google Drive checked', 'bck-mcp'), message: text, type: type, onClose: function () { location.reload(); } });
+					})
+					.catch(function (e) {
+						stop();
+						window.bckAlert({ title: __('Check not possible', 'bck-mcp'), message: e.message, type: 'error', onClose: function () { if (read.added) { location.reload(); } } });
+					});
+			};
+			var readDrive = function (more) {
 				post('drive_import', more ? { more: '1' } : {})
 					.then(function (r) {
 						if (!r.done) {
 							if (line) { line.hidden = false; line.textContent = r.text; }
-							next(true);
+							readDrive(true);
 							return;
 						}
-						stop();
-						window.bckAlert({ title: __('Backups read from Google Drive', 'bck-mcp'), message: r.message, type: r.ok === false ? 'info' : 'success', onClose: function () { location.reload(); } });
+						checkFiles(r);
 					})
-					.catch(function (e) { stop(); fail(__('Reading is not possible', 'bck-mcp'))(e); });
+					.catch(function (e) { stop(); fail(__('Check not possible', 'bck-mcp'))(e); });
 			};
 			t.disabled = true;
-			t.textContent = __('Reading …', 'bck-mcp');
-			next(false);
+			t.textContent = _x('Checking …', 'Google Drive check', 'bck-mcp');
+			readDrive(false);
 			return;
 		}
 		if (t.id === 'bck-upload-start') {

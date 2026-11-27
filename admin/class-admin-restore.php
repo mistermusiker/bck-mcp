@@ -57,8 +57,9 @@ class Admin_Restore {
 	}
 
 	/**
-	 * Read backups from Google Drive into the list: the first call finds the week folders, the
-	 * next ones ("more") read them, each for a few seconds, until "done".
+	 * First part of "Check backups in Google Drive": read the backups that are in Google Drive but
+	 * not in the list. The first call finds the week folders, the next ones ("more") read them,
+	 * each for a few seconds, until "done"; then the page calls drive_check.
 	 */
 	public static function ajax_drive_import() {
 		self::answer(
@@ -281,11 +282,9 @@ class Admin_Restore {
 			if ( $connected ) {
 				// After the plugin was installed again, or on a fresh WordPress, the list is empty
 				// although the backups are still in Google Drive.
-				$html .= '<span class="bck-sub">' . esc_html__( 'A backup is missing from the list although it is in Google Drive, for example after the plugin was installed again? “Read backups from Google Drive” adds every complete backup of this site from there.', 'bck-mcp' ) . '</span>'
-					. '<p class="bck-progress" id="bck-import-progress" hidden></p>';
+				$html .= '<span class="bck-sub">' . esc_html__( 'A backup is missing from the list although it is in Google Drive, for example after the plugin was installed again? “Check backups in Google Drive” above adds it.', 'bck-mcp' ) . '</span>';
 			}
 			$actions = ( $left ? '<button type="button" class="button bck-button-danger" id="bck-restore-discard">' . esc_html__( 'Discard', 'bck-mcp' ) . '</button>' : '' )
-				. ( $connected ? '<button type="button" class="button" id="bck-drive-import"' . ( $running ? ' disabled' : '' ) . '>' . esc_html__( 'Read backups from Google Drive', 'bck-mcp' ) . '</button>' : '' )
 				. '<button type="button" class="button button-primary" id="bck-restore-open"' . ( $choices && ! $running ? '' : ' disabled' ) . '>' . esc_html__( 'Prepare a backup', 'bck-mcp' ) . '</button>';
 		}
 
@@ -567,8 +566,9 @@ class Admin_Restore {
 			}
 			$drive = $chip . '<span class="bck-sub">' . esc_html( $text ) . '</span>';
 		} else {
-			$drive = esc_html__( 'Every backup is checked when it is uploaded. This check asks Google again whether every file of the last 14 days is still there, with the same size and checksum.', 'bck-mcp' );
+			$drive = esc_html__( 'Every backup is checked when it is uploaded. This check first adds every backup of this site that is in Google Drive but missing from the list, then asks Google again whether every file of the last 14 days is still there, with the same size and checksum.', 'bck-mcp' );
 		}
+		$drive .= '<p class="bck-progress" id="bck-import-progress" hidden></p>';
 		$drive_button = '<button type="button" class="button" id="bck-drive-check"' . ( $connected ? '' : ' disabled' ) . '>' . esc_html__( 'Check backups in Google Drive', 'bck-mcp' ) . '</button>';
 
 		$rows = Ui::row( __( 'Can a backup be opened?', 'bck-mcp' ), $open, $open_button )

@@ -460,7 +460,7 @@ class Admin_Backup {
 		}
 		if ( ! $items ) {
 			return '<p class="bck-empty">' . esc_html__( 'No backup yet. “Back up now” makes the first one.', 'bck-mcp' )
-				. ( Google::is_connected() ? ' ' . esc_html__( 'Older backups of this site that are still in Google Drive are added to the list by “Read backups from Google Drive” on the page Restore.', 'bck-mcp' ) : '' ) . '</p>';
+				. ( Google::is_connected() ? ' ' . esc_html__( 'Older backups of this site that are still in Google Drive are added to the list by “Check backups in Google Drive” on the page Restore.', 'bck-mcp' ) : '' ) . '</p>';
 		}
 		$groups = array();
 		foreach ( $items as $id => $it ) {
@@ -1195,7 +1195,7 @@ class Admin_Backup {
 			function () {
 				$r = Upload_Job::check( 14 );
 				if ( ! $r['checked'] ) {
-					return array( 'message' => __( 'In the last 14 days the plugin has not uploaded any backup to Google Drive. There was nothing to check.', 'bck-mcp' ) );
+					return array( 'message' => __( 'No backup of the last 14 days is in the list. There was nothing to check.', 'bck-mcp' ) );
 				}
 				$checked = (int) $r['checked'];
 				/* translators: 1: number of checked backups, 2: number of complete backups */
