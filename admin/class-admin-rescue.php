@@ -94,13 +94,13 @@ class Admin_Rescue {
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
-		Admin_Emergency::note_saved( $lang ); // The page Emergency shows when it was last saved.
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . self::FILES[ $lang ] . '"' );
 		header( 'Content-Length: ' . (int) filesize( $file ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+		Admin_Emergency::note_saved( $lang ); // After the file went out: the page Emergency shows when it was last saved.
 		exit;
 	}
 

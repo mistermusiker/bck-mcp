@@ -211,7 +211,8 @@ class Admin_Backup {
 			<div class="bck-result"><?php echo self::backups_html( $local, $active ); ?></div>
 			<?php
 			echo Ui::close();
-			echo '<p class="bck-next-page">' . esc_html__( 'Website down or data lost?', 'bck-mcp' ) . ' <a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Go to the page Restore', 'bck-mcp' ) . '</a></p>';
+			echo '<p class="bck-next-page">' . esc_html__( 'Data lost or something broken?', 'bck-mcp' ) . ' <a href="' . esc_url( Admin::url( Admin_Restore::SLUG ) ) . '">' . esc_html__( 'Go to the page Restore', 'bck-mcp' ) . '</a>'
+				. ' · ' . esc_html__( 'What you need if the website fails completely:', 'bck-mcp' ) . ' <a href="' . esc_url( Admin::url( Admin_Emergency::SLUG ) ) . '">' . esc_html__( 'page Emergency', 'bck-mcp' ) . '</a></p>';
 			// phpcs:enable
 			?>
 		</div>

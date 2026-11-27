@@ -119,7 +119,9 @@ class Admin_Emergency {
 		if ( $f['verify'] && ! $f['good'] ) {
 			$bad[] = __( 'The last test of opening a backup found differences.', 'bck-mcp' );
 		} elseif ( ! $f['verify'] ) {
-			$open[] = __( 'Never checked: whether a backup opens with your key line.', 'bck-mcp' );
+			$open[] = '' !== $i['keeper']
+				? __( 'Never checked: whether a backup opens with the key line of the hub.', 'bck-mcp' )
+				: __( 'Never checked: whether a backup opens with your key line.', 'bck-mcp' );
 			++$checks;
 			if ( '' === $button && $f['has_full'] && ! $f['running'] ) {
 				$button = '<button type="button" class="button button-primary" data-press="bck-verify-open">' . esc_html__( 'Open a backup as a test', 'bck-mcp' ) . '</button>';

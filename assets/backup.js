@@ -851,9 +851,37 @@
 			}
 			return;
 		}
-		// Saving the rescue page is a download; afterwards the page shows that it was saved.
-		if (t.closest('[data-reload]')) {
-			setTimeout(function () { location.reload(); }, 2500);
+		// Saving the rescue page: fetch the file and hand it to the browser, so the page is
+		// loaded again only after the file has arrived (it then shows "saved"). An open dialog
+		// is left alone. If fetching fails, the link works as a plain download.
+		var save = t.closest('[data-reload]');
+		if (save) {
+			e.preventDefault();
+			fetch(save.href, { credentials: 'same-origin' })
+				.then(function (r) {
+					if (!r.ok) {
+						throw new Error(String(r.status));
+					}
+					var name = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '');
+					return r.blob().then(function (b) { return { blob: b, name: name ? name[1] : 'bck-mcp-rescue.html' }; });
+				})
+				.then(function (f) {
+					var a = document.createElement('a');
+					var url = URL.createObjectURL(f.blob);
+					a.href = url;
+					a.download = f.name;
+					document.body.appendChild(a);
+					a.click();
+					a.remove();
+					setTimeout(function () {
+						URL.revokeObjectURL(url);
+						if (!document.querySelector('.bck-dialog-overlay')) {
+							location.reload();
+						}
+					}, 1500);
+				})
+				.catch(function () { window.location.href = save.href; });
+			return;
 		}
 		if (t.id === 'bck-key-generate') {
 			generate(t);

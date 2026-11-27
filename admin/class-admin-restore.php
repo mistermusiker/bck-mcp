@@ -349,7 +349,13 @@ class Admin_Restore {
 				);
 			return $html . Ui::close();
 		}
-		$html .= Ui::lead( '' !== $blocked ? $blocked : __( 'The current week is on the server, older weeks bck-mcp fetches from Google Drive. A daily backup is put in together with its full backup.', 'bck-mcp' ) );
+		if ( '' !== $blocked ) {
+			$html .= Ui::lead( $blocked );
+		} elseif ( ! $connected ) {
+			$html .= Ui::lead( __( 'Google Drive is not connected. Only backups that are on the server can be put in.', 'bck-mcp' ) );
+		} else {
+			$html .= Ui::lead( __( 'The current week is on the server, older weeks bck-mcp fetches from Google Drive. A daily backup is put in together with its full backup.', 'bck-mcp' ) );
+		}
 
 		// One group per week: the full backup and its daily backups.
 		$local  = array();
@@ -393,6 +399,8 @@ class Admin_Restore {
 				. '<span class="bck-group-sub">' . esc_html( $sub ) . '</span></td></tr>';
 			foreach ( $list as $c ) {
 				$here = ! empty( $c['local'] );
+				// Without Google Drive, a backup that is not (completely) on the server cannot be fetched.
+				$gone = ! $connected && ( ! $here || ( 'full' !== $c['kind'] && empty( $local[ $gid ] ) ) );
 				if ( 'full' === $c['kind'] ) {
 					$note = $here ? __( 'It is on the server.', 'bck-mcp' ) : __( 'It is fetched from Google Drive.', 'bck-mcp' );
 				} else {
@@ -404,7 +412,7 @@ class Admin_Restore {
 					. '<td>' . esc_html( 'full' === $c['kind'] ? __( 'Full backup', 'bck-mcp' ) : __( 'Daily backup', 'bck-mcp' ) ) . '</td>'
 					. '<td class="bck-nowrap">' . esc_html( isset( $bytes[ $c['id'] ] ) && $bytes[ $c['id'] ] ? Selftest::size( $bytes[ $c['id'] ] ) : '' ) . '</td>'
 					. '<td>' . esc_html( $here ? __( 'on the server', 'bck-mcp' ) : __( 'in Google Drive', 'bck-mcp' ) ) . '</td>'
-					. '<td class="bck-row-actions"><div class="bck-row-buttons"><button type="button" class="button" data-restore="' . esc_attr( $c['id'] ) . '" data-name="' . esc_attr( self::backup_name( (string) $c['id'] ) ) . '" data-note="' . esc_attr( $note ) . '"' . $off . '>' . esc_html_x( 'Put in', 'button', 'bck-mcp' ) . '</button></div></td></tr>';
+					. '<td class="bck-row-actions"><div class="bck-row-buttons"><button type="button" class="button" data-restore="' . esc_attr( $c['id'] ) . '" data-name="' . esc_attr( self::backup_name( (string) $c['id'] ) ) . '" data-note="' . esc_attr( $note ) . '"' . ( $gone ? ' disabled' : $off ) . '>' . esc_html_x( 'Put in', 'button', 'bck-mcp' ) . '</button></div></td></tr>';
 			}
 			$table .= '</tbody>';
 			$first  = false;

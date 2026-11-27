@@ -2,6 +2,12 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.12 - 2026-11-27
+
+- Emergency: "Save rescue page" notes the save only after the file has gone out, and the page waits for the file before it loads again. An open dialog is no longer closed by that.
+- Restore: without Google Drive, backups that are no longer on the server cannot be chosen; the list says so.
+- Backups: the line below the list leads to the page Restore and to the page Emergency.
+
 ## 0.9.11 - 2026-11-27
 
 - Restore: the page now starts with the list of all backups of this site, the newest week open, older weeks folding open. Each row has the button "Put in"; it opens the dialog with this backup already chosen, so only the scope and the key line are left. A backup that is being prepared, is prepared or is in shows in a card above the list.
