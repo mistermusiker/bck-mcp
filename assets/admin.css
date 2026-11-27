@@ -198,6 +198,10 @@
 .wp-core-ui .bck-row-buttons .button .dashicons, .wp-core-ui .bck-hub-buttons .button .dashicons, .wp-core-ui .bck-hub-panel-actions .button .dashicons, .wp-core-ui #bck-hub-add .dashicons { width: var(--bck-icon-sm); height: var(--bck-icon-sm); font-size: var(--bck-icon-sm); line-height: var(--bck-icon-sm); vertical-align: middle; }
 .bck-icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--bck-ink-soft); cursor: pointer; transition: color .15s, background-color .15s, border-color .15s; }
 .bck-icon-button .dashicons { width: var(--bck-icon); height: var(--bck-icon); font-size: var(--bck-icon); line-height: var(--bck-icon); }
+.bck-icon-button.bck-icon-inline { width: 24px; height: 24px; vertical-align: middle; }
+.bck-icon-button.bck-icon-inline .dashicons { width: var(--bck-icon-sm); height: var(--bck-icon-sm); font-size: var(--bck-icon-sm); line-height: var(--bck-icon-sm); }
+.bck-icon-button.bck-icon-inline:hover { color: var(--bck-admin-blue-deep); background: var(--bck-paper); border-color: var(--bck-hairline); }
+.bck-copy-done { margin-left: 4px; font-size: 12px; color: var(--bck-green); }
 .bck-icon-button.bck-icon-danger { color: var(--bck-danger); }
 .bck-icon-button.bck-icon-danger:hover { color: var(--bck-danger-deep); background: var(--bck-red-tint); border-color: var(--bck-danger); }
 .bck-icon-button:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; }

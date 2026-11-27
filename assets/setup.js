@@ -57,6 +57,36 @@
 		};
 	}
 
+	/* Small copy button next to an address: the text goes to the clipboard, the icon turns into
+	   a check mark and "Copied" stands next to it for a moment. Without the clipboard the
+	   address is selected, ready for Ctrl+C. */
+	function copyText(button) {
+		var icon = button.querySelector('.dashicons');
+		var note = button.nextElementSibling && button.nextElementSibling.classList.contains('bck-copy-done') ? button.nextElementSibling : null;
+		function done() {
+			if (icon) { icon.className = 'dashicons dashicons-yes'; }
+			if (note) { note.textContent = button.getAttribute('data-done') || ''; }
+			setTimeout(function () {
+				if (icon) { icon.className = 'dashicons dashicons-admin-page'; }
+				if (note) { note.textContent = ''; }
+			}, 1500);
+		}
+		function select() {
+			var source = $(button.getAttribute('data-copy-from'));
+			if (!source) { return; }
+			var range = document.createRange();
+			range.selectNodeContents(source);
+			var sel = window.getSelection();
+			sel.removeAllRanges();
+			sel.addRange(range);
+		}
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(button.getAttribute('data-copy-text')).then(done, select);
+		} else {
+			select();
+		}
+	}
+
 	/* Step 1: check the server. Runs by itself when the server was never checked. */
 	function check(button) {
 		var progress = $('bck-setup-check-progress');
@@ -129,6 +159,7 @@
 	document.addEventListener('click', function (e) {
 		var t = e.target.closest('button');
 		if (!t || t.disabled) { return; }
+		if (t.hasAttribute('data-copy-text')) { copyText(t); return; }
 		if (t.id === 'bck-setup-check') { check(t); return; }
 		if (t.id === 'bck-setup-schedule-on') { schedule(t); return; }
 		if (t.id === 'bck-setup-first') { first(t); return; }

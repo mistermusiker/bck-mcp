@@ -1051,7 +1051,7 @@ msgstr "Morgenprüfung %s."
 msgid "The first morning check is at %s."
 msgstr "Die erste Morgenprüfung kommt um %s Uhr."
 
-#: admin/class-admin-hub.php:157 admin/class-admin-setup.php:429
+#: admin/class-admin-hub.php:157 admin/class-admin-setup.php:445
 msgid "Make the first backup now"
 msgstr "Erstes Backup jetzt machen"
 
@@ -1096,7 +1096,7 @@ msgstr "Erneut nachfragen"
 msgid "Change time"
 msgstr "Uhrzeit ändern"
 
-#: admin/class-admin-hub.php:257 admin/class-admin-setup.php:46 admin/class-admin-setup.php:46 admin/class-admin-setup.php:403 assets/hub.js:528
+#: admin/class-admin-hub.php:257 admin/class-admin-setup.php:46 admin/class-admin-setup.php:46 admin/class-admin-setup.php:419 assets/hub.js:528
 msgid "Turn schedule on"
 msgstr "Zeitplan einschalten"
 
@@ -1409,7 +1409,7 @@ msgstr "bck-mcp MCP Server"
 msgid "MCP Server"
 msgstr "MCP Server"
 
-#: admin/class-admin-mcp.php:112 admin/class-admin-setup.php:523
+#: admin/class-admin-mcp.php:112 admin/class-admin-setup.php:539
 msgid "Permission denied."
 msgstr "Keine Berechtigung."
 
@@ -2535,7 +2535,7 @@ msgstr "Der erste Aufruf kommt in wenigen Minuten."
 msgid "The plugin added it to the cron job list of this web space. When the plugin is deactivated, it takes the line out again."
 msgstr "Das Plugin hat ihn in die Cronjob-Liste dieses Webspace eingetragen. Beim Deaktivieren des Plugins nimmt es die Zeile wieder heraus."
 
-#: admin/class-admin-settings.php:259 assets/setup.js:115 assets/setup.js:117
+#: admin/class-admin-settings.php:259 assets/setup.js:145 assets/setup.js:147
 msgid "Remove cron job"
 msgstr "Cronjob entfernen"
 
@@ -2560,7 +2560,7 @@ msgstr "WordPress startet die Sicherung nur, wenn jemand die Website aufruft. Ei
 msgid "The plugin can add the cron job on this server itself."
 msgstr "Das Plugin kann den Cronjob auf diesem Server selbst eintragen."
 
-#: admin/class-admin-settings.php:271 admin/class-admin-setup.php:364
+#: admin/class-admin-settings.php:271 admin/class-admin-setup.php:380
 msgid "Set up cron job"
 msgstr "Cronjob einrichten"
 
@@ -2568,7 +2568,7 @@ msgstr "Cronjob einrichten"
 msgid "Or set it up by hand:"
 msgstr "Oder Sie legen ihn von Hand an:"
 
-#: admin/class-admin-settings.php:275 assets/admin.js:307 assets/backup.js:65 assets/mcp.js:15
+#: admin/class-admin-settings.php:275 admin/class-admin-setup.php:341 assets/admin.js:307 assets/backup.js:65 assets/mcp.js:15
 msgid "Copied"
 msgstr "Kopiert"
 
@@ -2724,7 +2724,7 @@ msgstr "Gezählt ab dem Zeitpunkt, an dem diese Website eine neue Version zum er
 msgid "Updates"
 msgstr "Updates"
 
-#: admin/class-admin-settings.php:392 admin/class-admin-setup.php:493 admin/class-admin.php:111
+#: admin/class-admin-settings.php:392 admin/class-admin-setup.php:509 admin/class-admin.php:111
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -2948,185 +2948,189 @@ msgstr "Dann bekommt diese Website den Schlüssel von der Zentrale. Hier erzeuge
 msgid "After that, this step is ticked off here by itself."
 msgstr "Danach ist dieser Schritt hier von selbst abgehakt."
 
+#: admin/class-admin-setup.php:338
+msgid "Copy the address to the clipboard"
+msgstr "Adresse in die Zwischenablage kopieren"
+
 #. translators: 1: time, e.g. 01:30, 2: e-mail address
-#: admin/class-admin-setup.php:344
+#: admin/class-admin-setup.php:360
 msgid "Every night at %1$s, a full backup on Sundays. Notifications about problems go to %2$s."
 msgstr "Jede Nacht um %1$s Uhr, sonntags ein Vollbackup. Meldungen bei Problemen an %2$s."
 
 #. translators: 1: date, 2: time, e.g. 01:30
-#: admin/class-admin-setup.php:348
+#: admin/class-admin-setup.php:364
 msgid "Next backup: %1$s at %2$s."
 msgstr "Nächstes Backup: %1$s um %2$s Uhr."
 
-#: admin/class-admin-setup.php:350
+#: admin/class-admin-setup.php:366
 msgid "on"
 msgstr "an"
 
-#: admin/class-admin-setup.php:353 admin/class-admin-setup.php:358
+#: admin/class-admin-setup.php:369 admin/class-admin-setup.php:374
 msgid "on time"
 msgstr "pünktlich"
 
 #. translators: %s: number of minutes
-#: admin/class-admin-setup.php:355
+#: admin/class-admin-setup.php:371
 msgid "A cron job at the host calls the site every %s minute, so every run starts at the planned time."
 msgid_plural "A cron job at the host calls the site every %s minutes, so every run starts at the planned time."
 msgstr[0] "Ein Cronjob beim Hosting ruft die Website alle %s Minuten an, so startet jeder Lauf zur geplanten Zeit."
 msgstr[1] "Ein Cronjob beim Hosting ruft die Website alle %s Minuten an, so startet jeder Lauf zur geplanten Zeit."
 
-#: admin/class-admin-setup.php:358
+#: admin/class-admin-setup.php:374
 msgid "The hub wakes this site every 5 minutes, so every run starts at the planned time."
 msgstr "Die Zentrale stößt diese Website alle 5 Minuten an, so startet jeder Lauf zur geplanten Zeit."
 
-#: admin/class-admin-setup.php:361 admin/class-admin-setup.php:368
+#: admin/class-admin-setup.php:377 admin/class-admin-setup.php:384
 msgid "no cron job"
 msgstr "ohne Cronjob"
 
 #. translators: %s: time, e.g. 01:30
-#: admin/class-admin-setup.php:363
+#: admin/class-admin-setup.php:379
 msgid "A run starts only with the first page view after %s. With a cron job it starts on time; the plugin can add the cron job itself."
 msgstr "Ein Lauf beginnt erst mit dem ersten Seitenaufruf nach %s Uhr. Mit einem Cronjob startet er pünktlich; das Plugin kann ihn selbst eintragen."
 
 #. translators: 1: time, e.g. 01:30, 2: reason
-#: admin/class-admin-setup.php:370
+#: admin/class-admin-setup.php:386
 msgid "A run starts only with the first page view after %1$s. The plugin cannot add a cron job here itself: %2$s"
 msgstr "Ein Lauf beginnt erst mit dem ersten Seitenaufruf nach %1$s Uhr. Einen Cronjob kann das Plugin hier nicht selbst eintragen: %2$s"
 
-#: admin/class-admin-setup.php:371
+#: admin/class-admin-setup.php:387
 msgid "Other ways under Settings"
 msgstr "Andere Wege unter Einstellungen"
 
-#: admin/class-admin-setup.php:380
+#: admin/class-admin-setup.php:396
 msgid "A backup every night: a full backup on Sundays, on the other days a daily backup with everything that is new since the full backup. Then bck-mcp uploads it to Google Drive and checks every file."
 msgstr "Jede Nacht ein Backup: sonntags ein Vollbackup, an den anderen Tagen ein Tagesbackup mit allem, was seit dem Vollbackup neu ist. Danach lädt bck-mcp es nach Google Drive hoch und prüft jede Datei."
 
-#: admin/class-admin-setup.php:382
+#: admin/class-admin-setup.php:398
 msgid "This is possible as soon as the key is checked (step 3)."
 msgstr "Das geht, sobald der Schlüssel geprüft ist (Schritt 3)."
 
-#: admin/class-admin-setup.php:385
+#: admin/class-admin-setup.php:401
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: admin/class-admin-setup.php:385
+#: admin/class-admin-setup.php:401
 msgid "A time when little is going on."
 msgstr "Eine Zeit, zu der wenig los ist."
 
-#: admin/class-admin-setup.php:386
+#: admin/class-admin-setup.php:402
 msgid "Notifications about problems to"
 msgstr "Meldungen bei Problemen an"
 
 #. translators: %s: e-mail address of the site admin
-#: admin/class-admin-setup.php:388
+#: admin/class-admin-setup.php:404
 msgid "Leave empty for %s. A mail comes only when something goes wrong."
 msgstr "Leer lassen für %s. Eine Mail kommt nur, wenn etwas schiefgeht."
 
-#: admin/class-admin-setup.php:390 admin/class-admin-setup.php:392 admin/class-admin-setup.php:394 admin/class-admin-setup.php:397
+#: admin/class-admin-setup.php:406 admin/class-admin-setup.php:408 admin/class-admin-setup.php:410 admin/class-admin-setup.php:413
 msgid "On-time start"
 msgstr "Pünktlicher Start"
 
-#: admin/class-admin-setup.php:390
+#: admin/class-admin-setup.php:406
 msgid "set up"
 msgstr "eingerichtet"
 
-#: admin/class-admin-setup.php:390
+#: admin/class-admin-setup.php:406
 msgid "A cron job for this site is already in the cron job list."
 msgstr "Ein Cronjob für diese Website steht schon in der Cronjob-Liste."
 
-#: admin/class-admin-setup.php:392
+#: admin/class-admin-setup.php:408
 msgid "by the hub"
 msgstr "durch die Zentrale"
 
-#: admin/class-admin-setup.php:392
+#: admin/class-admin-setup.php:408
 msgid "The hub wakes this site every 5 minutes. A separate cron job is not needed."
 msgstr "Die Zentrale stößt diese Website alle 5 Minuten an. Ein eigener Cronjob ist nicht nötig."
 
-#: admin/class-admin-setup.php:394
+#: admin/class-admin-setup.php:410
 msgid "Add a cron job at the host (recommended)"
 msgstr "Cronjob beim Hosting eintragen (empfohlen)"
 
-#: admin/class-admin-setup.php:395
+#: admin/class-admin-setup.php:411
 msgid "Without a cron job, a run starts only with the first page view after the set time. The plugin adds one line to the cron job list of this web space and takes it out again on deactivation. Other entries stay untouched."
 msgstr "Ohne Cronjob beginnt ein Lauf erst mit dem ersten Seitenaufruf nach der Uhrzeit. Das Plugin trägt eine Zeile in die Cronjob-Liste dieses Webspace ein und nimmt sie beim Deaktivieren wieder heraus. Andere Einträge bleiben unberührt."
 
 #. translators: %s: reason
-#: admin/class-admin-setup.php:399
+#: admin/class-admin-setup.php:415
 msgid "The plugin cannot add a cron job here itself: %s"
 msgstr "Einen Cronjob kann das Plugin hier nicht selbst eintragen: %s"
 
 #. translators: %s: reason
-#: admin/class-admin-setup.php:399
+#: admin/class-admin-setup.php:415
 msgid "A run then starts with the first page view after the set time. Other ways are listed later under Settings, Schedule."
 msgstr "Ein Lauf beginnt dann mit dem ersten Seitenaufruf nach der Uhrzeit. Andere Wege stehen später unter Einstellungen, Zeitplan."
 
-#: admin/class-admin-setup.php:418
+#: admin/class-admin-setup.php:434
 msgid "The next backup starts right away with the next call of the site."
 msgstr "Das nächste Backup entsteht gleich mit dem nächsten Anstoß."
 
 #. translators: 1: date, 2: time, e.g. 01:30
-#: admin/class-admin-setup.php:422
+#: admin/class-admin-setup.php:438
 msgid "The next backup is made on %1$s at %2$s."
 msgstr "Das nächste Backup entsteht %1$s um %2$s Uhr."
 
-#: admin/class-admin-setup.php:425
+#: admin/class-admin-setup.php:441
 msgid "From now on you see the state on the Backups page."
 msgstr "Den Stand sehen Sie ab jetzt auf der Seite Backups."
 
-#: admin/class-admin-setup.php:426
+#: admin/class-admin-setup.php:442
 msgid "Go to the backups"
 msgstr "Zu den Backups"
 
-#: admin/class-admin-setup.php:428
+#: admin/class-admin-setup.php:444
 msgid "If you do not want to wait until then, make the first full backup now; depending on the size of the site, this takes a few minutes."
 msgstr "Wer nicht bis dahin warten will, macht das erste Vollbackup jetzt; das dauert je nach Größe der Website einige Minuten."
 
-#: admin/class-admin-setup.php:432
+#: admin/class-admin-setup.php:448
 msgid "bck-mcp is set up."
 msgstr "bck-mcp ist eingerichtet."
 
-#: admin/class-admin-setup.php:437
+#: admin/class-admin-setup.php:453
 msgid "The server has a problem."
 msgstr "Der Server hat ein Problem."
 
-#: admin/class-admin-setup.php:437
+#: admin/class-admin-setup.php:453
 msgid "Step 1 shows what is missing. You can still do the other steps already."
 msgstr "Schritt 1 zeigt, was fehlt. Die anderen Schritte können Sie trotzdem schon erledigen."
 
 #. translators: 1: number of steps done, 2: number of all steps
-#: admin/class-admin-setup.php:451
+#: admin/class-admin-setup.php:467
 msgid "%1$s of %2$s step done."
 msgid_plural "%1$s of %2$s steps done."
 msgstr[0] "%1$s von %2$s Schritt erledigt."
 msgstr[1] "%1$s von %2$s Schritten erledigt."
 
 #. translators: %s: the next thing to do, e.g. "Connect Google Drive"
-#: admin/class-admin-setup.php:453
+#: admin/class-admin-setup.php:469
 msgid "Next: %s."
 msgstr "Als Nächstes: %s."
 
 #. translators: %s: the next thing to do, e.g. "Connect Google Drive"
-#: admin/class-admin-setup.php:453
+#: admin/class-admin-setup.php:469
 msgid "Only when everything is done do encrypted backups go to Google Drive every night. You can stop at any time and continue here later."
 msgstr "Erst wenn alles erledigt ist, kommen jede Nacht verschlüsselte Backups in Google Drive. Sie können jederzeit aufhören und später hier weitermachen."
 
-#: admin/class-admin-setup.php:476 admin/class-admin.php:99
+#: admin/class-admin-setup.php:492 admin/class-admin.php:99
 msgid "Setup"
 msgstr "Einrichtung"
 
-#: admin/class-admin-setup.php:476
+#: admin/class-admin-setup.php:492
 msgid "Four steps to nightly backups. What is done is ticked off."
 msgstr "Vier Schritte bis zu den nächtlichen Backups. Was erledigt ist, ist abgehakt."
 
 #. translators: %s: link to the Settings page
-#: admin/class-admin-setup.php:492
+#: admin/class-admin-setup.php:508
 msgid "Everything you set up here can be found and changed later under %s."
 msgstr "Alles, was Sie hier einrichten, finden Sie später unter %s wieder und können es dort ändern."
 
 #. translators: %s: error message
-#: admin/class-admin-setup.php:565
+#: admin/class-admin-setup.php:581
 msgid "The schedule is on. But the plugin could not add the cron job: %s"
 msgstr "Der Zeitplan ist eingeschaltet. Den Cronjob konnte das Plugin aber nicht eintragen: %s"
 
-#: admin/class-admin-setup.php:566
+#: admin/class-admin-setup.php:582
 msgid "Without a cron job, a run starts with the first page view after the set time. How to set up a cron job is described under Settings, Schedule."
 msgstr "Ohne Cronjob beginnt ein Lauf mit dem ersten Seitenaufruf nach der Uhrzeit. Wie Sie einen Cronjob anlegen, steht unter Einstellungen, Zeitplan."
 
@@ -4389,63 +4393,63 @@ msgctxt "dialog title"
 msgid "Note"
 msgstr "Hinweis"
 
-#: assets/setup.js:64
+#: assets/setup.js:94
 msgid "Checking…"
 msgstr "Prüft …"
 
-#: assets/setup.js:73
+#: assets/setup.js:103
 msgid "Check not finished"
 msgstr "Prüfung nicht abgeschlossen"
 
-#: assets/setup.js:80
+#: assets/setup.js:110
 msgid "Turning on…"
 msgstr "Wird eingeschaltet …"
 
-#: assets/setup.js:88
+#: assets/setup.js:118
 msgid "Cron job not added"
 msgstr "Cronjob nicht eingetragen"
 
-#: assets/setup.js:93
+#: assets/setup.js:123
 msgid "Schedule not turned on"
 msgstr "Zeitplan nicht eingeschaltet"
 
-#: assets/setup.js:98
+#: assets/setup.js:128
 msgid "Starting…"
 msgstr "Startet …"
 
-#: assets/setup.js:101
+#: assets/setup.js:131
 msgid "Backup not started"
 msgstr "Backup nicht gestartet"
 
-#: assets/setup.js:105
+#: assets/setup.js:135
 msgid "Adding…"
 msgstr "Trägt ein …"
 
-#: assets/setup.js:108
+#: assets/setup.js:138
 msgid "Cron job set up"
 msgstr "Cronjob eingerichtet"
 
-#: assets/setup.js:110
+#: assets/setup.js:140
 msgid "Cron job not set up"
 msgstr "Cronjob nicht eingerichtet"
 
-#: assets/setup.js:116
+#: assets/setup.js:146
 msgid "The plugin takes its line out of the cron job list of this web space. Other entries stay as they are."
 msgstr "Das Plugin nimmt seine Zeile aus der Cronjob-Liste dieses Webspace. Andere Einträge bleiben, wie sie sind."
 
-#: assets/setup.js:116
+#: assets/setup.js:146
 msgid "After that, a run starts only with the first page view after the planned time."
 msgstr "Danach beginnt ein Lauf erst mit dem ersten Seitenaufruf nach der geplanten Uhrzeit."
 
-#: assets/setup.js:119
+#: assets/setup.js:149
 msgid "Removing…"
 msgstr "Entfernt …"
 
-#: assets/setup.js:122
+#: assets/setup.js:152
 msgid "Cron job removed"
 msgstr "Cronjob entfernt"
 
-#: assets/setup.js:124
+#: assets/setup.js:154
 msgid "Cron job not removed"
 msgstr "Cronjob nicht entfernt"
 

@@ -313,7 +313,7 @@ class Admin_Setup {
 		}
 		$steps .= '<li>' . esc_html__( 'Open the WordPress admin of the hub, there bck-mcp, All sites.', 'bck-mcp' ) . '</li>'
 			/* translators: %s: address of this site */
-			. '<li>' . sprintf( esc_html__( 'Click “Add site” and enter this address: %s', 'bck-mcp' ), '<strong>' . esc_html( Hub_Link::label() ) . '</strong>' ) . '</li>'
+			. '<li>' . sprintf( esc_html__( 'Click “Add site” and enter this address: %s', 'bck-mcp' ), self::copy_address( Hub_Link::label() ) ) . '</li>'
 			. '<li>' . esc_html__( 'The hub opens this site in a new tab. Confirm the link there. For that, stay signed in here in this browser.', 'bck-mcp' ) . '</li>';
 		$h     .= '<div class="bck-setup-ways">'
 			. '<div class="bck-setup"><h3>' . esc_html__( 'First or only site', 'bck-mcp' ) . '</h3>'
@@ -325,6 +325,22 @@ class Admin_Setup {
 			. '<p>' . esc_html__( 'After that, this step is ticked off here by itself.', 'bck-mcp' ) . '</p></div>'
 			. '</div>';
 		return $h . Ui::close();
+	}
+
+	/**
+	 * An address in bold with a small button that copies it to the clipboard (setup.js). The
+	 * word "Copied" appears next to it for a moment.
+	 *
+	 * @param string $address Address, e.g. my-site.com.
+	 * @return string HTML.
+	 */
+	private static function copy_address( $address ) {
+		$label = __( 'Copy the address to the clipboard', 'bck-mcp' );
+		return '<strong id="bck-setup-address">' . esc_html( $address ) . '</strong>&nbsp;'
+			. '<button type="button" class="bck-icon-button bck-icon-inline" data-copy-text="' . esc_attr( $address ) . '" data-copy-from="bck-setup-address"'
+			. ' data-done="' . esc_attr__( 'Copied', 'bck-mcp' ) . '" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">'
+			. '<span class="dashicons dashicons-admin-page" aria-hidden="true"></span></button>'
+			. '<span class="bck-copy-done" role="status"></span>';
 	}
 
 	/**

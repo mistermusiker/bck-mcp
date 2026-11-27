@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.5 - 2026-11-27
+
+- Setup, step 3, "There is already a hub": the address of the site has a small button that copies it to the clipboard.
+
 ## 0.9.4 - 2026-11-27
 
 - Hub, All sites: a site connected within the last 26 hours that has no backup yet is no longer shown as a problem. It gets the state "New", and the sentence on top asks for the first backup, with the button "Make the first backup now". The dialog no longer offers a choice there: the first backup is always a full backup.
