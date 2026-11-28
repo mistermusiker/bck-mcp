@@ -12,7 +12,7 @@
  * @wordpress-plugin
  * Plugin Name:       bck-mcp
  * Description:       Encrypted nightly backups to Google Drive, with failure mails and a read-only MCP server.
- * Version:           0.9.18
+ * Version:           0.9.19
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Roger Kirchhoff
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION        = '0.9.18'; // Keep in sync with the Version header above.
+const VERSION        = '0.9.19'; // Keep in sync with the Version header above.
 const OPTION_RESULTS = 'bck_mcp_selftest_results';
 const OPTION_WORKDIR = 'bck_mcp_workdir';
 const OPTION_TICKS   = 'bck_mcp_ticks';
@@ -115,11 +115,12 @@ function load_textdomain() {
 }
 
 /**
- * Activation: start the five-minute WP-Cron event, put back the cron job line that deactivation
- * took out, and open the Setup page once (Admin_Setup::maybe_redirect, only while the setup is
- * not done).
+ * Activation: switch automatic updates on for a fresh site (Updater::first_activation, once),
+ * start the five-minute WP-Cron event, put back the cron job line that deactivation took out,
+ * and open the Setup page once (Admin_Setup::maybe_redirect, only while the setup is not done).
  */
 function activate() {
+	Updater::first_activation();
 	Probes::schedule_wp_cron();
 	Crontab::resume();
 	set_transient( Admin_Setup::REDIRECT, 1, MINUTE_IN_SECONDS );

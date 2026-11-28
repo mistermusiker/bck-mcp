@@ -316,67 +316,21 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Row "Updates": the installed and the newest version, whether WordPress installs updates
-	 * of bck-mcp by itself and how long it waits first; on a site of a hub, that the hub
-	 * releases new versions. The waiting time is changed in a dialog.
+	 * Row "Updates": the choice when this site installs a new version, in one sentence, and
+	 * below it what happens next. The choice is changed in a dialog (radio cards).
 	 *
 	 * @return string HTML.
 	 */
 	private static function updates_row() {
-		$s       = Updater::settings();
-		$info    = Updater::info();
-		$p       = Updater::pending();
-		$auto    = Updater::auto_enabled();
-		$link    = Hub_Link::get();
-		$delay   = (int) $s['delay'];
-		$plugins = '<a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Plugins page', 'bck-mcp' ) . '</a>';
-		$chip    = '';
-		if ( ! $p ) {
-			if ( ! $info ) {
-				$chip = Ui::chip( 'info', _x( 'unknown', 'update state', 'bck-mcp' ) );
-			}
-			/* translators: %s: version, e.g. 0.7.5 */
-			$text = $info ? sprintf( __( 'Version %s is installed, the newest one.', 'bck-mcp' ), VERSION ) : sprintf( __( 'Version %s is installed. GitHub could not be asked for newer versions just now.', 'bck-mcp' ), VERSION );
-		} elseif ( ! $auto ) {
-			$chip = Ui::chip( 'info', _x( 'available', 'update state', 'bck-mcp' ) );
-			/* translators: 1: newest version, 2: installed version */
-			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. Automatic updates are off, so it waits until you update on the Plugins page.', 'bck-mcp' ), $p['version'], VERSION );
-		} elseif ( ! $p['hub_ok'] ) {
-			$chip = Ui::chip( 'info', _x( 'waiting', 'update state', 'bck-mcp' ) );
-			/* translators: 1: newest version, 2: installed version, 3: address of the hub, 4: version on the hub */
-			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. It is installed automatically as soon as it runs on the hub %3$s (there now: %4$s).', 'bck-mcp' ), $p['version'], VERSION, $p['hub_label'], '' !== (string) $p['hub'] ? $p['hub'] : _x( 'unknown', 'version', 'bck-mcp' ) );
-		} elseif ( time() < $p['from'] ) {
-			$chip = Ui::chip( 'info', _x( 'waiting', 'update state', 'bck-mcp' ) );
-			/* translators: 1: newest version, 2: installed version, 3: date and time */
-			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. It is installed automatically from %3$s.', 'bck-mcp' ), $p['version'], VERSION, self::when( $p['from'] ) );
-		} else {
-			$chip = Ui::chip( 'info', _x( 'due', 'update state', 'bck-mcp' ) );
-			/* translators: 1: newest version, 2: installed version */
-			$text = sprintf( __( 'Version %1$s is available, installed is %2$s. WordPress installs it at its next update check; it checks twice a day.', 'bck-mcp' ), $p['version'], VERSION );
+		$sum  = Updater::summary();
+		$html = esc_html( $sum['title'] ) . self::sub( esc_html( $sum['next'] ) );
+		if ( $sum['manual_newer'] ) {
+			$html .= self::sub( '<a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Update on the Plugins page', 'bck-mcp' ) . '</a>' );
 		}
-		$html = ( '' !== $chip ? $chip . ' ' : '' ) . esc_html( $text );
-		if ( ! $auto ) {
-			/* translators: %s: link "Plugins page" */
-			$html .= self::sub( sprintf( esc_html__( 'Automatic updates are off for bck-mcp. You switch them on on the %s.', 'bck-mcp' ), $plugins ) );
-		} elseif ( $delay ) {
-			/* translators: %s: number of days */
-			$html .= self::sub( esc_html( sprintf( _n( 'Automatic, after %s day of waiting.', 'Automatic, after %s days of waiting.', $delay, 'bck-mcp' ), number_format_i18n( $delay ) ) ) );
-		} else {
-			$html .= self::sub( esc_html__( 'Automatic, without waiting time.', 'bck-mcp' ) );
+		if ( ! Updater::auto_possible() ) {
+			$html .= self::sub( esc_html__( 'WordPress does not allow automatic updates of plugins on this site.', 'bck-mcp' ) );
 		}
-		if ( $link ) {
-			/* translators: 1: address of the hub, e.g. my-site.com, 2: version of bck-mcp on the hub */
-			$html .= self::sub( esc_html( sprintf( __( 'This site belongs to the hub %1$s (bck-mcp %2$s there). By itself it installs only versions that already run on the hub, so update the hub first. The hub passes on its version at its morning check and while its page All sites is open.', 'bck-mcp' ), $link['hub_label'], '' !== (string) $link['hub_version'] ? $link['hub_version'] : _x( 'unknown', 'version', 'bck-mcp' ) ) ) );
-		}
-		$options = array();
-		foreach ( Updater::DELAYS as $d ) {
-			/* translators: %s: number of days */
-			$options[] = array( (int) $d, 0 === $d ? __( 'none, at once', 'bck-mcp' ) : sprintf( _n( '%s day', '%s days', $d, 'bck-mcp' ), number_format_i18n( $d ) ) );
-		}
-		$about   = __( 'New versions of bck-mcp come signed from GitHub. WordPress installs them by itself if automatic updates are switched on for bck-mcp on the Plugins page. Here you set how long this site waits first. Updating by hand on the Plugins page is always possible.', 'bck-mcp' );
-		$hint    = $link ? __( 'A site of a hub waits for the hub anyway, so no extra days are needed here. If you choose days, the site waits for both; the days count from when it first sees a new version.', 'bck-mcp' ) : __( 'Counted from when this site first sees a new version. If an even newer version comes out in the meantime, the waiting starts again. A good choice: no waiting on a test site, 3 days on all others. A fault then shows up on the test site first and can be fixed before the other sites update.', 'bck-mcp' );
-		$actions = '<button type="button" class="button" id="bck-updates-change" data-delay="' . $delay . '" data-options="' . esc_attr( (string) wp_json_encode( $options ) ) . '"'
-			. ' data-about="' . esc_attr( $about ) . '" data-hint="' . esc_attr( $hint ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</button>';
+		$actions = '<button type="button" class="button" id="bck-updates-change" data-mode="' . esc_attr( $sum['mode'] ) . '" data-choices="' . esc_attr( (string) wp_json_encode( Updater::modes() ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</button>';
 		return Ui::row( __( 'Updates', 'bck-mcp' ), $html, $actions, 'bck-updates' );
 	}
 

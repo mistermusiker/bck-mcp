@@ -5,7 +5,7 @@ Encrypted nightly backups of a WordPress site to your own Google Drive. Built fo
 > [!WARNING]
 > **Experimental.** bck-mcp is at an early stage (0.x) and still changes quickly. It has run every night on the author's own sites only since November 2026, and a new version may need a fresh start (a new key, a new folder in Google Drive).
 >
-> Do not rely on it as your only backup. Keep your existing backup running alongside it, try it on a staging site first, and test a restore before you trust it. Restoring from inside WordPress is not built yet: today you download a backup as a decrypted TAR archive.
+> Do not rely on it as your only backup. Keep your existing backup running alongside it, try it on a staging site first, and test a restore before you trust it. Putting a backup back into a running website (page Restore) is new: try it on a test installation first.
 
 The plugin speaks English and German. It follows the language of your WordPress site, and in the admin the language set in your profile.
 
@@ -26,7 +26,7 @@ When a site no longer runs, its backups can still be opened. The rescue page is 
 
 One installation can be the hub for your other sites. It shows all backups on one page, checks Google Drive itself every morning, mails you when a site goes quiet, and wakes the linked sites every five minutes, so only the hub needs a cron job. Linked sites use the hub's key, so one key line opens every backup.
 
-The hub's rights are deliberately narrow. It may start a backup (at most three a day) and switch a site's schedule on or change its time. It can never switch a schedule off, delete or restore anything, change other settings, install software or see the private key. Each site decides what the hub may do when it is linked.
+The hub's rights are deliberately narrow. It may start a backup (at most three a day), switch a site's schedule on or change its time, and update bck-mcp to the newest signed release. It can never switch a schedule off, delete or restore anything, change other settings, install other software or see the private key. Each site decides what the hub may do when it is linked and can change it later.
 
 ## MCP server
 
@@ -49,7 +49,7 @@ To add another site, open *All sites* on the hub, choose *Add site* and confirm 
 
 ## Updates
 
-New versions are published as GitHub releases. WordPress shows them on the Plugins page like any other plugin, and you can switch on automatic updates. Automatic updates wait 3 days by default (Settings, Updates), and a site linked to a hub installs by itself only versions that already run on the hub, so a new version can be tried on the hub first. Every release package is signed: the plugin installs an update only if the signature matches the key built into it, and it waits while a backup or upload is running.
+New versions are published as GitHub releases. Settings, Updates asks one question: when does this site install a new version? Without a hub: automatically 3 days after the release (recommended), automatically at once, or by hand. On a site linked to a hub: with the hub (recommended), which installs a version once it runs on the hub, or by hand. The switch for automatic updates on the Plugins page shows the same choice. The hub can also update its sites with one button. Every release package is signed: the plugin installs an update only if the signature matches the key built into it, and it waits while a backup or upload is running.
 
 ## External services
 

@@ -1827,8 +1827,9 @@ class Hub {
 	}
 
 	/**
-	 * Whether a site installs new versions of bck-mcp by itself (switch on its Plugins page),
-	 * as a few words; '' for a site older than 0.9.13, which does not report it.
+	 * When a site installs a new version of bck-mcp (its choice under Settings, Updates), as a
+	 * few words; '' for a site older than 0.9.13, which does not report it. Sites from 0.9.13 to
+	 * 0.9.18 report only whether automatic updates are on: on means "with the hub".
 	 *
 	 * @param array|null $st Status payload of the site.
 	 * @return string
@@ -1837,7 +1838,17 @@ class Hub {
 		if ( ! $st || ! isset( $st['updates'] ) || ! is_array( $st['updates'] ) ) {
 			return '';
 		}
-		return ! empty( $st['updates']['auto'] ) ? __( 'updates itself', 'bck-mcp' ) : __( 'does not update itself', 'bck-mcp' );
+		$u    = $st['updates'];
+		$mode = isset( $u['mode'] ) ? (string) $u['mode'] : ( ! empty( $u['auto'] ) ? 'hub' : 'manual' );
+		switch ( $mode ) {
+			case 'hub':
+				return _x( 'with the hub', 'update choice in a list', 'bck-mcp' );
+			case 'days':
+				return _x( 'automatic, 3 days', 'update choice in a list', 'bck-mcp' );
+			case 'now':
+				return _x( 'automatic, at once', 'update choice in a list', 'bck-mcp' );
+		}
+		return _x( 'by hand', 'update choice in a list', 'bck-mcp' );
 	}
 
 	/**

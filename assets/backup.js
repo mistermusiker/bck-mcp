@@ -538,29 +538,30 @@
 	}
 
 	/* Updates: how long automatic updates wait. */
+	/* Settings, Updates: one choice as radio cards (the choices come from the server). */
 	function updatesDialog(button) {
-		var options = [];
-		try { options = JSON.parse(button.getAttribute('data-options') || '[]'); } catch (err) { options = []; }
-		var current = button.getAttribute('data-delay');
-		var select = options.map(function (o) {
-			return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === current ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+		var choices = [];
+		try { choices = JSON.parse(button.getAttribute('data-choices') || '[]'); } catch (err) { choices = []; }
+		var current = button.getAttribute('data-mode');
+		var cards = choices.map(function (c) {
+			return '<label class="bck-hub-opt"><input type="radio" name="bck-ud-mode" value="' + esc(c.value) + '"' + (c.value === current ? ' checked' : '') + '>' +
+				'<span class="bck-hub-opt-text"><span><strong>' + esc(c.title) + '</strong>' + (c.recommended ? ' ' + esc(__('(recommended)', 'bck-mcp')) : '') + '</span>' +
+				'<small>' + esc(c.text) + '</small></span></label>';
 		}).join('');
 		window.bckDialog({
 			title: __('Updates', 'bck-mcp'),
 			html:
-				'<p class="bck-dialog-meta">' + esc(button.getAttribute('data-about') || '') + '</p>' +
-				'<label class="bck-hub-dlabel" for="bck-ud-delay">' + esc(__('Waiting time for automatic updates', 'bck-mcp')) + '</label>' +
-				'<select id="bck-ud-delay" class="bck-dialog-select">' + select + '</select>' +
-				'<p class="bck-dialog-meta bck-hub-after">' + esc(button.getAttribute('data-hint') || '') + '</p>' +
+				'<p>' + esc(__('When does this site install a new version of bck-mcp?', 'bck-mcp')) + '</p>' +
+				cards +
 				'<p class="bck-dialog-error"></p>',
-			focus: '#bck-ud-delay',
 			buttons: [
 				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
 				{
 					text: __('Save', 'bck-mcp'),
 					kind: 'primary',
 					onClick: function (dd, b) {
-						saveFrom(dd, b, 'updates_save', { delay: dd.body.querySelector('#bck-ud-delay').value });
+						var chosen = dd.body.querySelector('input[name="bck-ud-mode"]:checked');
+						saveFrom(dd, b, 'updates_save', { mode: chosen ? chosen.value : '' });
 					}
 				}
 			]

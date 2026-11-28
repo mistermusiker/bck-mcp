@@ -2,6 +2,13 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.19 - 2026-11-28
+
+- Settings, Updates: one question, "When does this site install a new version of bck-mcp?", with one choice. Without a hub: "Automatic, 3 days after release" (recommended), "Automatic, at once" or "By hand". On a site of a hub: "With the hub" (recommended), which installs a version once it runs on the hub, or "By hand". The row says the choice and what happens next. The waiting time of 7 days and the long notes are gone.
+- The switch for automatic updates on the Plugins page is the same choice: saving the choice sets it, and switching it there changes the choice. Below it one line says what applies.
+- A fresh installation switches automatic updates on at its first activation; connecting to a hub chooses "With the hub".
+- Hub page "All sites": behind the version, the update choice of each site instead of "updates itself".
+
 ## 0.9.18 - 2026-11-28
 
 - Hub page "All sites": a site that only waits for the hub to run the new version now has an active button "Update to 0.9.x"; it updates the hub first, then the site. So the number on the button above the list matches the active buttons in the rows.

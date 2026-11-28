@@ -848,7 +848,8 @@ class Hub_Link {
 	 * @param bool   $schedule The hub may switch the schedule on and set its time.
 	 * @param string $time     Switch the schedule on at this time (HH:MM) if it is off; '' to leave it.
 	 * @param bool   $update   The hub may update bck-mcp.
-	 * @return array hub_label, key_changed, fp, schedule_note (text when the schedule was switched on).
+	 * @return array hub_label, key_changed, fp, schedule_note (text when the schedule was switched on),
+	 *               update_note (connecting chose "with the hub" for updates).
 	 * @throws \RuntimeException On failure.
 	 */
 	public static function pair_confirm( $hub, $code, $start, $schedule = false, $time = '', $update = false ) {
@@ -908,6 +909,11 @@ class Hub_Link {
 		);
 		delete_option( self::NONCES );
 		delete_option( self::LEFT );
+		$update_note = '';
+		if ( Updater::auto_possible() ) {
+			Updater::save_mode( 'hub' );
+			$update_note = __( 'New versions of bck-mcp: this site installs them once they run on the hub. You can change this under Settings, Updates.', 'bck-mcp' );
+		}
 		$schedule_note = '';
 		$s             = Schedule::settings();
 		if ( '' !== $time && ! $s['enabled'] ) {
@@ -925,6 +931,7 @@ class Hub_Link {
 			'key_changed'   => (bool) $r['changed'],
 			'fp'            => (string) $r['fp'],
 			'schedule_note' => $schedule_note,
+			'update_note'   => $update_note,
 		);
 	}
 }

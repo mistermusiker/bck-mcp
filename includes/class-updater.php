@@ -13,9 +13,16 @@
  * Before the package is installed, its SHA-256 must match the signed one. While a backup, upload
  * or check is running, the update waits; WordPress tries again at its next check.
  *
- * Automatic updates also wait the number of days set under Settings, Updates, counted from when
- * this site first sees the new version. A site linked to a hub installs by itself only versions
- * that already run on the hub. Updates by hand are not held back.
+ * One choice under Settings, Updates says when this site installs a new version (since 0.9.19):
+ * - without a hub (the hub itself too): "days" = automatic, 3 days after the version came out
+ *   (counted from when this site first saw it; each version counts from its own), "now" =
+ *   automatic at the next check, "manual" = only by hand;
+ * - on a site of a hub: "hub" = automatic once the version runs on the hub, "manual".
+ * The WordPress switch for automatic updates on the Plugins page is the same choice seen from
+ * there: save_mode() sets it, and switching it there changes the choice (off = manual). The days
+ * are kept as delay 0 or 3 and only matter without a hub. A first activation on a fresh site
+ * switches automatic updates on (first_activation()), connecting to a hub chooses "hub". Updates
+ * by hand are never held back.
  *
  * The hub can order an update when the site allows it (right "update", Hub_Link): the site then
  * installs the newest signed release from GitHub itself, through the same checks (install()).
@@ -45,8 +52,9 @@ class Updater {
 	const SLUG       = 'bck-mcp';
 	const CACHE      = 'bck_mcp_update';
 	const OPTION     = 'bck_mcp_updates';
-	const DELAYS     = array( 0, 3, 7 );
+	const DELAYS     = array( 0, 3 ); // 7 days were dropped in 0.9.19 and count as 3.
 	const DELAY      = 3;
+	const DEFAULTED  = 'bck_mcp_update_default'; // Time of the first activation that set the default.
 	const WANTED     = 'bck_mcp_update_wanted'; // Update ordered by the hub, waiting for a job: version, time, by.
 	const RESULT     = 'bck_mcp_update_result'; // Last update ordered by the hub: version, from, status, text, time, by.
 	const WAIT_MAX   = DAY_IN_SECONDS; // An order that waited this long is dropped.
@@ -274,40 +282,210 @@ class Updater {
 	}
 
 	/**
-	 * Settings of the automatic updates: the days to wait, and which newer version this site
-	 * has seen since when. Without a choice a site of a hub waits no extra days (the hub
-	 * releases new versions), any other site DELAY days.
+	 * Settings of the automatic updates: the days to wait without a hub (0 or 3), and which
+	 * newer version this site has seen since when.
 	 *
 	 * @return array delay (days), seen (version or ''), since (timestamp or 0).
 	 */
 	public static function settings() {
-		$s       = get_option( self::OPTION, array() );
-		$s       = is_array( $s ) ? $s : array();
-		$default = Hub_Link::get() ? 0 : self::DELAY;
-		$delay   = isset( $s['delay'] ) ? (int) $s['delay'] : $default;
+		$s     = get_option( self::OPTION, array() );
+		$s     = is_array( $s ) ? $s : array();
+		$delay = isset( $s['delay'] ) ? (int) $s['delay'] : self::DELAY;
 		return array(
-			'delay' => in_array( $delay, self::DELAYS, true ) ? $delay : $default,
+			'delay' => in_array( $delay, self::DELAYS, true ) ? $delay : self::DELAY,
 			'seen'  => isset( $s['seen'] ) ? (string) $s['seen'] : '',
 			'since' => isset( $s['since'] ) ? (int) $s['since'] : 0,
 		);
 	}
 
 	/**
-	 * Save the days an automatic update waits.
+	 * May WordPress update plugins by itself on this site at all? A constant or a filter can
+	 * forbid it for every plugin.
 	 *
-	 * @param int|string $days One of DELAYS.
-	 * @return array Settings.
-	 * @throws \RuntimeException When the value is not offered.
+	 * @return bool
 	 */
-	public static function save_delay( $days ) {
-		$days = (int) $days;
-		if ( ! in_array( $days, self::DELAYS, true ) ) {
-			throw new \RuntimeException( esc_html__( 'Please choose one of the offered waiting times.', 'bck-mcp' ) );
+	public static function auto_possible() {
+		return ! function_exists( 'wp_is_auto_update_enabled_for_type' ) || wp_is_auto_update_enabled_for_type( 'plugin' );
+	}
+
+	/**
+	 * When this site installs a new version.
+	 *
+	 * @return string days | now | manual (without a hub), hub | manual (on a site of a hub).
+	 */
+	public static function mode() {
+		if ( ! self::auto_enabled() ) {
+			return 'manual';
 		}
-		$s          = self::settings();
-		$s['delay'] = $days;
-		update_option( self::OPTION, $s, false );
-		return $s;
+		if ( Hub_Link::get() ) {
+			return 'hub';
+		}
+		return 0 === self::settings()['delay'] ? 'now' : 'days';
+	}
+
+	/**
+	 * The choices for this site, for the dialog under Settings, Updates.
+	 *
+	 * @return array List of array( value, title, text, recommended ).
+	 */
+	public static function modes() {
+		$manual = array(
+			'value'       => 'manual',
+			'title'       => __( 'By hand', 'bck-mcp' ),
+			'text'        => __( 'Nothing happens by itself. You update on the Plugins page.', 'bck-mcp' ),
+			'recommended' => false,
+		);
+		if ( ! self::auto_possible() ) {
+			return array( $manual );
+		}
+		if ( Hub_Link::get() ) {
+			$manual['text'] = __( 'Nothing happens by itself. You update on the Plugins page or with the button on the hub.', 'bck-mcp' );
+			return array(
+				array(
+					'value'       => 'hub',
+					'title'       => __( 'With the hub', 'bck-mcp' ),
+					'text'        => __( 'When a new version runs on the hub, this site installs it too. So you decide on the hub when all sites update.', 'bck-mcp' ),
+					'recommended' => true,
+				),
+				$manual,
+			);
+		}
+		return array(
+			array(
+				'value'       => 'days',
+				'title'       => __( 'Automatic, 3 days after release', 'bck-mcp' ),
+				'text'        => __( 'So there is time to notice a fault in a new version before it reaches this site.', 'bck-mcp' ),
+				'recommended' => true,
+			),
+			array(
+				'value'       => 'now',
+				'title'       => __( 'Automatic, at once', 'bck-mcp' ),
+				'text'        => __( 'A new version is installed at the next check, within 12 hours.', 'bck-mcp' ),
+				'recommended' => false,
+			),
+			$manual,
+		);
+	}
+
+	/**
+	 * Save the choice: switches the WordPress setting for automatic updates of bck-mcp on or off
+	 * and keeps the days for "days" and "now".
+	 *
+	 * @param string $mode One of the values of modes().
+	 * @return string The mode now in force.
+	 * @throws \RuntimeException When the choice is not offered on this site.
+	 */
+	public static function save_mode( $mode ) {
+		$mode    = (string) $mode;
+		$allowed = wp_list_pluck( self::modes(), 'value' );
+		if ( ! in_array( $mode, $allowed, true ) ) {
+			throw new \RuntimeException( esc_html__( 'Please choose one of the offered options.', 'bck-mcp' ) );
+		}
+		if ( 'days' === $mode || 'now' === $mode ) {
+			$s          = self::settings();
+			$s['delay'] = 'now' === $mode ? 0 : self::DELAY;
+			update_option( self::OPTION, $s, false );
+		}
+		self::set_auto( 'manual' !== $mode );
+		return self::mode();
+	}
+
+	/**
+	 * Switch the WordPress setting "automatic updates" for bck-mcp on or off.
+	 *
+	 * @param bool $on On.
+	 */
+	private static function set_auto( $on ) {
+		$list = (array) get_site_option( 'auto_update_plugins', array() );
+		$file = self::basename();
+		$list = array_values( array_diff( $list, array( $file ) ) );
+		if ( $on ) {
+			$list[] = $file;
+		}
+		update_site_option( 'auto_update_plugins', $list );
+	}
+
+	/**
+	 * First activation: on a fresh site (no key, no Google connection) automatic updates are
+	 * switched on, so the recommended choice applies. A site that already had bck-mcp keeps
+	 * what it had. Runs once; the time is kept in DEFAULTED.
+	 */
+	public static function first_activation() {
+		if ( get_option( self::DEFAULTED ) ) {
+			return;
+		}
+		update_option( self::DEFAULTED, time(), false );
+		if ( Keys::active() || Google::is_connected() || ! self::auto_possible() ) {
+			return;
+		}
+		self::set_auto( true );
+	}
+
+	/**
+	 * The choice in force and what happens next, for the row Updates and the Plugins page.
+	 *
+	 * @return array title (the choice as a sentence), next (what happens next), manual_newer
+	 *               (a newer version waits for an update by hand).
+	 */
+	public static function summary() {
+		$mode = self::mode();
+		$link = Hub_Link::get();
+		$hubv = $link ? (string) $link['hub_version'] : '';
+		switch ( $mode ) {
+			case 'hub':
+				/* translators: %s: address of the hub, e.g. my-site.com */
+				$title = sprintf( __( 'With the hub %s.', 'bck-mcp' ), (string) $link['hub_label'] );
+				break;
+			case 'now':
+				$title = __( 'Automatic, at once.', 'bck-mcp' );
+				break;
+			case 'days':
+				$title = __( 'Automatic, 3 days after release.', 'bck-mcp' );
+				break;
+			default:
+				$title = __( 'By hand.', 'bck-mcp' );
+		}
+		$info   = self::info();
+		$waits  = false;
+		$format = _x( 'Y-m-d', 'date format', 'bck-mcp' );
+		if ( ! $info ) {
+			$next = __( 'GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown.', 'bck-mcp' );
+		} elseif ( version_compare( $info['version'], VERSION, '<' ) ) {
+			/* translators: 1: installed version, 2: newest version on GitHub */
+			$next = sprintf( __( 'Installed is %1$s, newer than %2$s, the newest version published on GitHub.', 'bck-mcp' ), VERSION, $info['version'] );
+		} elseif ( version_compare( $info['version'], VERSION, '=' ) ) {
+			$next = 'hub' === $mode && VERSION === $hubv
+				/* translators: %s: version, e.g. 0.9.19 */
+				? sprintf( __( 'Installed is %s, as on the hub.', 'bck-mcp' ), VERSION )
+				/* translators: %s: version, e.g. 0.9.19 */
+				: sprintf( __( 'Installed is %s, the newest version.', 'bck-mcp' ), VERSION );
+		} else {
+			$new = $info['version'];
+			$p   = self::pending();
+			if ( 'manual' === $mode ) {
+				$waits = true;
+				/* translators: 1: newest version, 2: installed version */
+				$next = sprintf( __( 'Version %1$s is available, installed is %2$s.', 'bck-mcp' ), $new, VERSION );
+			} elseif ( 'hub' === $mode && $p && ! $p['hub_ok'] ) {
+				/* translators: 1: newest version, 2: version on the hub */
+				$next = sprintf( __( 'Version %1$s is out. This site installs it as soon as it runs on the hub (there now: %2$s).', 'bck-mcp' ), $new, '' !== $hubv ? $hubv : _x( 'unknown', 'version', 'bck-mcp' ) );
+			} elseif ( 'hub' === $mode ) {
+				/* translators: %s: version, e.g. 0.9.19 */
+				$next = sprintf( __( 'The hub runs %s. This site installs it within a day.', 'bck-mcp' ), $new );
+			} elseif ( 'days' === $mode && $p && time() < $p['from'] ) {
+				/* translators: 1: version, 2: date it came out, 3: date it is installed */
+				$next = sprintf( __( 'Version %1$s came out on %2$s and is installed on %3$s.', 'bck-mcp' ), $new, wp_date( $format, $p['since'] ), wp_date( $format, $p['from'] ) );
+			} else {
+				/* translators: %s: version, e.g. 0.9.19 */
+				$next = sprintf( __( 'Version %s is installed at the next check, within 12 hours.', 'bck-mcp' ), $new );
+			}
+		}
+		return array(
+			'mode'         => $mode,
+			'title'        => $title,
+			'next'         => $next,
+			'manual_newer' => $waits,
+		);
 	}
 
 	/**
@@ -331,8 +509,8 @@ class Updater {
 	}
 
 	/**
-	 * The newer version on GitHub and when WordPress may install it by itself: after the days
-	 * to wait and, on a site of a hub, once the hub runs this version or a newer one.
+	 * The newer version on GitHub and when WordPress may install it by itself: without a hub
+	 * after the days to wait, on a site of a hub once the hub runs this version or a newer one.
 	 *
 	 * @return array|null version, since, from (timestamps), hub (version on the hub, '' when not
 	 *                    known yet, null without a hub), hub_label, hub_ok (the hub releases it);
@@ -349,7 +527,7 @@ class Updater {
 		return array(
 			'version'   => $info['version'],
 			'since'     => $since,
-			'from'      => $since + self::settings()['delay'] * DAY_IN_SECONDS,
+			'from'      => $link ? $since : $since + self::settings()['delay'] * DAY_IN_SECONDS,
 			'hub'       => $hub,
 			'hub_label' => $link ? (string) $link['hub_label'] : '',
 			'hub_ok'    => null === $hub || ( '' !== $hub && version_compare( $info['version'], $hub, '<=' ) ),
@@ -362,16 +540,16 @@ class Updater {
 	 * @return bool
 	 */
 	public static function auto_enabled() {
-		if ( function_exists( 'wp_is_auto_update_enabled_for_type' ) && ! wp_is_auto_update_enabled_for_type( 'plugin' ) ) {
+		if ( ! self::auto_possible() ) {
 			return false;
 		}
 		return in_array( self::basename(), (array) get_site_option( 'auto_update_plugins', array() ), true );
 	}
 
 	/**
-	 * Automatic updates of bck-mcp: not while a job runs, only after the waiting time, and on a
-	 * site of a hub only once the hub runs the version. When GitHub cannot be asked, the update
-	 * waits too. WordPress also asks with $update = null to draw the switch on the Plugins page;
+	 * Automatic updates of bck-mcp: not while a job runs; on a site of a hub only once the hub
+	 * runs the version (no days), otherwise after the days of "days". When GitHub cannot be
+	 * asked, the update waits too, except with "now". WordPress also asks with $update = null to draw the switch on the Plugins page;
 	 * that question stays unanswered, so the switch stays.
 	 *
 	 * @param bool|null $update Update automatically.
@@ -385,7 +563,7 @@ class Updater {
 		if ( Engine::running() ) {
 			return false;
 		}
-		if ( 0 === self::settings()['delay'] && ! Hub_Link::get() ) {
+		if ( 'now' === self::mode() ) {
 			return $update;
 		}
 		$p = self::pending();
@@ -396,7 +574,8 @@ class Updater {
 	}
 
 	/**
-	 * Note below the switch for automatic updates on the Plugins page: how long bck-mcp waits.
+	 * Note below the switch for automatic updates on the Plugins page: the choice and what
+	 * happens next, with a link to change it.
 	 *
 	 * @param string $html        HTML of the column.
 	 * @param string $plugin_file Plugin file.
@@ -406,25 +585,8 @@ class Updater {
 		if ( self::basename() !== $plugin_file || ! self::auto_enabled() ) {
 			return $html;
 		}
-		$delay = self::settings()['delay'];
-		$link  = Hub_Link::get();
-		$p     = ( $delay || $link ) ? self::pending() : null;
-		if ( $p && ! $p['hub_ok'] ) {
-			/* translators: 1: version, e.g. 0.7.6, 2: address of the hub, e.g. my-site.com */
-			$text = sprintf( __( 'Version %1$s is installed automatically as soon as it runs on the hub %2$s.', 'bck-mcp' ), $p['version'], $p['hub_label'] );
-		} elseif ( $p && time() < $p['from'] ) {
-			/* translators: 1: version, e.g. 0.7.6, 2: date and time */
-			$text = sprintf( __( 'Version %1$s is installed automatically from %2$s.', 'bck-mcp' ), $p['version'], wp_date( _x( 'Y-m-d H:i', 'date and time format', 'bck-mcp' ), $p['from'] ) );
-		} elseif ( ! $p && $link ) {
-			/* translators: %s: address of the hub, e.g. my-site.com */
-			$text = sprintf( __( 'New versions of bck-mcp are installed automatically as soon as they run on the hub %s.', 'bck-mcp' ), (string) $link['hub_label'] );
-		} elseif ( ! $p && $delay ) {
-			/* translators: %s: number of days */
-			$text = sprintf( _n( 'New versions of bck-mcp are installed automatically after %s day.', 'New versions of bck-mcp are installed automatically after %s days.', $delay, 'bck-mcp' ), number_format_i18n( $delay ) );
-		} else {
-			return $html;
-		}
-		return $html . '<p>' . esc_html( $text ) . ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-updates' ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</a></p>';
+		$sum = self::summary();
+		return $html . '<p>' . esc_html( $sum['title'] . ' ' . $sum['next'] ) . ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-updates' ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</a></p>';
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -579,13 +741,14 @@ class Updater {
 	 * Update state for the hub: automatic updates on, days to wait, an order waiting for a job,
 	 * the last order.
 	 *
-	 * @return array auto, delay, wanted (version or ''), last (see result()).
+	 * @return array auto, mode (see mode()), delay, wanted (version or ''), last (see result()).
 	 */
 	public static function state() {
 		wp_cache_delete( self::WANTED, 'options' );
 		$w = get_option( self::WANTED );
 		return array(
 			'auto'   => self::auto_enabled(),
+			'mode'   => self::mode(),
 			'delay'  => (int) self::settings()['delay'],
 			'wanted' => is_array( $w ) && ! empty( $w['version'] ) ? (string) $w['version'] : '',
 			'last'   => self::result(),

@@ -1090,7 +1090,8 @@
 											(r.key_changed ? '<p>' + esc(sprintf(__('From now on, this site encrypts new backups with the shared key %s.', 'bck-mcp'), r.fp)) + '</p>' : '') +
 											/* translators: %s: key ID, e.g. MRM2-QBWM */
 											(r.key_changed && info.key_state === 'new' ? '<p>' + esc(sprintf(__('Older backups stay readable with the previous key %s. Please keep its line.', 'bck-mcp'), info.own_fp)) + '</p>' : '') +
-											(r.schedule_note ? '<p>' + esc(r.schedule_note) + '</p>' : '');
+											(r.schedule_note ? '<p>' + esc(r.schedule_note) + '</p>' : '') +
+											(r.update_note ? '<p>' + esc(r.update_note) + '</p>' : '');
 										done = true;
 										var title = dd.overlay.querySelector('.bck-dialog-header h3');
 										if (title) {

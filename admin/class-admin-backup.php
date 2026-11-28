@@ -1148,13 +1148,12 @@ class Admin_Backup {
 	}
 
 	/**
-	 * Save how many days automatic updates wait.
+	 * Save when this site installs a new version of bck-mcp (Settings, Updates).
 	 */
 	public static function ajax_updates_save() {
 		self::answer(
 			function () {
-				$s = Updater::save_delay( self::post( 'delay' ) );
-				return array( 'delay' => $s['delay'] );
+				return array( 'mode' => Updater::save_mode( self::post( 'mode' ) ) );
 			}
 		);
 	}
