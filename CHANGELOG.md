@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.15 - 2026-11-28
+
+- Hub page "All sites": below the first sentence of the section Sites, the newest version of bck-mcp published on GitHub with its date, and how many sites run an older one (their rows have the button "Update to ..."). "Ask GitHub again" checks at once instead of using the answer of up to six hours ago.
+
 ## 0.9.14 - 2026-11-28
 
 - Rights of the hub as a list: the settings of a site (row Hub) and the details of a site on the hub show every right with ✓ when it is allowed and ✗ when it is not, instead of a sentence that named only the allowed ones.

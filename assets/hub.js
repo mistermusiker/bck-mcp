@@ -750,6 +750,13 @@
 				}
 				return;
 			}
+			b = t.closest('#bck-hub-github');
+			if (b) {
+				b.disabled = true;
+				b.textContent = __('Asking GitHub …', 'bck-mcp');
+				post('github', {}).then(function () { window.location.reload(); }).catch(fail(__('Asking GitHub failed', 'bck-mcp')));
+				return;
+			}
 			b = t.closest('#bck-hub-update-all');
 			if (b) {
 				updateDialog(updateAll());

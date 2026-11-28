@@ -43,7 +43,7 @@ class Admin_Hub {
 	 * AJAX hooks.
 	 */
 	public static function init() {
-		$actions = array( 'refresh', 'summary', 'start', 'schedule', 'add', 'pair_status', 'pair_cancel', 'remove', 'enable', 'disable', 'mail', 'pair_info', 'pair_confirm', 'unlink', 'rights', 'adopt', 'update' );
+		$actions = array( 'refresh', 'summary', 'start', 'schedule', 'add', 'pair_status', 'pair_cancel', 'remove', 'enable', 'disable', 'mail', 'pair_info', 'pair_confirm', 'unlink', 'rights', 'adopt', 'update', 'github' );
 		foreach ( $actions as $a ) {
 			add_action( 'wp_ajax_bck_mcp_hub_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
@@ -351,6 +351,41 @@ class Admin_Hub {
 	}
 
 	/**
+	 * Line above the sites: the newest version of bck-mcp published on GitHub, and how many
+	 * sites run an older one. Only published versions can be updated from here.
+	 *
+	 * @param array $all Sites with evaluation (Hub::all()).
+	 * @return string HTML.
+	 */
+	private static function release_line( $all ) {
+		$info  = Updater::info();
+		$again = ' <button type="button" class="button-link" id="bck-hub-github">' . esc_html__( 'Ask GitHub again', 'bck-mcp' ) . '</button>';
+		if ( ! $info ) {
+			return '<p class="bck-hint bck-hub-release">' . esc_html__( 'GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown.', 'bck-mcp' ) . $again . '</p>';
+		}
+		$n = 0;
+		foreach ( $all as $x ) {
+			$n += $x['ev']['update'] ? 1 : 0;
+		}
+		$date = '';
+		if ( ! empty( $info['released'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $info['released'] ) ) {
+			$date = wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) strtotime( $info['released'] . ' 12:00:00' ) );
+		}
+		$text = '' !== $date
+			/* translators: 1: version, e.g. 0.9.14, 2: date */
+			? sprintf( __( 'Newest published version of bck-mcp on GitHub: %1$s from %2$s.', 'bck-mcp' ), $info['version'], $date )
+			/* translators: %s: version, e.g. 0.9.14 */
+			: sprintf( __( 'Newest published version of bck-mcp on GitHub: %s.', 'bck-mcp' ), $info['version'] );
+		if ( $n ) {
+			/* translators: 1: number of sites, 2: version, e.g. 0.9.14 */
+			$text .= ' ' . sprintf( _n( '%1$s site runs an older version; its row has the button “Update to %2$s”.', '%1$s sites run an older version; their rows have the button “Update to %2$s”.', $n, 'bck-mcp' ), number_format_i18n( $n ), $info['version'] );
+		} else {
+			$text .= ' ' . __( 'No site runs an older version, so there is nothing to update here. Versions that are not published yet are installed by hand.', 'bck-mcp' );
+		}
+		return '<p class="bck-hint bck-hub-release">' . esc_html( $text ) . $again . '</p>';
+	}
+
+	/**
 	 * The page.
 	 */
 	public static function render() {
@@ -392,6 +427,7 @@ class Admin_Hub {
 		$suggest = Hub::suggest_time();
 		echo Ui::open( 'bck-hub-sites', __( 'Sites', 'bck-mcp' ), self::update_all_button( $all ) . '<button type="button" class="button button-primary" id="bck-hub-add" data-suggest="' . esc_attr( $suggest ) . '"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add site', 'bck-mcp' ) . '</button>' );
 		echo Ui::lead( __( 'Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do.', 'bck-mcp' ) );
+		echo self::release_line( $all );
 		echo Ui::table( '<thead><tr><th>' . esc_html__( 'Site', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'State', 'column of the hub table', 'bck-mcp' ) . '</th><th>' . esc_html__( 'Last backup', 'bck-mcp' ) . '</th><th><span class="screen-reader-text">' . esc_html__( 'Actions', 'bck-mcp' ) . '</span></th></tr></thead><tbody>' . $rows . '</tbody>', 'bck-hub-table' );
 		if ( count( $all ) < 2 ) {
 			echo '<div class="bck-hub-empty"><p><strong>' . esc_html__( 'No other site connected yet.', 'bck-mcp' ) . '</strong> '
@@ -896,6 +932,19 @@ class Admin_Hub {
 			function () {
 				Hub_Link::unlink();
 				return array( 'ok' => true );
+			}
+		);
+	}
+
+	/**
+	 * Ask GitHub for the newest version now, not only after six hours.
+	 */
+	public static function ajax_github() {
+		self::answer(
+			function () {
+				self::hub_only();
+				$info = Updater::info( true );
+				return array( 'version' => $info ? (string) $info['version'] : '' );
 			}
 		);
 	}
