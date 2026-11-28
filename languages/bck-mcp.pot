@@ -1051,7 +1051,7 @@ msgstr ""
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date
-#: admin/class-admin-google.php:56 admin/class-admin-hub.php:371 admin/class-admin-hub.php:476 admin/class-admin-hub.php:506 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:50 admin/class-ui.php:90 includes/class-schedule.php:85
+#: admin/class-admin-google.php:56 admin/class-admin-hub.php:372 admin/class-admin-hub.php:476 admin/class-admin-hub.php:506 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:50 admin/class-ui.php:90 includes/class-schedule.php:85
 msgctxt "date format"
 msgid "Y-m-d"
 msgstr ""
@@ -1523,68 +1523,64 @@ msgid_plural "Update %1$s sites to %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-hub.php:361
+#: admin/class-admin-hub.php:362
 msgid "Ask GitHub again"
 msgstr ""
 
-#: admin/class-admin-hub.php:363 includes/class-hub.php:1055
+#: admin/class-admin-hub.php:364 includes/class-hub.php:1055
 msgid "GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown."
 msgstr ""
 
 #. translators: 1: version, e.g. 0.9.14, 2: date
-#: admin/class-admin-hub.php:375
+#: admin/class-admin-hub.php:376
 msgid "Newest published version of bck-mcp on GitHub: %1$s from %2$s."
 msgstr ""
 
 #. translators: %s: version, e.g. 0.9.14
-#: admin/class-admin-hub.php:377
+#: admin/class-admin-hub.php:378
 msgid "Newest published version of bck-mcp on GitHub: %s."
 msgstr ""
 
 #. translators: 1: number of sites, 2: version, e.g. 0.9.14
-#: admin/class-admin-hub.php:380
+#: admin/class-admin-hub.php:381
 msgid "%1$s site runs an older version; its row has the button “Update to %2$s”."
 msgid_plural "%1$s sites run an older version; their rows have the button “Update to %2$s”."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-admin-hub.php:382
-msgid "No site runs an older version, so there is nothing to update here. Versions that are not published yet are installed by hand."
+#: admin/class-admin-hub.php:383
+msgid "No site runs an older version, so there is nothing to update here."
 msgstr ""
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:397 admin/class-admin.php:108
+#: admin/class-admin-hub.php:398 admin/class-admin.php:108
 msgid "All sites"
 msgstr ""
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:397
+#: admin/class-admin-hub.php:398
 msgid "The state of the backups of all connected sites on one page. The hub checks every morning at %s, also in Google Drive itself, and sends a mail when a site falls silent."
 msgstr ""
 
-#: admin/class-admin-hub.php:400
+#: admin/class-admin-hub.php:401
 msgid "Settings, Hub"
 msgstr ""
 
-#: admin/class-admin-hub.php:401
+#: admin/class-admin-hub.php:402
 msgid "Hub switched off"
 msgstr ""
 
 #. translators: %s: link to the settings section Hub
-#: admin/class-admin-hub.php:403
+#: admin/class-admin-hub.php:404
 msgid "This site is not a hub at the moment. You can switch it on under %s."
 msgstr ""
 
-#: admin/class-admin-hub.php:427
+#: admin/class-admin-hub.php:428
 msgid "Sites"
 msgstr ""
 
-#: admin/class-admin-hub.php:427 admin/class-admin-hub.php:435 assets/hub.js:528
+#: admin/class-admin-hub.php:428 admin/class-admin-hub.php:435 assets/hub.js:528
 msgid "Add site"
-msgstr ""
-
-#: admin/class-admin-hub.php:428
-msgid "Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do."
 msgstr ""
 
 #: admin/class-admin-hub.php:430
@@ -5888,7 +5884,7 @@ msgstr ""
 
 #. translators: 1: site address, e.g. my-site.com, 2: version there, 3: newest version on GitHub
 #: includes/class-hub.php:1069
-msgid "%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update; versions that are not published yet are installed by hand."
+msgid "%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update."
 msgstr ""
 
 #. translators: 1: site address, e.g. my-site.com, 2: version there, e.g. 0.9.12, 3: version, e.g. 0.9.13

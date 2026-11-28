@@ -446,8 +446,8 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-hub-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .bck-wrap .bck-hub-buttons .button { display: inline-flex; align-items: center; gap: 4px; }
 .bck-wrap .bck-hub-start.is-blocked, .bck-wrap .bck-hub-update.is-blocked { opacity: .5; border-style: dashed; cursor: help; }
-/* Newest version on GitHub, right below the lead of the section Sites. */
-.bck-wrap .bck-section-body > p.bck-hub-release { margin-top: -8px; max-width: 820px; }
+/* Newest version on GitHub, first line of the section Sites. */
+.bck-wrap .bck-section-body > p.bck-hub-release { max-width: 820px; }
 .bck-wrap .bck-hub-release .button-link { vertical-align: baseline; }
 /* Rights of the hub on a site: ✓ allowed, ✗ not allowed (settings row Hub, details on the hub). */
 .bck-wrap ul.bck-hub-rights { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; }

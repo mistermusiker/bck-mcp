@@ -1066,7 +1066,7 @@ class Hub {
 				/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
 				? sprintf( __( '%1$s runs bck-mcp %2$s, the newest published version. There is nothing to update.', 'bck-mcp' ), $label, $have )
 				/* translators: 1: site address, e.g. my-site.com, 2: version there, 3: newest version on GitHub */
-				: sprintf( __( '%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update; versions that are not published yet are installed by hand.', 'bck-mcp' ), $label, $have, $new );
+				: sprintf( __( '%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update.', 'bck-mcp' ), $label, $have, $new );
 			return $offer;
 		}
 		$offer['newer'] = true;

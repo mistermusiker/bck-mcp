@@ -351,7 +351,8 @@ class Admin_Hub {
 
 	/**
 	 * Line above the sites: the newest version of bck-mcp published on GitHub, and how many
-	 * sites run an older one. Only published versions can be updated from here.
+	 * sites run an older one. Only published versions can be updated from here. It is the
+	 * first line of the section (the lead sentence was dropped in 0.9.17).
 	 *
 	 * @param array $all Sites with evaluation (Hub::all()).
 	 * @return string HTML.
@@ -379,7 +380,7 @@ class Admin_Hub {
 			/* translators: 1: number of sites, 2: version, e.g. 0.9.14 */
 			$text .= ' ' . sprintf( _n( '%1$s site runs an older version; its row has the button “Update to %2$s”.', '%1$s sites run an older version; their rows have the button “Update to %2$s”.', $n, 'bck-mcp' ), number_format_i18n( $n ), $info['version'] );
 		} else {
-			$text .= ' ' . __( 'No site runs an older version, so there is nothing to update here. Versions that are not published yet are installed by hand.', 'bck-mcp' );
+			$text .= ' ' . __( 'No site runs an older version, so there is nothing to update here.', 'bck-mcp' );
 		}
 		return '<p class="bck-hint bck-hub-release">' . esc_html( $text ) . $again . '</p>';
 	}
@@ -425,7 +426,6 @@ class Admin_Hub {
 		echo '<div id="bck-hub-summary">' . self::summary_html( $all ) . '</div>';
 		$suggest = Hub::suggest_time();
 		echo Ui::open( 'bck-hub-sites', __( 'Sites', 'bck-mcp' ), self::update_all_button( $all ) . '<button type="button" class="button button-primary" id="bck-hub-add" data-suggest="' . esc_attr( $suggest ) . '"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add site', 'bck-mcp' ) . '</button>' );
-		echo Ui::lead( __( 'Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do.', 'bck-mcp' ) );
 		echo self::release_line( $all );
 		echo Ui::table( '<thead><tr><th>' . esc_html__( 'Site', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'State', 'column of the hub table', 'bck-mcp' ) . '</th><th>' . esc_html__( 'Last backup', 'bck-mcp' ) . '</th><th><span class="screen-reader-text">' . esc_html__( 'Actions', 'bck-mcp' ) . '</span></th></tr></thead><tbody>' . $rows . '</tbody>', 'bck-hub-table' );
 		if ( count( $all ) < 2 ) {

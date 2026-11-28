@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.17 - 2026-11-28
+
+- Hub page "All sites": the section Sites starts with the line about the newest version on GitHub; the sentence "Every site backs itself up every night ..." is gone. The line and the note of the greyed button "Update" no longer add that unpublished versions are installed by hand.
+- First release on GitHub since 0.7.7; 0.7.8 to 0.9.16 were built but not released.
+
 ## 0.9.16 - 2026-11-28
 
 - Hub page "All sites": every row, the hub included, always has the button to update bck-mcp. With a newer published version it reads "Update to 0.9.x"; otherwise it reads "Update", is greyed and says on a click why there is nothing to update.

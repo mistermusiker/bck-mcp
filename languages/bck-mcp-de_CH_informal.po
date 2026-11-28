@@ -1052,7 +1052,7 @@ msgstr "Fällt diese Website ganz aus, holen Sie ihre Daten mit drei Dingen zur�
 
 #. translators: 1: address of the hub, e.g. my-site.com, 2: date
 #. translators: 1: key ID, e.g. MRM2-QBWM, 2: date
-#: admin/class-admin-google.php:56 admin/class-admin-hub.php:371 admin/class-admin-hub.php:476 admin/class-admin-hub.php:506 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:50 admin/class-ui.php:90 includes/class-schedule.php:85
+#: admin/class-admin-google.php:56 admin/class-admin-hub.php:372 admin/class-admin-hub.php:476 admin/class-admin-hub.php:506 admin/class-admin-mcp.php:368 admin/class-admin-setup.php:139 admin/class-admin-setup.php:275 admin/class-ui.php:50 admin/class-ui.php:90 includes/class-schedule.php:85
 msgctxt "date format"
 msgid "Y-m-d"
 msgstr "d.m.Y"
@@ -1524,69 +1524,65 @@ msgid_plural "Update %1$s sites to %2$s"
 msgstr[0] "%1$s Website auf %2$s aktualisieren"
 msgstr[1] "%1$s Websites auf %2$s aktualisieren"
 
-#: admin/class-admin-hub.php:361
+#: admin/class-admin-hub.php:362
 msgid "Ask GitHub again"
 msgstr "Erneut bei GitHub nachsehen"
 
-#: admin/class-admin-hub.php:363 includes/class-hub.php:1055
+#: admin/class-admin-hub.php:364 includes/class-hub.php:1055
 msgid "GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown."
 msgstr "GitHub ist gerade nicht erreichbar, oder die neueste Version dort hat keine gültige Signatur. Welche Version die neueste ist, ist deshalb nicht bekannt."
 
 #. translators: 1: version, e.g. 0.9.14, 2: date
-#: admin/class-admin-hub.php:375
+#: admin/class-admin-hub.php:376
 msgid "Newest published version of bck-mcp on GitHub: %1$s from %2$s."
 msgstr "Neueste veröffentlichte Version von bck-mcp auf GitHub: %1$s vom %2$s."
 
 #. translators: %s: version, e.g. 0.9.14
-#: admin/class-admin-hub.php:377
+#: admin/class-admin-hub.php:378
 msgid "Newest published version of bck-mcp on GitHub: %s."
 msgstr "Neueste veröffentlichte Version von bck-mcp auf GitHub: %s."
 
 #. translators: 1: number of sites, 2: version, e.g. 0.9.14
-#: admin/class-admin-hub.php:380
+#: admin/class-admin-hub.php:381
 msgid "%1$s site runs an older version; its row has the button “Update to %2$s”."
 msgid_plural "%1$s sites run an older version; their rows have the button “Update to %2$s”."
 msgstr[0] "%1$s Website läuft mit einer älteren Version; in ihrer Zeile steht der Knopf „Auf %2$s aktualisieren“."
 msgstr[1] "%1$s Websites laufen mit einer älteren Version; in ihren Zeilen steht der Knopf „Auf %2$s aktualisieren“."
 
-#: admin/class-admin-hub.php:382
-msgid "No site runs an older version, so there is nothing to update here. Versions that are not published yet are installed by hand."
-msgstr "Keine Website läuft mit einer älteren Version, hier gibt es also nichts zu aktualisieren. Versionen, die noch nicht veröffentlicht sind, werden von Hand installiert."
+#: admin/class-admin-hub.php:383
+msgid "No site runs an older version, so there is nothing to update here."
+msgstr "Keine Website läuft mit einer älteren Version, hier gibt es also nichts zu aktualisieren."
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:397 admin/class-admin.php:108
+#: admin/class-admin-hub.php:398 admin/class-admin.php:108
 msgid "All sites"
 msgstr "Alle Websites"
 
 #. translators: %s: time of the morning check, e.g. 07:00
-#: admin/class-admin-hub.php:397
+#: admin/class-admin-hub.php:398
 msgid "The state of the backups of all connected sites on one page. The hub checks every morning at %s, also in Google Drive itself, and sends a mail when a site falls silent."
 msgstr "Der Stand der Backups aller verbundenen Websites auf einer Seite. Die Zentrale sieht jeden Morgen um %s Uhr nach, auch selbst in Google Drive, und mailt, wenn von einer Website kein neues Backup mehr ankommt."
 
-#: admin/class-admin-hub.php:400
+#: admin/class-admin-hub.php:401
 msgid "Settings, Hub"
 msgstr "Einstellungen, Zentrale"
 
-#: admin/class-admin-hub.php:401
+#: admin/class-admin-hub.php:402
 msgid "Hub switched off"
 msgstr "Zentrale ausgeschaltet"
 
 #. translators: %s: link to the settings section Hub
-#: admin/class-admin-hub.php:403
+#: admin/class-admin-hub.php:404
 msgid "This site is not a hub at the moment. You can switch it on under %s."
 msgstr "Diese Website ist im Moment keine Zentrale. Einschalten geht unter %s."
 
-#: admin/class-admin-hub.php:427
+#: admin/class-admin-hub.php:428
 msgid "Sites"
 msgstr "Websites"
 
-#: admin/class-admin-hub.php:427 admin/class-admin-hub.php:435 assets/hub.js:528
+#: admin/class-admin-hub.php:428 admin/class-admin-hub.php:435 assets/hub.js:528
 msgid "Add site"
 msgstr "Website hinzufügen"
-
-#: admin/class-admin-hub.php:428
-msgid "Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do."
-msgstr "Jede Website sichert sich jede Nacht selbst. Hier sehen Sie, ob das geklappt hat, und können bei Bedarf ein Backup starten. Ein Klick auf „Details“ zeigt, was los ist und was zu tun ist."
 
 #: admin/class-admin-hub.php:430
 msgid "Site"
@@ -5889,8 +5885,8 @@ msgstr "Auf %1$s läuft bck-mcp %2$s, die neueste veröffentlichte Version. Es g
 
 #. translators: 1: site address, e.g. my-site.com, 2: version there, 3: newest version on GitHub
 #: includes/class-hub.php:1069
-msgid "%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update; versions that are not published yet are installed by hand."
-msgstr "Auf %1$s läuft bck-mcp %2$s. Das ist neuer als %3$s, die neueste veröffentlichte Version auf GitHub. Es gibt nichts zu aktualisieren; Versionen, die noch nicht veröffentlicht sind, werden von Hand installiert."
+msgid "%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update."
+msgstr "Auf %1$s läuft bck-mcp %2$s. Das ist neuer als %3$s, die neueste veröffentlichte Version auf GitHub. Es gibt nichts zu aktualisieren."
 
 #. translators: 1: site address, e.g. my-site.com, 2: version there, e.g. 0.9.12, 3: version, e.g. 0.9.13
 #: includes/class-hub.php:1079
