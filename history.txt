@@ -2,7 +2,7 @@ bck-mcp project history
 =======================
 
 bck-mcp is a WordPress plugin for encrypted nightly backups to Google Drive, with a hub for
-several sites, a rescue page and a read-only MCP server. Until 0.2.6 it was called SE Backup.
+several sites, a rescue page and a read-only MCP server.
 
 Newest entries first. The detailed list of changes for users is in CHANGELOG.md.
 
@@ -142,8 +142,8 @@ Own number for the third build of 0.7.0: every build that reaches a server gets 
 
 0.7.0 - 2026-11-22 to 2026-11-23
 Signed updates from GitHub releases; English as first language and German as second; all
-names in code and data in English; the name bck-mcp in lower case; new labels for the key
-derivation (a fresh start with new keys).
+names in code and data in English; new labels for the key derivation (a fresh start with new
+keys).
 
 0.6.2 - 2026-11-22
 The site shows that the hub set the schedule; the hub shows how old the version info is.
@@ -171,15 +171,15 @@ reachable after the last step.
 bck-mcp Gateway: the secret of the Google app is no longer in the plugin.
 
 0.4.1 to 0.4.3 - 2026-11-22
-Setup page and cron job from the plugin; the Google app is called bck-mcp.
+Setup page and cron job from the plugin.
 
 0.4.0 - 2026-11-21
 Hub for several sites: see and start the backups of several sites on one page, without being
 able to destroy anything.
 
 0.3.0 to 0.3.3 - 2026-11-21
-New name BCK-MCP, pages by task (Backups, Settings, Diagnostics), clear folder names, file
-extension .bck, clearer backup table.
+Pages by task (Backups, Settings, Diagnostics), clear folder names, file extension .bck,
+clearer backup table.
 
 0.2.6 - 2026-11-21
 An external cron call starts the nightly run on time.
