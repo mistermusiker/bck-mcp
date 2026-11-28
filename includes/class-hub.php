@@ -1031,25 +1031,45 @@ class Hub {
 	 * Whether the hub offers to update bck-mcp on a site, to the newest signed release on
 	 * GitHub. A site installs only versions that already run on the hub, so the hub comes first.
 	 *
+	 * Every row shows the button; without a newer version it is greyed and says why.
+	 *
 	 * @param array $site Site.
-	 * @return array|null version, can, why (when it cannot), hub_first (possible once the hub
-	 *                    runs the version); null when the site runs the newest release or its
-	 *                    version is unknown.
+	 * @return array version (newest release, '' when unknown), newer (the release is newer than
+	 *               the site), can, why (when it cannot), title (heading for the reason),
+	 *               hub_first (possible once the hub runs the version).
 	 */
 	public static function update_offer( $site ) {
-		$info = Updater::info();
-		$new  = $info ? (string) $info['version'] : '';
-		$have = (string) $site['version'];
-		if ( '' === $new || '' === $have || ! version_compare( $new, $have, '>' ) ) {
-			return null;
-		}
+		$info  = Updater::info();
+		$new   = $info ? (string) $info['version'] : '';
+		$have  = (string) $site['version'];
 		$label = (string) $site['label'];
 		$offer = array(
 			'version'   => $new,
+			'newer'     => false,
 			'can'       => false,
 			'why'       => '',
+			'title'     => __( 'Updating is not possible right now', 'bck-mcp' ),
 			'hub_first' => false,
 		);
+		if ( '' === $new ) {
+			$offer['why'] = __( 'GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown.', 'bck-mcp' );
+			return $offer;
+		}
+		if ( '' === $have ) {
+			/* translators: %s: site address, e.g. my-site.com */
+			$offer['why'] = sprintf( __( 'Which version of bck-mcp runs on %s is not known yet; the site has not answered so far.', 'bck-mcp' ), $label );
+			return $offer;
+		}
+		if ( ! version_compare( $new, $have, '>' ) ) {
+			$offer['title'] = __( 'No newer version', 'bck-mcp' );
+			$offer['why']   = version_compare( $new, $have, '=' )
+				/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+				? sprintf( __( '%1$s runs bck-mcp %2$s, the newest published version. There is nothing to update.', 'bck-mcp' ), $label, $have )
+				/* translators: 1: site address, e.g. my-site.com, 2: version there, 3: newest version on GitHub */
+				: sprintf( __( '%1$s runs bck-mcp %2$s. That is newer than %3$s, the newest version published on GitHub. There is nothing to update; versions that are not published yet are installed by hand.', 'bck-mcp' ), $label, $have, $new );
+			return $offer;
+		}
+		$offer['newer'] = true;
 		if ( self::SELF === $site['id'] ) {
 			$offer['can'] = true;
 			return $offer;
@@ -1089,7 +1109,10 @@ class Hub {
 		}
 		$own   = self::SELF === $id;
 		$offer = self::update_offer( $site );
-		if ( ! $offer ) {
+		if ( ! $offer['newer'] ) {
+			if ( '' === $offer['version'] || '' === (string) $site['version'] ) {
+				throw new \RuntimeException( $offer['why'] );
+			}
 			/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
 			$message = sprintf( __( '%1$s already runs bck-mcp %2$s.', 'bck-mcp' ), $site['label'], $site['version'] );
 			return array(

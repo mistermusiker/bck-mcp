@@ -443,7 +443,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 @keyframes bckHubPulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 .bck-hub-row.is-asking .bck-hub-say { opacity: .55; }
 .bck-hub-row.is-asking .bck-hub-say::after { content: attr(data-asking-label); color: var(--bck-ink-soft); }
-.bck-hub-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.bck-hub-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .bck-wrap .bck-hub-buttons .button { display: inline-flex; align-items: center; gap: 4px; }
 .bck-wrap .bck-hub-start.is-blocked, .bck-wrap .bck-hub-update.is-blocked { opacity: .5; border-style: dashed; cursor: help; }
 /* Newest version on GitHub, right below the lead of the section Sites. */

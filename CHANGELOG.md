@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.16 - 2026-11-28
+
+- Hub page "All sites": every row, the hub included, always has the button to update bck-mcp. With a newer published version it reads "Update to 0.9.x"; otherwise it reads "Update", is greyed and says on a click why there is nothing to update.
+
 ## 0.9.15 - 2026-11-28
 
 - Hub page "All sites": below the first sentence of the section Sites, the newest version of bck-mcp published on GitHub with its date, and how many sites run an older one (their rows have the button "Update to ..."). "Ask GitHub again" checks at once instead of using the answer of up to six hours ago.

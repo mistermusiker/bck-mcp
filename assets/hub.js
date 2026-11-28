@@ -744,7 +744,7 @@
 			b = t.closest('[data-hub-update]');
 			if (b) {
 				if (b.getAttribute('aria-disabled') === 'true') {
-					window.bckAlert({ title: __('Updating is not possible right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
+					window.bckAlert({ title: b.getAttribute('data-title') || __('Updating is not possible right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
 				} else {
 					updateDialog([updateItem(b)]);
 				}

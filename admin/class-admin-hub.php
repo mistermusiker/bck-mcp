@@ -221,15 +221,14 @@ class Admin_Hub {
 		$start  = '<button type="button" class="button bck-hub-start' . ( $ev['can_start'] ? '' : ' is-blocked' ) . '" data-hub-start="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '" data-left="' . (int) $ev['left'] . '"'
 			. ( 'first' === $ev['code'] ? ' data-first="1"' : '' )
 			. ( $ev['can_start'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $ev['why'] ) . '" title="' . esc_attr( $ev['why'] ) . '"' ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>';
-		$update = '';
-		if ( $ev['update'] ) {
-			$u      = $ev['update'];
-			$update = '<button type="button" class="button bck-hub-update' . ( $u['can'] ? '' : ' is-blocked' ) . '" data-hub-update="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '"'
-				. ' data-from="' . esc_attr( $site['version'] ) . '" data-version="' . esc_attr( $u['version'] ) . '"' . ( $u['hub_first'] ? ' data-hub-first-update="1"' : '' )
-				. ( $u['can'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $u['why'] ) . '" title="' . esc_attr( $u['why'] ) . '"' ) . '>'
-				/* translators: %s: version, e.g. 0.9.14 */
-				. esc_html( sprintf( __( 'Update to %s', 'bck-mcp' ), $u['version'] ) ) . '</button>';
-		}
+		// Always there, so it is clear that bck-mcp can be updated from here; greyed when there is
+		// no newer version or it is not possible, with the reason on a click.
+		$u      = $ev['update'];
+		$update = '<button type="button" class="button bck-hub-update' . ( $u['can'] ? '' : ' is-blocked' ) . '" data-hub-update="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '"'
+			. ' data-from="' . esc_attr( $site['version'] ) . '" data-version="' . esc_attr( $u['version'] ) . '"' . ( $u['newer'] && $u['hub_first'] ? ' data-hub-first-update="1"' : '' )
+			. ( $u['can'] ? '' : ' aria-disabled="true" data-title="' . esc_attr( $u['title'] ) . '" data-why="' . esc_attr( $u['why'] ) . '" title="' . esc_attr( $u['why'] ) . '"' ) . '>'
+			/* translators: %s: version, e.g. 0.9.14 */
+			. esc_html( $u['newer'] ? sprintf( __( 'Update to %s', 'bck-mcp' ), $u['version'] ) : _x( 'Update', 'button: update bck-mcp on a site', 'bck-mcp' ) ) . '</button>';
 		$toggle = '<button type="button" class="button bck-hub-toggle" data-hub-toggle aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="bck-hub-d-' . esc_attr( $id ) . '">' . esc_html__( 'Details', 'bck-mcp' ) . '<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
 		return '<tr class="bck-hub-row" data-site="' . esc_attr( $id ) . '" data-level="' . esc_attr( $ev['level'] ) . '" data-running="' . ( '' !== $ev['running'] ? '1' : '0' ) . '">'
 			. '<th scope="row"><span class="bck-hub-name">' . esc_html( $site['label'] ) . '</span>' . ( '' !== $sub ? '<span class="bck-sub">' . esc_html( $sub ) . '</span>' : '' ) . '</th>'
@@ -331,13 +330,13 @@ class Admin_Hub {
 		$n       = 0;
 		foreach ( $all as $x ) {
 			$u = $x['ev']['update'];
-			if ( $u && $u['can'] && Hub::SELF === (string) $x['site']['id'] ) {
+			if ( $u['newer'] && $u['can'] && Hub::SELF === (string) $x['site']['id'] ) {
 				$own = true;
 			}
 		}
 		foreach ( $all as $x ) {
 			$u = $x['ev']['update'];
-			if ( $u && ( $u['can'] || ( $own && $u['hub_first'] ) ) ) {
+			if ( $u['newer'] && ( $u['can'] || ( $own && $u['hub_first'] ) ) ) {
 				$version = $u['version'];
 				++$n;
 			}
@@ -365,7 +364,7 @@ class Admin_Hub {
 		}
 		$n = 0;
 		foreach ( $all as $x ) {
-			$n += $x['ev']['update'] ? 1 : 0;
+			$n += $x['ev']['update']['newer'] ? 1 : 0;
 		}
 		$date = '';
 		if ( ! empty( $info['released'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $info['released'] ) ) {
