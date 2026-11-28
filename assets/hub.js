@@ -1,7 +1,7 @@
 /**
- * bck-mcp - hub: page "All sites" (ask again, details, back up now, add and remove sites, the
- * mails of the hub, switching it off) and section "Hub" in the settings (switch on, connect,
- * rights, disconnect, accept a key).
+ * bck-mcp - hub: page "All sites" (ask again, details, back up now, update bck-mcp, add and
+ * remove sites, the mails of the hub, switching it off) and section "Hub" in the settings
+ * (switch on, connect, rights, disconnect, accept a key).
  *
  * @package BCK_MCP
  */
@@ -56,14 +56,16 @@
 		}
 	}
 
-	/* The three rights the hub can have on a site, as checkboxes. */
-	function rightsHtml(startId, startOn, scheduleOn) {
+	/* What the hub can do on a site, as checkboxes: viewing always, the rest as allowed. */
+	function rightsHtml(startId, startOn, scheduleOn, updateOn) {
 		return '<label class="bck-dialog-check bck-hub-check"><input type="checkbox" checked disabled> ' + esc(__('see whether the backups run (times, sizes, error messages)', 'bck-mcp')) + '</label>' +
 			'<label class="bck-dialog-check bck-hub-check"><input type="checkbox" id="' + startId + '"' + (startOn ? ' checked' : '') + '> ' + esc(__('start a backup, at most three a day', 'bck-mcp')) + '</label>' +
-			'<label class="bck-dialog-check bck-hub-check"><input type="checkbox" id="bck-hub-allow-schedule"' + (scheduleOn ? ' checked' : '') + '> ' + esc(__('turn the schedule on and change its time, never turn it off', 'bck-mcp')) + '</label>';
+			'<label class="bck-dialog-check bck-hub-check"><input type="checkbox" id="bck-hub-allow-schedule"' + (scheduleOn ? ' checked' : '') + '> ' + esc(__('turn the schedule on and change its time, never turn it off', 'bck-mcp')) + '</label>' +
+			'<label class="bck-dialog-check bck-hub-check"><input type="checkbox" id="bck-hub-allow-update"' + (updateOn ? ' checked' : '') + '> ' + esc(__('update bck-mcp, only to signed versions from GitHub that already run on the hub', 'bck-mcp')) + '</label>';
 	}
 
-	var NEVER = __('Never: delete backups, turn the schedule off, restore the site, change other settings, install software, see your key line or content.', 'bck-mcp');
+	var NEVER = __('Never: delete backups, turn the schedule off, restore the site, change other settings, install other software, see your key line or content.', 'bck-mcp');
+	var SELF = 'self'; // Id of the hub itself in the list of sites.
 
 	/* ---------------------------------------------------------------- */
 	/* Page "All sites"                                                  */
@@ -337,6 +339,159 @@
 		});
 	}
 
+	/* One entry for updateDialog() from an update button of a row. */
+	function updateItem(b) {
+		return {
+			id: b.getAttribute('data-hub-update'),
+			label: b.getAttribute('data-label'),
+			from: b.getAttribute('data-from'),
+			version: b.getAttribute('data-version')
+		};
+	}
+
+	/*
+	 * Every site that can be updated now, the hub first. A site that waits only for the hub is
+	 * included when the hub itself is updated in the same go.
+	 */
+	function updateAll() {
+		var buttons = Array.prototype.slice.call(document.querySelectorAll('tr.bck-hub-row [data-hub-update]'));
+		var own = buttons.some(function (b) {
+			return b.getAttribute('data-hub-update') === SELF && b.getAttribute('aria-disabled') !== 'true';
+		});
+		var items = buttons.filter(function (b) {
+			return b.getAttribute('aria-disabled') !== 'true' || (own && b.getAttribute('data-hub-first-update') === '1');
+		}).map(updateItem);
+		items.sort(function (a, b) {
+			return (a.id === SELF ? 0 : 1) - (b.id === SELF ? 0 : 1);
+		});
+		return items;
+	}
+
+	/*
+	 * Update bck-mcp on one or more sites, one after the other. Each site fetches the signed
+	 * release from GitHub itself; the dialog shows what each one answered. Afterwards the page
+	 * reloads, so the rows and the button on top show the new state.
+	 */
+	function updateDialog(items) {
+		if (!items.length) {
+			return;
+		}
+		var version = items[0].version;
+		var many = items.length > 1;
+		var withHub = items.some(function (it) { return it.id === SELF; });
+		var running = false;
+		var finished = false;
+		var changed = false;
+		var stopped = false;
+		var list = '<ul class="bck-hub-update-list">' + items.map(function (it) {
+			/* translators: 1: version now, e.g. 0.9.13, 2: new version, e.g. 0.9.14 */
+			return '<li data-update-item="' + esc(it.id) + '"><strong>' + esc(it.label) + '</strong> <span class="bck-hub-update-state">' + esc(sprintf(__('from %1$s to %2$s', 'bck-mcp'), it.from, it.version)) + '</span></li>';
+		}).join('') + '</ul>';
+		var d = window.bckDialog({
+			/* translators: %d: number of sites; %s: site address, e.g. my-site.com */
+			title: many ? sprintf(_n('Update bck-mcp on %d site', 'Update bck-mcp on %d sites', items.length, 'bck-mcp'), items.length) : sprintf(__('Update bck-mcp on %s', 'bck-mcp'), items[0].label),
+			html:
+				'<p>' + esc(many
+					/* translators: %s: version, e.g. 0.9.14 */
+					? sprintf(__('Each site fetches bck-mcp %s from GitHub itself, checks the signature and installs it. That usually takes less than a minute per site.', 'bck-mcp'), version)
+					/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+					: sprintf(__('%1$s fetches bck-mcp %2$s from GitHub itself, checks the signature and installs it. That usually takes less than a minute.', 'bck-mcp'), items[0].label, version)) + '</p>' +
+				list +
+				(withHub && many ? '<p class="bck-dialog-meta">' + esc(__('The hub comes first, because a site installs only versions that already run on the hub.', 'bck-mcp')) + '</p>' : '') +
+				'<p class="bck-dialog-meta">' + esc(__('If a backup or check is running on a site, the site installs the update as soon as it is finished.', 'bck-mcp')) + '</p>' +
+				'<p class="bck-dialog-meta">' + esc(__('Please leave this page open until every site has answered.', 'bck-mcp')) + '</p>' +
+				'<p class="bck-dialog-error"></p>',
+			sticky: true,
+			onClose: function () {
+				stopped = true;
+				if (changed) {
+					window.location.reload();
+				}
+			},
+			buttons: [
+				{ text: __('Cancel', 'bck-mcp'), kind: 'secondary' },
+				{
+					/* translators: %d: number of sites; %s: version, e.g. 0.9.14 */
+					text: many ? sprintf(_n('Update %d site', 'Update %d sites', items.length, 'bck-mcp'), items.length) : sprintf(__('Update to %s', 'bck-mcp'), version),
+					kind: 'primary',
+					onClick: function (dd, b) {
+						if (finished) {
+							dd.cancel(); // Runs onClose, which reloads the page after a change.
+							return;
+						}
+						if (running) {
+							return;
+						}
+						running = true;
+						b.disabled = true;
+						b.textContent = __('Updating …', 'bck-mcp');
+						dd.button(0).hidden = true;
+						var ok = 0;
+						var step = function (i) {
+							if (stopped) {
+								return;
+							}
+							if (i >= items.length) {
+								finished = true;
+								b.disabled = false;
+								b.textContent = __('Close', 'bck-mcp');
+								/* translators: 1: number of sites that answered well, 2: number of sites */
+								setError(dd, ok < items.length ? sprintf(__('%1$s of %2$s sites done. The lines above say what went wrong.', 'bck-mcp'), ok, items.length) : '');
+								b.focus();
+								return;
+							}
+							var it = items[i];
+							var li = dd.body.querySelector('[data-update-item="' + it.id + '"]');
+							var state = li ? li.querySelector('.bck-hub-update-state') : null;
+							if (state) {
+								state.textContent = __('updating …', 'bck-mcp');
+							}
+							post('update', { id: it.id, open: isOpen(it.id) ? '1' : '0' })
+								.then(function (r) {
+									ok++;
+									if (r.status !== 'current') {
+										changed = true;
+									}
+									if (state) {
+										if (r.status === 'waiting') {
+											/* translators: %s: version, e.g. 0.9.14 */
+											state.textContent = sprintf(__('waits until the running backup or check is finished, then installs %s', 'bck-mcp'), r.version);
+										} else if (r.status === 'current') {
+											/* translators: %s: version, e.g. 0.9.14 */
+											state.textContent = sprintf(__('already runs %s', 'bck-mcp'), r.version);
+										} else {
+											/* translators: %s: version, e.g. 0.9.14 */
+											state.textContent = sprintf(__('now runs %s', 'bck-mcp'), r.version);
+										}
+									}
+									if (li) {
+										li.classList.add(r.status === 'waiting' ? 'is-wait' : 'is-ok');
+									}
+									if (!r.reload && r.html) {
+										replaceRow(it.id, r.html);
+									}
+								})
+								.catch(function (e) {
+									if (state) {
+										/* translators: %s: error message */
+										state.textContent = sprintf(__('did not work: %s', 'bck-mcp'), e.message);
+									}
+									if (li) {
+										li.classList.add('is-bad');
+									}
+								})
+								.then(function () {
+									step(i + 1);
+								});
+						};
+						step(0);
+					}
+				}
+			]
+		});
+		return d;
+	}
+
 	function removeSite(btn) {
 		var id = btn.getAttribute('data-hub-remove');
 		var label = btn.getAttribute('data-label');
@@ -586,6 +741,20 @@
 				}
 				return;
 			}
+			b = t.closest('[data-hub-update]');
+			if (b) {
+				if (b.getAttribute('aria-disabled') === 'true') {
+					window.bckAlert({ title: __('Updating is not possible right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
+				} else {
+					updateDialog([updateItem(b)]);
+				}
+				return;
+			}
+			b = t.closest('#bck-hub-update-all');
+			if (b) {
+				updateDialog(updateAll());
+				return;
+			}
 			b = t.closest('[data-hub-first]');
 			if (b) {
 				// "Make the first backup now" in the sentence on top: the same as "Back up now" in the row.
@@ -745,10 +914,11 @@
 		rights.addEventListener('click', function () {
 			var on = rights.getAttribute('data-start') === '1';
 			var schedule = rights.getAttribute('data-schedule') === '1';
+			var upd = rights.getAttribute('data-update') === '1';
 			window.bckDialog({
 				title: __('What the hub may do here', 'bck-mcp'),
 				html:
-					rightsHtml('bck-hub-allow', on, schedule) +
+					rightsHtml('bck-hub-allow', on, schedule, upd) +
 					'<p class="bck-dialog-meta">' + esc(NEVER) + '</p>' +
 					'<p class="bck-dialog-error"></p>',
 				buttons: [
@@ -760,7 +930,8 @@
 							b.disabled = true;
 							post('rights', {
 								start: d.body.querySelector('#bck-hub-allow').checked ? '1' : '0',
-								schedule: d.body.querySelector('#bck-hub-allow-schedule').checked ? '1' : '0'
+								schedule: d.body.querySelector('#bck-hub-allow-schedule').checked ? '1' : '0',
+								update: d.body.querySelector('#bck-hub-allow-update').checked ? '1' : '0'
 							})
 								.then(function () { window.location.reload(); })
 								.catch(function (e) { b.disabled = false; setError(d, e.message); });
@@ -866,7 +1037,7 @@
 						/* translators: 1: address of the hub, 2: address of this site */
 						'<p>' + sprintf(esc(__('The hub %1$s wants to add %2$s to its overview. There you can then see at a glance whether the backups of this site are running.', 'bck-mcp')), '<strong>' + esc(info.hub_label) + '</strong>', esc(info.site)) + '</p>' +
 						'<p class="bck-hub-dlabel">' + esc(__('The hub may', 'bck-mcp')) + '</p>' +
-						rightsHtml('bck-hub-allow-start', true, true) +
+						rightsHtml('bck-hub-allow-start', true, true, true) +
 						'<p class="bck-dialog-meta bck-hub-gap">' + esc(NEVER) + '</p>' +
 						'<div class="bck-hub-keybox">' + key + '</div>' +
 						schedule +
@@ -898,6 +1069,7 @@
 									code: code,
 									start: dd.body.querySelector('#bck-hub-allow-start').checked ? '1' : '0',
 									schedule: dd.body.querySelector('#bck-hub-allow-schedule').checked ? '1' : '0',
+									update: dd.body.querySelector('#bck-hub-allow-update').checked ? '1' : '0',
 									time: scheduleOn && scheduleOn.checked && scheduleAt ? scheduleAt.value : ''
 								})
 									.then(function (r) {

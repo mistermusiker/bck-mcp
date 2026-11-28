@@ -4,15 +4,17 @@
  *
  * A hub is another bck-mcp installation that shows the backups of several sites on one page.
  * This site can belong to one hub at a time; the hub may look and, if allowed here, start a
- * backup or switch the schedule on and set its time. It can never delete, restore, change other
- * settings, install software or see the key line.
+ * backup, switch the schedule on and set its time, or update bck-mcp to the newest signed release
+ * from GitHub. It can never delete, restore, change other settings, install other software or
+ * see the key line.
  *
  * - GET /bck-mcp/v1/hub/hello (public): tells a hub that bck-mcp runs here, its version, whether
  *   Google Drive is connected and where the settings page is. Nothing secret.
  * - POST /bck-mcp/v1/hub (signed): requests of the linked hub. Actions: status, start,
- *   set_schedule, forget. Every request carries the protocol version, time, a one-time nonce and
- *   an HMAC-SHA256 over the body with the secret this site created when it was linked. Another
- *   protocol version, older than 5 minutes or seen before: refused. At most three starts a day.
+ *   set_schedule, update (since UPDATE_SINCE), forget. Every request carries the protocol
+ *   version, time, a one-time nonce and an HMAC-SHA256 over the body with the secret this site
+ *   created when it was linked. Another protocol version, older than 5 minutes or seen before:
+ *   refused. At most three starts a day.
  * - Linking happens on the settings page after the user confirms (Admin_Hub). The site creates
  *   the secret and hands it to the hub, which identified itself with a one-time code.
  * - Shared key: the hub passes its public key; this site adopts it when linking. A later key
@@ -41,6 +43,7 @@ class Hub_Link {
 	const START_MAX = 3;
 	const MIN_PEER  = '0.7.0';
 	const PROTOCOL  = 2; // Version of the signed request envelope ("v").
+	const UPDATE_SINCE = '0.9.13'; // First version that understands the action "update".
 
 	/**
 	 * Hooks.
@@ -184,7 +187,8 @@ class Hub_Link {
 	 *
 	 * @return array|null hub_home, hub_label, hub_name, secret (encrypted), start (may start
 	 *                    backups), schedule (may switch the schedule on and set its time, never
-	 *                    off), since, seen (last request), starts (times), offer (new key of the hub),
+	 *                    off), update (may update bck-mcp; 0 for links made before 0.9.13), since,
+	 *                    seen (last request), starts (times), offer (new key of the hub),
 	 *                    hub_version (bck-mcp on the hub, as of its last request).
 	 */
 	public static function get() {
@@ -200,6 +204,7 @@ class Hub_Link {
 				'secret'      => '',
 				'start'       => 1,
 				'schedule'    => 1,
+				'update'      => 0,
 				'since'       => 0,
 				'seen'        => 0,
 				'starts'      => array(),
@@ -256,15 +261,17 @@ class Hub_Link {
 	 *
 	 * @param bool $start    Start backups.
 	 * @param bool $schedule Switch the schedule on and set its time.
+	 * @param bool $update   Update bck-mcp to the newest signed release.
 	 * @throws \RuntimeException Without a link.
 	 */
-	public static function set_rights( $start, $schedule ) {
+	public static function set_rights( $start, $schedule, $update = false ) {
 		$l = self::get();
 		if ( ! $l ) {
 			throw new \RuntimeException( __( 'This site is not connected to a hub.', 'bck-mcp' ) );
 		}
 		$l['start']    = $start ? 1 : 0;
 		$l['schedule'] = $schedule ? 1 : 0;
+		$l['update']   = $update ? 1 : 0;
 		self::put( $l );
 	}
 
@@ -392,6 +399,11 @@ class Hub_Link {
 					return array(
 						'ok'     => true,
 						'result' => self::schedule_from_hub( isset( $args['time'] ) ? (string) $args['time'] : '' ),
+					);
+				case 'update':
+					return array(
+						'ok'     => true,
+						'result' => self::update_from_hub( isset( $args['version'] ) ? (string) $args['version'] : '' ),
 					);
 				case 'forget':
 					update_option(
@@ -586,9 +598,11 @@ class Hub_Link {
 			'rights'          => array(
 				'start'    => $link ? (bool) $link['start'] : true,
 				'schedule' => $link ? (bool) $link['schedule'] : true,
+				'update'   => $link ? (bool) $link['update'] : true,
 				'today'    => self::starts_today(),
 				'max'      => self::START_MAX,
 			),
+			'updates'         => Updater::state(),
 			'offer'           => $link && is_array( $link['offer'] ) ? (string) $link['offer']['fp'] : '',
 		);
 	}
@@ -682,6 +696,29 @@ class Hub_Link {
 			'time'          => $time,
 			'previous_time' => $previous,
 		);
+	}
+
+	/**
+	 * The hub orders an update of bck-mcp. Only with the right "update", only the newest signed
+	 * release from GitHub and only a version that already runs on the hub (as it said in this
+	 * request). While a job runs, the update waits until it is done (Updater::order()).
+	 *
+	 * @param string $version Version the hub asks for.
+	 * @return array status (done | waiting | current), version, from.
+	 * @throws \RuntimeException Without the right, for a version newer than the hub, or when the
+	 *                           update failed.
+	 */
+	public static function update_from_hub( $version ) {
+		$link = self::get();
+		if ( ! $link || empty( $link['update'] ) ) {
+			throw new \RuntimeException( __( 'This site does not allow the hub to update bck-mcp. You can allow it on the site under bck-mcp, Settings, Hub, Change rights.', 'bck-mcp' ) );
+		}
+		$hub = (string) $link['hub_version'];
+		if ( '' === $hub || version_compare( (string) $version, $hub, '>' ) ) {
+			/* translators: 1: version on the hub, e.g. 0.9.13, 2: version asked for */
+			throw new \RuntimeException( sprintf( __( 'The hub runs bck-mcp %1$s. This site installs only versions that already run on the hub, not %2$s.', 'bck-mcp' ), '' !== $hub ? $hub : '?', (string) $version ) );
+		}
+		return Updater::order( $version, (string) $link['hub_label'] );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -810,10 +847,11 @@ class Hub_Link {
 	 * @param bool   $start    The hub may start backups.
 	 * @param bool   $schedule The hub may switch the schedule on and set its time.
 	 * @param string $time     Switch the schedule on at this time (HH:MM) if it is off; '' to leave it.
+	 * @param bool   $update   The hub may update bck-mcp.
 	 * @return array hub_label, key_changed, fp, schedule_note (text when the schedule was switched on).
 	 * @throws \RuntimeException On failure.
 	 */
-	public static function pair_confirm( $hub, $code, $start, $schedule = false, $time = '' ) {
+	public static function pair_confirm( $hub, $code, $start, $schedule = false, $time = '', $update = false ) {
 		if ( '' !== $time && ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time ) ) {
 			throw new \RuntimeException( __( 'Please enter the time as HH:MM, for example 02:00.', 'bck-mcp' ) );
 		}
@@ -836,6 +874,7 @@ class Hub_Link {
 				'secret'      => $secret,
 				'start'       => $start ? 1 : 0,
 				'schedule'    => $schedule ? 1 : 0,
+				'update'      => $update ? 1 : 0,
 				'endpoint'    => rest_url( self::NS . '/hub' ),
 				'label'       => self::label(),
 				'name'        => self::site_name(),
@@ -859,6 +898,7 @@ class Hub_Link {
 				'secret'      => Secrets::encrypt( $secret ),
 				'start'       => $start ? 1 : 0,
 				'schedule'    => $schedule ? 1 : 0,
+				'update'      => $update ? 1 : 0,
 				'since'       => time(),
 				'seen'        => 0,
 				'starts'      => array(),

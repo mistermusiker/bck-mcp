@@ -445,7 +445,15 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-hub-row.is-asking .bck-hub-say::after { content: attr(data-asking-label); color: var(--bck-ink-soft); }
 .bck-hub-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .bck-wrap .bck-hub-buttons .button { display: inline-flex; align-items: center; gap: 4px; }
-.bck-wrap .bck-hub-start.is-blocked { opacity: .5; border-style: dashed; cursor: help; }
+.bck-wrap .bck-hub-start.is-blocked, .bck-wrap .bck-hub-update.is-blocked { opacity: .5; border-style: dashed; cursor: help; }
+/* Dialog "Update bck-mcp": one line per site with what it answered. */
+.bck-dialog-html ul.bck-hub-update-list { margin: 12px 0; padding: 0; list-style: none; }
+.bck-dialog-html ul.bck-hub-update-list li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--bck-hairline); }
+.bck-dialog-html ul.bck-hub-update-list li:last-child { border-bottom: 0; }
+.bck-hub-update-list .bck-hub-update-state { color: var(--bck-ink-soft); }
+.bck-hub-update-list li.is-ok .bck-hub-update-state { color: var(--bck-green); }
+.bck-hub-update-list li.is-wait .bck-hub-update-state { color: var(--bck-amber-ink); }
+.bck-hub-update-list li.is-bad .bck-hub-update-state { color: var(--bck-red); }
 .bck-hub-toggle .dashicons { transition: transform .15s; }
 .bck-hub-toggle[aria-expanded="true"] .dashicons { transform: rotate(180deg); }
 .bck-table tr.bck-hub-detail > td, .bck-table tbody tr.bck-hub-detail:hover > td { background: var(--bck-sunken); }

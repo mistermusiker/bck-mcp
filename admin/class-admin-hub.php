@@ -43,7 +43,7 @@ class Admin_Hub {
 	 * AJAX hooks.
 	 */
 	public static function init() {
-		$actions = array( 'refresh', 'summary', 'start', 'schedule', 'add', 'pair_status', 'pair_cancel', 'remove', 'enable', 'disable', 'mail', 'pair_info', 'pair_confirm', 'unlink', 'rights', 'adopt' );
+		$actions = array( 'refresh', 'summary', 'start', 'schedule', 'add', 'pair_status', 'pair_cancel', 'remove', 'enable', 'disable', 'mail', 'pair_info', 'pair_confirm', 'unlink', 'rights', 'adopt', 'update' );
 		foreach ( $actions as $a ) {
 			add_action( 'wp_ajax_bck_mcp_hub_' . $a, array( __CLASS__, 'ajax_' . $a ) );
 		}
@@ -209,7 +209,8 @@ class Admin_Hub {
 		}
 		// Version from the last answer of the site (the page asks every minute while it is open).
 		if ( '' !== (string) $site['version'] ) {
-			$state .= '<span class="bck-hub-info bck-hub-version"><span aria-hidden="true">ⓘ</span> bck-mcp v' . esc_html( $site['version'] ) . '</span>';
+			$auto   = Hub::auto_text( is_array( $site['status'] ) ? $site['status'] : null );
+			$state .= '<span class="bck-hub-info bck-hub-version"><span aria-hidden="true">ⓘ</span> bck-mcp v' . esc_html( $site['version'] ) . ( '' !== $auto ? ', ' . esc_html( $auto ) : '' ) . '</span>';
 		}
 		if ( $ev['newest'] ) {
 			$kind = 'full' === $ev['kind'] ? __( 'Full backup', 'bck-mcp' ) : ( 'daily' === $ev['kind'] ? __( 'Daily backup', 'bck-mcp' ) : '' );
@@ -220,12 +221,21 @@ class Admin_Hub {
 		$start  = '<button type="button" class="button bck-hub-start' . ( $ev['can_start'] ? '' : ' is-blocked' ) . '" data-hub-start="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '" data-left="' . (int) $ev['left'] . '"'
 			. ( 'first' === $ev['code'] ? ' data-first="1"' : '' )
 			. ( $ev['can_start'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $ev['why'] ) . '" title="' . esc_attr( $ev['why'] ) . '"' ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>';
+		$update = '';
+		if ( $ev['update'] ) {
+			$u      = $ev['update'];
+			$update = '<button type="button" class="button bck-hub-update' . ( $u['can'] ? '' : ' is-blocked' ) . '" data-hub-update="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '"'
+				. ' data-from="' . esc_attr( $site['version'] ) . '" data-version="' . esc_attr( $u['version'] ) . '"' . ( $u['hub_first'] ? ' data-hub-first-update="1"' : '' )
+				. ( $u['can'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $u['why'] ) . '" title="' . esc_attr( $u['why'] ) . '"' ) . '>'
+				/* translators: %s: version, e.g. 0.9.14 */
+				. esc_html( sprintf( __( 'Update to %s', 'bck-mcp' ), $u['version'] ) ) . '</button>';
+		}
 		$toggle = '<button type="button" class="button bck-hub-toggle" data-hub-toggle aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="bck-hub-d-' . esc_attr( $id ) . '">' . esc_html__( 'Details', 'bck-mcp' ) . '<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
 		return '<tr class="bck-hub-row" data-site="' . esc_attr( $id ) . '" data-level="' . esc_attr( $ev['level'] ) . '" data-running="' . ( '' !== $ev['running'] ? '1' : '0' ) . '">'
 			. '<th scope="row"><span class="bck-hub-name">' . esc_html( $site['label'] ) . '</span>' . ( '' !== $sub ? '<span class="bck-sub">' . esc_html( $sub ) . '</span>' : '' ) . '</th>'
 			. '<td class="bck-hub-state">' . $state . '</td>'
 			. '<td class="bck-nowrap bck-hub-last" data-label="' . esc_attr__( 'Last backup: ', 'bck-mcp' ) . '">' . $last . '</td>'
-			. '<td class="bck-row-actions"><div class="bck-hub-buttons">' . $start . $toggle . '</div></td></tr>'
+			. '<td class="bck-row-actions"><div class="bck-hub-buttons">' . $update . $start . $toggle . '</div></td></tr>'
 			. '<tr class="bck-hub-detail" id="bck-hub-d-' . esc_attr( $id ) . '" data-detail="' . esc_attr( $id ) . '"' . ( $open ? '' : ' hidden' ) . '><td colspan="4">' . self::detail_html( $site, $ev ) . '</td></tr>';
 	}
 
@@ -309,6 +319,38 @@ class Admin_Hub {
 	}
 
 	/**
+	 * Button above the sites that updates every site that can be updated, the hub first. Only
+	 * from two sites on; for one the button in its row is enough.
+	 *
+	 * @param array $all Sites with evaluation (Hub::all()).
+	 * @return string HTML, '' when fewer than two sites can be updated.
+	 */
+	private static function update_all_button( $all ) {
+		$own     = false;
+		$version = '';
+		$n       = 0;
+		foreach ( $all as $x ) {
+			$u = $x['ev']['update'];
+			if ( $u && $u['can'] && Hub::SELF === (string) $x['site']['id'] ) {
+				$own = true;
+			}
+		}
+		foreach ( $all as $x ) {
+			$u = $x['ev']['update'];
+			if ( $u && ( $u['can'] || ( $own && $u['hub_first'] ) ) ) {
+				$version = $u['version'];
+				++$n;
+			}
+		}
+		if ( $n < 2 ) {
+			return '';
+		}
+		/* translators: 1: number of sites, 2: version, e.g. 0.9.14 */
+		$text = sprintf( _n( 'Update %1$s site to %2$s', 'Update %1$s sites to %2$s', $n, 'bck-mcp' ), number_format_i18n( $n ), $version );
+		return '<button type="button" class="button" id="bck-hub-update-all">' . esc_html( $text ) . '</button>';
+	}
+
+	/**
 	 * The page.
 	 */
 	public static function render() {
@@ -348,7 +390,7 @@ class Admin_Hub {
 		}
 		echo '<div id="bck-hub-summary">' . self::summary_html( $all ) . '</div>';
 		$suggest = Hub::suggest_time();
-		echo Ui::open( 'bck-hub-sites', __( 'Sites', 'bck-mcp' ), '<button type="button" class="button button-primary" id="bck-hub-add" data-suggest="' . esc_attr( $suggest ) . '"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add site', 'bck-mcp' ) . '</button>' );
+		echo Ui::open( 'bck-hub-sites', __( 'Sites', 'bck-mcp' ), self::update_all_button( $all ) . '<button type="button" class="button button-primary" id="bck-hub-add" data-suggest="' . esc_attr( $suggest ) . '"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add site', 'bck-mcp' ) . '</button>' );
 		echo Ui::lead( __( 'Every site backs itself up every night. Here you see whether that worked, and you can start a backup when needed. A click on “Details” shows what is going on and what to do.', 'bck-mcp' ) );
 		echo Ui::table( '<thead><tr><th>' . esc_html__( 'Site', 'bck-mcp' ) . '</th><th>' . esc_html_x( 'State', 'column of the hub table', 'bck-mcp' ) . '</th><th>' . esc_html__( 'Last backup', 'bck-mcp' ) . '</th><th><span class="screen-reader-text">' . esc_html__( 'Actions', 'bck-mcp' ) . '</span></th></tr></thead><tbody>' . $rows . '</tbody>', 'bck-hub-table' );
 		if ( count( $all ) < 2 ) {
@@ -406,8 +448,9 @@ class Admin_Hub {
 					'<strong>' . esc_html( $link['offer']['fp'] ) . '</strong>'
 				) . ' <a href="#bck-key-card">' . esc_html__( 'Go to key', 'bck-mcp' ) . '</a></p>';
 			}
-			$html   .= '<span class="bck-sub">' . esc_html__( 'The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install software or see your key line.', 'bck-mcp' ) . '</span>';
-			$actions = '<button type="button" class="button" id="bck-hub-rights" data-start="' . ( $link['start'] ? '1' : '0' ) . '" data-schedule="' . ( $link['schedule'] ? '1' : '0' ) . '">' . esc_html__( 'Change rights', 'bck-mcp' ) . '</button>'
+			$html   .= self::update_note();
+			$html   .= '<span class="bck-sub">' . esc_html__( 'The hub can never delete backups here, turn the schedule off, restore the site, change other settings, install other software or see your key line.', 'bck-mcp' ) . '</span>';
+			$actions = '<button type="button" class="button" id="bck-hub-rights" data-start="' . ( $link['start'] ? '1' : '0' ) . '" data-schedule="' . ( $link['schedule'] ? '1' : '0' ) . '" data-update="' . ( $link['update'] ? '1' : '0' ) . '">' . esc_html__( 'Change rights', 'bck-mcp' ) . '</button>'
 				. '<button type="button" class="button" id="bck-hub-unlink" data-label="' . esc_attr( $link['hub_label'] ) . '">' . esc_html_x( 'Disconnect', 'hub link', 'bck-mcp' ) . '</button>';
 		} else {
 			$key   = Keys::active();
@@ -473,18 +516,48 @@ class Admin_Hub {
 	 * @return string
 	 */
 	public static function rights_text( $link ) {
-		if ( $link['start'] && $link['schedule'] ) {
-			/* translators: %s: maximum number of backups a day, e.g. 3 */
-			return sprintf( __( 'The hub may view, start backups (at most %s a day) and turn the schedule on and change its time.', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
-		}
+		$may = array();
 		if ( $link['start'] ) {
 			/* translators: %s: maximum number of backups a day, e.g. 3 */
-			return sprintf( __( 'The hub may view and start backups (at most %s a day).', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
+			$may[] = sprintf( __( 'start backups (at most %s a day)', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
 		}
 		if ( $link['schedule'] ) {
-			return __( 'The hub may view and turn the schedule on and change its time.', 'bck-mcp' );
+			$may[] = __( 'turn the schedule on and change its time', 'bck-mcp' );
 		}
-		return __( 'The hub may only view.', 'bck-mcp' );
+		if ( ! empty( $link['update'] ) ) {
+			$may[] = __( 'update bck-mcp', 'bck-mcp' );
+		}
+		if ( ! $may ) {
+			return __( 'The hub may only view.', 'bck-mcp' );
+		}
+		array_unshift( $may, __( 'view', 'bck-mcp' ) );
+		/* translators: %s: list of rights, e.g. view, start backups and update bck-mcp */
+		return sprintf( __( 'The hub may %s.', 'bck-mcp' ), wp_sprintf( '%l', $may ) );
+	}
+
+	/**
+	 * The last update the hub ordered on this site, as a line for the row "Hub" in the settings.
+	 * Shown for 30 days.
+	 *
+	 * @return string HTML, '' without one.
+	 */
+	private static function update_note() {
+		$r = Updater::result();
+		if ( ! $r || time() - $r['time'] > 30 * DAY_IN_SECONDS ) {
+			return '';
+		}
+		$when = Hub::when( $r['time'] );
+		if ( 'waiting' === $r['status'] ) {
+			/* translators: %s: version, e.g. 0.9.14 */
+			$text = sprintf( __( 'The hub ordered the update to bck-mcp %s. It is installed as soon as the running backup or check is finished.', 'bck-mcp' ), $r['version'] );
+		} elseif ( 'failed' === $r['status'] ) {
+			/* translators: 1: version, e.g. 0.9.14, 2: day and time, 3: reason */
+			$text = sprintf( __( 'The update to bck-mcp %1$s ordered by the hub did not work %2$s: %3$s', 'bck-mcp' ), $r['version'], $when, $r['text'] );
+		} else {
+			/* translators: 1: old version, e.g. 0.9.13, 2: new version, 3: day and time */
+			$text = sprintf( __( 'The hub updated bck-mcp from %1$s to %2$s %3$s.', 'bck-mcp' ), '' !== $r['from'] ? $r['from'] : '?', $r['version'], $when );
+		}
+		return '<span class="bck-sub">' . esc_html( $text ) . '</span>';
 	}
 
 	/**
@@ -789,7 +862,7 @@ class Admin_Hub {
 	public static function ajax_pair_confirm() {
 		self::answer(
 			function () {
-				return Hub_Link::pair_confirm( self::post( 'hub' ), self::post( 'code' ), '1' === self::post( 'start' ), '1' === self::post( 'schedule' ), self::post( 'time' ) );
+				return Hub_Link::pair_confirm( self::post( 'hub' ), self::post( 'code' ), '1' === self::post( 'start' ), '1' === self::post( 'schedule' ), self::post( 'time' ), '1' === self::post( 'update' ) );
 			}
 		);
 	}
@@ -807,12 +880,37 @@ class Admin_Hub {
 	}
 
 	/**
+	 * Update bck-mcp on a site, or on the hub itself, to the newest signed release.
+	 */
+	public static function ajax_update() {
+		self::answer(
+			function () {
+				self::hub_only();
+				if ( ! current_user_can( 'update_plugins' ) ) {
+					throw new \RuntimeException( __( 'Your user may not update plugins on this site.', 'bck-mcp' ) );
+				}
+				$r   = Hub::update( self::post( 'id' ) );
+				$out = self::row_answer( $r['site'], '1' === self::post( 'open' ) );
+				return array_merge(
+					$out,
+					array(
+						'status'  => $r['status'],
+						'version' => $r['version'],
+						'message' => $r['message'],
+						'reload'  => (bool) $r['reload'],
+					)
+				);
+			}
+		);
+	}
+
+	/**
 	 * Change what the hub may do here.
 	 */
 	public static function ajax_rights() {
 		self::answer(
 			function () {
-				Hub_Link::set_rights( '1' === self::post( 'start' ), '1' === self::post( 'schedule' ) );
+				Hub_Link::set_rights( '1' === self::post( 'start' ), '1' === self::post( 'schedule' ), '1' === self::post( 'update' ) );
 				return array( 'ok' => true );
 			}
 		);

@@ -106,6 +106,7 @@ class Probes {
 			ignore_user_abort( true );
 			try {
 				Engine::watchdog( 'cron' );
+				Updater::run_wanted();
 				Schedule::tick();
 				Hub::tick();
 				Hub::wake();

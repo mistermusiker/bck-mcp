@@ -4,8 +4,11 @@
  * morning at 07:00 and sends a mail when a site falls silent.
  *
  * - Every site keeps backing up on its own. The hub asks for the status (signed requests,
- *   Hub_Link) and may start a backup or set the schedule where the site allowed it. It can never
- *   delete, restore, change other settings, install software or see the key line.
+ *   Hub_Link) and may start a backup, set the schedule or update bck-mcp where the site allowed
+ *   it. An update is only an order: the site fetches the newest signed release from GitHub and
+ *   checks it itself; the hub never sends a package, and a site installs only versions that run
+ *   on the hub. It can never delete, restore, change other settings, install other software or
+ *   see the key line.
  * - Watchman from outside: besides asking the site, the hub looks into Google Drive with its own
  *   connection (read only) whether the newest backup is there and every file has the size and
  *   MD5 the site reported. A site that crashed cannot report its own silence.
@@ -243,6 +246,7 @@ class Hub {
 			'secret'      => '',
 			'start'       => 0,
 			'schedule'    => 0,
+			'update'      => 0,
 			'since'       => 0,
 			'version'     => '',
 			'status'      => null,
@@ -308,6 +312,7 @@ class Hub {
 			$s['backups_url'] = admin_url( 'admin.php?page=' . Admin_Backup::SLUG );
 			$s['start']       = 1;
 			$s['schedule']    = 1;
+			$s['update']      = 1;
 			$s['version']     = VERSION;
 		}
 		return $s;
@@ -708,6 +713,7 @@ class Hub {
 				'secret'      => Secrets::encrypt( $secret ),
 				'start'       => ! empty( $p['start'] ) ? 1 : 0,
 				'schedule'    => ! empty( $p['schedule'] ) ? 1 : 0,
+				'update'      => ! empty( $p['update'] ) ? 1 : 0,
 				'since'       => time(),
 				'version'     => isset( $p['version'] ) ? sanitize_text_field( (string) $p['version'] ) : '',
 				'last_try'    => 0,
@@ -738,12 +744,13 @@ class Hub {
 	 * Signed request to a site.
 	 *
 	 * @param array  $site   Site.
-	 * @param string $action status | start | set_schedule | forget.
-	 * @param array  $args   Arguments.
+	 * @param string $action  status | start | set_schedule | update | forget.
+	 * @param array  $args    Arguments.
+	 * @param int    $timeout Seconds to wait for the answer.
 	 * @return array Answer.
 	 * @throws Hub_Error On failure.
 	 */
-	private static function call( $site, $action, $args = array() ) {
+	private static function call( $site, $action, $args = array(), $timeout = 20 ) {
 		$secret = Secrets::decrypt( (string) $site['secret'] );
 		if ( '' === $secret ) {
 			throw new Hub_Error( __( 'The stored access data for this site can no longer be read, for example after new keys in wp-config.php. Please remove the site and add it again.', 'bck-mcp' ), 'secret' );
@@ -763,7 +770,7 @@ class Hub {
 		$res        = wp_remote_post(
 			(string) $site['endpoint'],
 			array(
-				'timeout'     => 20,
+				'timeout'     => (int) $timeout,
 				'redirection' => 0,
 				'headers'     => array(
 					'Content-Type'    => 'application/json',
@@ -839,6 +846,7 @@ class Hub {
 				$site['name']     = isset( $w['name'] ) ? sanitize_text_field( (string) $w['name'] ) : $site['name'];
 				$site['start']    = ! empty( $status['rights']['start'] ) ? 1 : 0;
 				$site['schedule'] = ! empty( $status['rights']['schedule'] ) ? 1 : 0;
+				$site['update']   = ! empty( $status['rights']['update'] ) ? 1 : 0;
 			}
 		} catch ( Hub_Error $e ) {
 			$site['error']      = $e->getMessage();
@@ -1017,6 +1025,127 @@ class Hub {
 			return sprintf( __( '%s does not allow the hub to set the schedule. You can allow it on the site under bck-mcp, Settings, Hub, Change rights.', 'bck-mcp' ), $site['label'] );
 		}
 		return '';
+	}
+
+	/**
+	 * Whether the hub offers to update bck-mcp on a site, to the newest signed release on
+	 * GitHub. A site installs only versions that already run on the hub, so the hub comes first.
+	 *
+	 * @param array $site Site.
+	 * @return array|null version, can, why (when it cannot), hub_first (possible once the hub
+	 *                    runs the version); null when the site runs the newest release or its
+	 *                    version is unknown.
+	 */
+	public static function update_offer( $site ) {
+		$info = Updater::info();
+		$new  = $info ? (string) $info['version'] : '';
+		$have = (string) $site['version'];
+		if ( '' === $new || '' === $have || ! version_compare( $new, $have, '>' ) ) {
+			return null;
+		}
+		$label = (string) $site['label'];
+		$offer = array(
+			'version'   => $new,
+			'can'       => false,
+			'why'       => '',
+			'hub_first' => false,
+		);
+		if ( self::SELF === $site['id'] ) {
+			$offer['can'] = true;
+			return $offer;
+		}
+		if ( version_compare( $have, Hub_Link::UPDATE_SINCE, '<' ) ) {
+			/* translators: 1: site address, e.g. my-site.com, 2: version there, e.g. 0.9.12, 3: version, e.g. 0.9.13 */
+			$offer['why'] = sprintf( __( '%1$s runs bck-mcp %2$s. The hub can update bck-mcp only from version %3$s on. Please update it once on the site itself, under Plugins.', 'bck-mcp' ), $label, $have, Hub_Link::UPDATE_SINCE );
+		} elseif ( empty( $site['update'] ) ) {
+			/* translators: %s: site address, e.g. my-site.com */
+			$offer['why'] = sprintf( __( '%s does not allow the hub to update bck-mcp. You can allow it on the site under bck-mcp, Settings, Hub, Change rights.', 'bck-mcp' ), $label );
+		} elseif ( '' !== (string) $site['error'] || ! is_array( $site['status'] ) ) {
+			$offer['why'] = __( 'Updating works only once the site answers again.', 'bck-mcp' );
+		} elseif ( version_compare( $new, VERSION, '>' ) ) {
+			/* translators: %s: version, e.g. 0.9.14 */
+			$offer['why']       = sprintf( __( 'Please first update the hub itself to %s. A site installs only versions that already run on the hub.', 'bck-mcp' ), $new );
+			$offer['hub_first'] = true;
+		} else {
+			$offer['can'] = true;
+		}
+		return $offer;
+	}
+
+	/**
+	 * Update bck-mcp on a site, or on the hub itself, to the newest signed release. The site
+	 * fetches and checks the package itself; while a job runs there, the update waits until it
+	 * is done.
+	 *
+	 * @param string $id Id.
+	 * @return array status (done | waiting | current), version, message, reload (the hub itself
+	 *               was updated: reload the page), site.
+	 * @throws \RuntimeException If it is not possible or failed.
+	 */
+	public static function update( $id ) {
+		$site = self::site( $id );
+		if ( ! $site ) {
+			throw new \RuntimeException( __( 'This site is no longer in the list. Please reload the page.', 'bck-mcp' ) );
+		}
+		$own   = self::SELF === $id;
+		$offer = self::update_offer( $site );
+		if ( ! $offer ) {
+			/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+			$message = sprintf( __( '%1$s already runs bck-mcp %2$s.', 'bck-mcp' ), $site['label'], $site['version'] );
+			return array(
+				'status'  => 'current',
+				'version' => (string) $site['version'],
+				'message' => $message,
+				'reload'  => false,
+				'site'    => $own ? $site : self::refresh( $id, true, true ),
+			);
+		}
+		if ( ! $offer['can'] ) {
+			throw new \RuntimeException( $offer['why'] );
+		}
+		$version = $offer['version'];
+		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( $own ) {
+			$r = Updater::order( $version, '' );
+		} else {
+			try {
+				$answer = self::call( $site, 'update', array( 'version' => $version ), 150 );
+				$r      = isset( $answer['result'] ) && is_array( $answer['result'] ) ? $answer['result'] : array();
+			} catch ( Hub_Error $e ) {
+				if ( 'net' !== $e->kind ) {
+					throw $e;
+				}
+				// The answer can get lost while the site is still installing. Its version tells.
+				$fresh = self::refresh( $id, true, true );
+				if ( '' === (string) $fresh['error'] && version_compare( (string) $fresh['version'], $version, '>=' ) ) {
+					$r = array(
+						'status'  => 'done',
+						'version' => (string) $fresh['version'],
+					);
+				} else {
+					throw $e;
+				}
+			}
+		}
+		$status = isset( $r['status'] ) ? (string) $r['status'] : 'done';
+		if ( 'waiting' === $status ) {
+			/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+			$message = sprintf( __( 'A backup or check is running on %1$s right now. bck-mcp %2$s will be installed there as soon as it is finished.', 'bck-mcp' ), $site['label'], $version );
+		} elseif ( 'current' === $status ) {
+			/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+			$message = sprintf( __( '%1$s already runs bck-mcp %2$s.', 'bck-mcp' ), $site['label'], isset( $r['version'] ) ? (string) $r['version'] : $version );
+		} else {
+			/* translators: 1: site address, e.g. my-site.com, 2: version, e.g. 0.9.14 */
+			$message = sprintf( __( '%1$s now runs bck-mcp %2$s.', 'bck-mcp' ), $site['label'], isset( $r['version'] ) ? (string) $r['version'] : $version );
+		}
+		return array(
+			'status'  => $status,
+			'version' => isset( $r['version'] ) ? (string) $r['version'] : $version,
+			'message' => $message,
+			'reload'  => $own && 'done' === $status,
+			// The hub itself still runs the old code in this request; the page reloads instead.
+			'site'    => $own ? self::site( $id ) : self::refresh( $id, true, true ),
+		);
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1306,6 +1435,7 @@ class Hub {
 			'left'      => -1,
 			'nights'    => array(),
 			'facts'     => array(),
+			'update'    => self::update_offer( $site ),
 			'schedule'  => array(
 				'can'  => '' === $schedule_why && $st && '' === (string) $site['error'],
 				'on'   => (bool) $enabled,
@@ -1552,6 +1682,15 @@ class Hub {
 		if ( false === $visible && 'unlinked' !== $ev['code'] ) {
 			$ev['hints'][] = __( 'The hub cannot look into the Google Drive of this site itself.', 'bck-mcp' );
 		}
+		$upd = $st && isset( $st['updates'] ) && is_array( $st['updates'] ) ? $st['updates'] : array();
+		if ( ! empty( $upd['wanted'] ) ) {
+			/* translators: %s: version, e.g. 0.9.14 */
+			$ev['hints'][] = sprintf( __( 'Update to bck-mcp %s is waiting until the running backup or check is finished.', 'bck-mcp' ), (string) $upd['wanted'] );
+		} elseif ( ! empty( $upd['last'] ) && is_array( $upd['last'] ) && 'failed' === (string) $upd['last']['status']
+			&& $now - (int) $upd['last']['time'] < WEEK_IN_SECONDS && version_compare( (string) $site['version'], (string) $upd['last']['version'], '<' ) ) {
+			/* translators: 1: version, e.g. 0.9.14, 2: reason */
+			$ev['hints'][] = sprintf( __( 'Update to bck-mcp %1$s did not work: %2$s', 'bck-mcp' ), (string) $upd['last']['version'], (string) $upd['last']['text'] );
+		}
 
 		// Start button.
 		if ( $st ) {
@@ -1665,6 +1804,20 @@ class Hub {
 	}
 
 	/**
+	 * Whether a site installs new versions of bck-mcp by itself (switch on its Plugins page),
+	 * as a few words; '' for a site older than 0.9.13, which does not report it.
+	 *
+	 * @param array|null $st Status payload of the site.
+	 * @return string
+	 */
+	public static function auto_text( $st ) {
+		if ( ! $st || ! isset( $st['updates'] ) || ! is_array( $st['updates'] ) ) {
+			return '';
+		}
+		return ! empty( $st['updates']['auto'] ) ? __( 'updates itself', 'bck-mcp' ) : __( 'does not update itself', 'bck-mcp' );
+	}
+
+	/**
 	 * Facts for the details of a site: a list of label and text.
 	 *
 	 * @param array      $site         Site.
@@ -1740,13 +1893,18 @@ class Hub {
 			if ( ! empty( $site['schedule'] ) && '' === $schedule_why ) {
 				$may[] = __( 'turn the schedule on and change its time', 'bck-mcp' );
 			}
+			if ( ! empty( $site['update'] ) ) {
+				$may[] = __( 'update bck-mcp', 'bck-mcp' );
+			}
 			$facts[] = array(
 				'label' => __( 'The hub may', 'bck-mcp' ),
 				'text'  => implode( ', ', $may ),
 			);
+			$version = '' !== (string) $site['version'] ? (string) $site['version'] : _x( 'unknown', 'version', 'bck-mcp' );
+			$auto    = self::auto_text( $st );
 			$facts[] = array(
 				'label' => __( 'Version', 'bck-mcp' ),
-				'text'  => '' !== (string) $site['version'] ? (string) $site['version'] : _x( 'unknown', 'version', 'bck-mcp' ),
+				'text'  => '' !== $auto ? $version . ', ' . $auto : $version,
 			);
 		}
 		return $facts;

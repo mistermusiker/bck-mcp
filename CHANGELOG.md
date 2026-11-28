@@ -2,6 +2,12 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.13 - 2026-11-28
+
+- Hub: update bck-mcp on the connected sites from the page "All sites". Every row with an older version has the button "Update to 0.9.x", the hub itself included; from two sites on, one button on top updates all of them, the hub first. The hub only sends the order: each site fetches the newest signed release from GitHub itself, checks it as every update and installs only versions that already run on the hub. While a backup or check runs there, the update waits until it is done.
+- New right "update bck-mcp" for the hub, checked for new connections. Sites connected before 0.9.13 allow it on the site under Settings, Hub, "Change rights". The button works with sites that run 0.9.13 or newer.
+- "All sites" shows behind the version whether a site updates itself, and a waiting or failed update. The settings of a site name the last update ordered by the hub.
+
 ## 0.9.12 - 2026-11-27
 
 - Emergency: "Save rescue page" notes the save only after the file has gone out, and the page waits for the file before it loads again. An open dialog is no longer closed by that.

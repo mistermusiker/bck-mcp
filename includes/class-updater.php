@@ -17,6 +17,13 @@
  * this site first sees the new version. A site linked to a hub installs by itself only versions
  * that already run on the hub. Updates by hand are not held back.
  *
+ * The hub can order an update when the site allows it (right "update", Hub_Link): the site then
+ * installs the newest signed release from GitHub itself, through the same checks (install()).
+ * The hub never sends a package. While a job runs, the order waits (WANTED) and the five-minute
+ * calls install it once the job is done (run_wanted()). The outcome is kept in RESULT for the
+ * hub and the settings page. It is not written to the run log, whose newest entry decides
+ * whether a failed backup is reported.
+ *
  * @package BCK_MCP
  */
 
@@ -40,6 +47,9 @@ class Updater {
 	const OPTION     = 'bck_mcp_updates';
 	const DELAYS     = array( 0, 3, 7 );
 	const DELAY      = 3;
+	const WANTED     = 'bck_mcp_update_wanted'; // Update ordered by the hub, waiting for a job: version, time, by.
+	const RESULT     = 'bck_mcp_update_result'; // Last update ordered by the hub: version, from, status, text, time, by.
+	const WAIT_MAX   = DAY_IN_SECONDS; // An order that waited this long is dropped.
 
 	/**
 	 * Hooks.
@@ -51,6 +61,7 @@ class Updater {
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto' ), 10, 2 );
 		add_filter( 'plugin_auto_update_setting_html', array( __CLASS__, 'auto_note' ), 10, 2 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'forget' ) );
+		add_action( CRON_HOOK, array( __CLASS__, 'run_wanted' ), 25 );
 	}
 
 	/**
@@ -414,6 +425,256 @@ class Updater {
 			return $html;
 		}
 		return $html . '<p>' . esc_html( $text ) . ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-updates' ) ) . '">' . esc_html__( 'Change', 'bck-mcp' ) . '</a></p>';
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Updates ordered by the hub                                          */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Version of bck-mcp in the plugin file right now. After an update in the same request the
+	 * constant VERSION still names the old one.
+	 *
+	 * @return string
+	 */
+	public static function installed_version() {
+		$d = get_file_data( BCK_MCP_DIR . 'bck-mcp.php', array( 'Version' => 'Version' ) );
+		return isset( $d['Version'] ) ? trim( (string) $d['Version'] ) : '';
+	}
+
+	/**
+	 * An update the hub ordered: install $version now, or note it when a job is running. The
+	 * version must be the newest signed release and newer than the installed one.
+	 *
+	 * @param string $version Version the hub asks for.
+	 * @param string $by      Address of the hub, '' on the hub itself.
+	 * @return array status (done | waiting | current), version, from.
+	 * @throws \RuntimeException When it cannot be installed; the reason is kept in RESULT.
+	 */
+	public static function order( $version, $by ) {
+		$version = (string) $version;
+		$from    = self::installed_version();
+		if ( ! preg_match( '/^\d+\.\d+\.\d+$/', $version ) ) {
+			throw new \RuntimeException( __( 'The hub did not name a valid version.', 'bck-mcp' ) );
+		}
+		if ( ! version_compare( $version, $from, '>' ) ) {
+			return array(
+				'status'  => 'current',
+				'version' => $from,
+				'from'    => $from,
+			);
+		}
+		if ( Engine::running() ) {
+			update_option(
+				self::WANTED,
+				array(
+					'version' => $version,
+					'time'    => time(),
+					'by'      => (string) $by,
+				),
+				false
+			);
+			self::note( $version, $from, 'waiting', '', $by );
+			return array(
+				'status'  => 'waiting',
+				'version' => $version,
+				'from'    => $from,
+			);
+		}
+		delete_option( self::WANTED );
+		try {
+			$now = self::install( $version );
+		} catch ( \Throwable $e ) {
+			self::note( $version, $from, 'failed', $e->getMessage(), $by );
+			throw new \RuntimeException( $e->getMessage() );
+		}
+		self::note( $version, $from, 'done', '', $by );
+		return array(
+			'status'  => 'done',
+			'version' => $now,
+			'from'    => $from,
+		);
+	}
+
+	/**
+	 * Every five minutes (WP-Cron and the calls of the cron job or the hub): install an update
+	 * the hub ordered while a job was running, once no job runs any more.
+	 */
+	public static function run_wanted() {
+		wp_cache_delete( self::WANTED, 'options' );
+		$w = get_option( self::WANTED );
+		if ( ! is_array( $w ) || empty( $w['version'] ) ) {
+			return;
+		}
+		$version = (string) $w['version'];
+		$by      = isset( $w['by'] ) ? (string) $w['by'] : '';
+		$from    = self::installed_version();
+		if ( ! version_compare( $version, $from, '>' ) ) {
+			delete_option( self::WANTED ); // Installed in the meantime, for example by hand.
+			return;
+		}
+		if ( time() - (int) $w['time'] > self::WAIT_MAX ) {
+			delete_option( self::WANTED );
+			self::note( $version, $from, 'failed', __( 'A backup or check was still running after 24 hours. The update was not installed. Please start it again on the hub.', 'bck-mcp' ), $by );
+			return;
+		}
+		if ( Engine::running() ) {
+			return;
+		}
+		delete_option( self::WANTED );
+		try {
+			self::install( $version );
+			self::note( $version, $from, 'done', '', $by );
+		} catch ( \Throwable $e ) {
+			self::note( $version, $from, 'failed', $e->getMessage(), $by );
+		}
+	}
+
+	/**
+	 * Keep the outcome of an update the hub ordered.
+	 *
+	 * @param string $version Version asked for.
+	 * @param string $from    Version before.
+	 * @param string $status  done | waiting | failed.
+	 * @param string $text    Reason when it failed.
+	 * @param string $by      Address of the hub, '' on the hub itself.
+	 */
+	private static function note( $version, $from, $status, $text, $by ) {
+		update_option(
+			self::RESULT,
+			array(
+				'version' => (string) $version,
+				'from'    => (string) $from,
+				'status'  => (string) $status,
+				'text'    => (string) $text,
+				'time'    => time(),
+				'by'      => (string) $by,
+			),
+			false
+		);
+	}
+
+	/**
+	 * The last update the hub ordered.
+	 *
+	 * @return array|null version, from, status (done | waiting | failed), text, time, by.
+	 */
+	public static function result() {
+		wp_cache_delete( self::RESULT, 'options' );
+		$r = get_option( self::RESULT );
+		if ( ! is_array( $r ) || empty( $r['version'] ) ) {
+			return null;
+		}
+		return array(
+			'version' => (string) $r['version'],
+			'from'    => isset( $r['from'] ) ? (string) $r['from'] : '',
+			'status'  => isset( $r['status'] ) ? (string) $r['status'] : '',
+			'text'    => isset( $r['text'] ) ? (string) $r['text'] : '',
+			'time'    => isset( $r['time'] ) ? (int) $r['time'] : 0,
+			'by'      => isset( $r['by'] ) ? (string) $r['by'] : '',
+		);
+	}
+
+	/**
+	 * Update state for the hub: automatic updates on, days to wait, an order waiting for a job,
+	 * the last order.
+	 *
+	 * @return array auto, delay, wanted (version or ''), last (see result()).
+	 */
+	public static function state() {
+		wp_cache_delete( self::WANTED, 'options' );
+		$w = get_option( self::WANTED );
+		return array(
+			'auto'   => self::auto_enabled(),
+			'delay'  => (int) self::settings()['delay'],
+			'wanted' => is_array( $w ) && ! empty( $w['version'] ) ? (string) $w['version'] : '',
+			'last'   => self::result(),
+		);
+	}
+
+	/**
+	 * Install the newest signed release now, as the Plugins page does. The package goes through
+	 * download() like every update: the signature is checked, the checksum must match. bck-mcp
+	 * stays active.
+	 *
+	 * @param string $version Version that must be the newest release.
+	 * @return string Version installed now.
+	 * @throws \RuntimeException With the reason when nothing or the wrong version was installed.
+	 */
+	public static function install( $version ) {
+		if ( Engine::running() ) {
+			throw new \RuntimeException( __( 'bck-mcp is working on a backup, an upload or a check right now. Please start the update when the job is done.', 'bck-mcp' ) );
+		}
+		$info = self::info( true );
+		if ( ! $info ) {
+			throw new \RuntimeException( __( 'GitHub cannot be reached right now, or the newest version there has no valid signature. Nothing was installed.', 'bck-mcp' ) );
+		}
+		if ( $info['version'] !== $version ) {
+			/* translators: 1: version on GitHub, e.g. 0.9.14, 2: version asked for */
+			throw new \RuntimeException( sprintf( __( 'GitHub offers bck-mcp %1$s, not %2$s. Nothing was installed. Please reload the page of the hub.', 'bck-mcp' ), $info['version'], $version ) );
+		}
+		foreach ( array( 'file.php', 'plugin.php', 'misc.php', 'class-wp-upgrader.php' ) as $f ) {
+			require_once ABSPATH . 'wp-admin/includes/' . $f;
+		}
+		if ( ! class_exists( '\WP_Ajax_Upgrader_Skin' ) && file_exists( ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
+		}
+		if ( function_exists( 'wp_is_file_mod_allowed' ) && ! wp_is_file_mod_allowed( 'bck_mcp_update' ) ) {
+			throw new \RuntimeException( __( 'WordPress may not install updates on this site (DISALLOW_FILE_MODS in wp-config.php). Please update bck-mcp there by hand.', 'bck-mcp' ) );
+		}
+		@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		ignore_user_abort( true );
+
+		// The upgrader takes the package from the list of available updates. Put the signed
+		// release there, so it does not depend on when WordPress last checked.
+		$file    = self::basename();
+		$current = get_site_transient( 'update_plugins' );
+		if ( ! is_object( $current ) ) {
+			$current = new \stdClass();
+		}
+		if ( ! isset( $current->response ) || ! is_array( $current->response ) ) {
+			$current->response = array();
+		}
+		$current->response[ $file ] = (object) array(
+			'id'           => self::REPO,
+			'slug'         => self::SLUG,
+			'plugin'       => $file,
+			'new_version'  => $info['version'],
+			'url'          => self::REPO,
+			'package'      => $info['package'],
+			'requires'     => isset( $info['requires'] ) ? (string) $info['requires'] : '',
+			'requires_php' => isset( $info['requires_php'] ) ? (string) $info['requires_php'] : '',
+			'tested'       => isset( $info['tested'] ) ? (string) $info['tested'] : '',
+		);
+		set_site_transient( 'update_plugins', $current );
+
+		$skin     = new \WP_Ajax_Upgrader_Skin();
+		$upgrader = new \Plugin_Upgrader( $skin );
+		$result   = $upgrader->bulk_upgrade( array( $file ) );
+
+		$why = '';
+		if ( is_wp_error( $skin->result ) ) {
+			$why = $skin->result->get_error_message();
+		} elseif ( $skin->get_errors()->has_errors() ) {
+			$why = (string) $skin->get_error_messages();
+		} elseif ( false === $result ) {
+			global $wp_filesystem;
+			$why = __( 'WordPress cannot write to the plugin folder.', 'bck-mcp' );
+			if ( $wp_filesystem instanceof \WP_Filesystem_Base && is_wp_error( $wp_filesystem->errors ) && $wp_filesystem->errors->has_errors() ) {
+				$why = $wp_filesystem->errors->get_error_message();
+			}
+		}
+		$now = self::installed_version();
+		if ( $now !== $version ) {
+			if ( '' === $why ) {
+				/* translators: %s: version that runs, e.g. 0.9.13 */
+				$why = sprintf( __( 'WordPress did not finish the update. bck-mcp %s is still installed.', 'bck-mcp' ), $now );
+			}
+			/* translators: %s: reason */
+			throw new \RuntimeException( sprintf( __( 'Update not installed: %s', 'bck-mcp' ), rtrim( wp_strip_all_tags( $why ), '.' ) . '.' ) );
+		}
+		self::forget();
+		return $now;
 	}
 
 	/**
