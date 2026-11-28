@@ -1827,7 +1827,7 @@ class Hub {
 	 * @param array|null $hub_key      Active key of the hub.
 	 * @param int        $left         Starts left today, -1 = no limit or unknown.
 	 * @param string     $schedule_why Why the hub cannot set the schedule, '' when it can.
-	 * @return array List of array( label, text ).
+	 * @return array List of array( label, text ); the rights also as rights (list of on, text).
 	 */
 	private static function facts( $site, $st, $drive, $visible, $hub_key, $left, $schedule_why ) {
 		$facts = array();
@@ -1885,20 +1885,33 @@ class Hub {
 				'label' => __( 'Last answer', 'bck-mcp' ),
 				'text'  => $site['last_ok'] ? self::when( (int) $site['last_ok'] ) : _x( 'none yet', 'last answer of a site', 'bck-mcp' ),
 			);
-			$may     = array( __( 'view', 'bck-mcp' ) );
-			if ( ! empty( $site['start'] ) ) {
-				/* translators: %s: number of backups the hub may still start today */
-				$may[] = $left >= 0 ? sprintf( _n( 'start backups (%s left today)', 'start backups (%s left today)', $left, 'bck-mcp' ), number_format_i18n( $left ) ) : __( 'start backups', 'bck-mcp' );
-			}
-			if ( ! empty( $site['schedule'] ) && '' === $schedule_why ) {
-				$may[] = __( 'turn the schedule on and change its time', 'bck-mcp' );
-			}
-			if ( ! empty( $site['update'] ) ) {
-				$may[] = __( 'update bck-mcp', 'bck-mcp' );
-			}
+			// Every right with whether the site allows it; the page shows ✓ or ✗ before each.
+			$start  = ! empty( $site['start'] );
+			$old    = '' !== (string) $site['version'] && version_compare( (string) $site['version'], Hub_Link::UPDATE_SINCE, '<' );
+			$rights = array(
+				array(
+					'on'   => true,
+					'text' => __( 'view', 'bck-mcp' ),
+				),
+				array(
+					'on'   => $start,
+					/* translators: %s: number of backups the hub may still start today */
+					'text' => $start && $left >= 0 ? sprintf( _n( 'start backups (%s left today)', 'start backups (%s left today)', $left, 'bck-mcp' ), number_format_i18n( $left ) ) : __( 'start backups', 'bck-mcp' ),
+				),
+				array(
+					'on'   => ! empty( $site['schedule'] ) && '' === $schedule_why,
+					'text' => __( 'turn the schedule on and change its time', 'bck-mcp' ),
+				),
+				array(
+					'on'   => ! $old && ! empty( $site['update'] ),
+					/* translators: %s: version, e.g. 0.9.13 */
+					'text' => $old ? sprintf( __( 'update bck-mcp (from version %s on)', 'bck-mcp' ), Hub_Link::UPDATE_SINCE ) : __( 'update bck-mcp', 'bck-mcp' ),
+				),
+			);
 			$facts[] = array(
-				'label' => __( 'The hub may', 'bck-mcp' ),
-				'text'  => implode( ', ', $may ),
+				'label'  => __( 'Rights of the hub', 'bck-mcp' ),
+				'text'   => implode( ', ', wp_list_pluck( wp_list_filter( $rights, array( 'on' => true ) ), 'text' ) ),
+				'rights' => $rights,
 			);
 			$version = '' !== (string) $site['version'] ? (string) $site['version'] : _x( 'unknown', 'version', 'bck-mcp' );
 			$auto    = self::auto_text( $st );

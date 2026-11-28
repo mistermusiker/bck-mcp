@@ -257,7 +257,7 @@ class Admin_Hub {
 		}
 		$facts = '';
 		foreach ( $ev['facts'] as $f ) {
-			$facts .= '<div><dt>' . esc_html( $f['label'] ) . '</dt><dd>' . esc_html( $f['text'] ) . '</dd></div>';
+			$facts .= '<div><dt>' . esc_html( $f['label'] ) . '</dt><dd>' . ( isset( $f['rights'] ) ? self::rights_list( $f['rights'] ) : esc_html( $f['text'] ) ) . '</dd></div>';
 		}
 		$buttons = '<button type="button" class="button" data-hub-refresh="' . esc_attr( $id ) . '">' . esc_html__( 'Ask again', 'bck-mcp' ) . '</button>';
 		if ( $ev['schedule']['can'] ) {
@@ -439,7 +439,9 @@ class Admin_Hub {
 			}
 			/* translators: 1: address of the hub, e.g. my-site.com, 2: date */
 			$html = sprintf( esc_html__( 'Connected to the hub %1$s since %2$s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>', esc_html( wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $link['since'] ) ) )
-				. '<span class="bck-sub">' . esc_html( self::rights_text( $link ) . ' ' . $seen ) . '</span>';
+				. '<span class="bck-sub">' . esc_html( $seen ) . '</span>'
+				. '<span class="bck-sub bck-hub-rights-head">' . esc_html__( 'What the hub may do here', 'bck-mcp' ) . '</span>'
+				. self::rights_list( self::link_rights( $link ) );
 			if ( is_array( $link['offer'] ) ) {
 				// The button itself sits in the row "Key" above.
 				$html .= '<p class="bck-alert">' . sprintf(
@@ -510,29 +512,48 @@ class Admin_Hub {
 	}
 
 	/**
-	 * What the hub may do on this site, as one sentence.
+	 * Every right of the hub on this site with whether it is allowed, in the words of the
+	 * dialog "Change rights".
 	 *
 	 * @param array $link Link to the hub.
-	 * @return string
+	 * @return array List of array( on, text ).
 	 */
-	public static function rights_text( $link ) {
-		$may = array();
-		if ( $link['start'] ) {
-			/* translators: %s: maximum number of backups a day, e.g. 3 */
-			$may[] = sprintf( __( 'start backups (at most %s a day)', 'bck-mcp' ), number_format_i18n( Hub_Link::START_MAX ) );
+	private static function link_rights( $link ) {
+		return array(
+			array(
+				'on'   => true,
+				'text' => __( 'see whether the backups run (times, sizes, error messages)', 'bck-mcp' ),
+			),
+			array(
+				'on'   => ! empty( $link['start'] ),
+				'text' => __( 'start a backup, at most three a day', 'bck-mcp' ),
+			),
+			array(
+				'on'   => ! empty( $link['schedule'] ),
+				'text' => __( 'turn the schedule on and change its time, never turn it off', 'bck-mcp' ),
+			),
+			array(
+				'on'   => ! empty( $link['update'] ),
+				'text' => __( 'update bck-mcp, only to signed versions from GitHub that already run on the hub', 'bck-mcp' ),
+			),
+		);
+	}
+
+	/**
+	 * Rights as a list: ✓ for allowed, ✗ for not allowed, the latter in soft ink.
+	 *
+	 * @param array $rights List of array( on, text ).
+	 * @return string HTML.
+	 */
+	public static function rights_list( $rights ) {
+		$out = '';
+		foreach ( $rights as $r ) {
+			$on   = ! empty( $r['on'] );
+			$out .= '<li class="' . ( $on ? 'is-on' : 'is-off' ) . '"><span class="bck-hub-right-mark" aria-hidden="true">' . ( $on ? '✓' : '✗' ) . '</span>'
+				. esc_html( (string) $r['text'] )
+				. '<span class="screen-reader-text"> (' . esc_html( $on ? __( 'allowed', 'bck-mcp' ) : __( 'not allowed', 'bck-mcp' ) ) . ')</span></li>';
 		}
-		if ( $link['schedule'] ) {
-			$may[] = __( 'turn the schedule on and change its time', 'bck-mcp' );
-		}
-		if ( ! empty( $link['update'] ) ) {
-			$may[] = __( 'update bck-mcp', 'bck-mcp' );
-		}
-		if ( ! $may ) {
-			return __( 'The hub may only view.', 'bck-mcp' );
-		}
-		array_unshift( $may, __( 'view', 'bck-mcp' ) );
-		/* translators: %s: list of rights, e.g. view, start backups and update bck-mcp */
-		return sprintf( __( 'The hub may %s.', 'bck-mcp' ), wp_sprintf( '%l', $may ) );
+		return '<ul class="bck-hub-rights">' . $out . '</ul>';
 	}
 
 	/**

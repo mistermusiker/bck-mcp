@@ -446,6 +446,13 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-hub-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .bck-wrap .bck-hub-buttons .button { display: inline-flex; align-items: center; gap: 4px; }
 .bck-wrap .bck-hub-start.is-blocked, .bck-wrap .bck-hub-update.is-blocked { opacity: .5; border-style: dashed; cursor: help; }
+/* Rights of the hub on a site: ✓ allowed, ✗ not allowed (settings row Hub, details on the hub). */
+.bck-wrap ul.bck-hub-rights { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.bck-wrap ul.bck-hub-rights li { position: relative; margin: 0 0 2px; padding-left: 20px; }
+.bck-hub-rights .bck-hub-right-mark { position: absolute; left: 0; width: 14px; text-align: center; font-weight: 600; }
+.bck-hub-rights li.is-on .bck-hub-right-mark { color: var(--bck-green); }
+.bck-hub-rights li.is-off { color: var(--bck-ink-soft); }
+.bck-sub.bck-hub-rights-head { margin-top: 6px; }
 /* Dialog "Update bck-mcp": one line per site with what it answered. */
 .bck-dialog-html ul.bck-hub-update-list { margin: 12px 0; padding: 0; list-style: none; }
 .bck-dialog-html ul.bck-hub-update-list li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--bck-hairline); }
