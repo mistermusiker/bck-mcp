@@ -745,6 +745,10 @@
 			if (b) {
 				if (b.getAttribute('aria-disabled') === 'true') {
 					window.bckAlert({ title: b.getAttribute('data-title') || __('Updating is not possible right now', 'bck-mcp'), message: b.getAttribute('data-why') || '', type: 'info' });
+				} else if (b.getAttribute('data-hub-first-update') === '1') {
+					// The site installs only what runs on the hub: the hub first, then this site.
+					var own = document.querySelector('tr.bck-hub-row [data-hub-update="' + SELF + '"]');
+					updateDialog(own ? [updateItem(own), updateItem(b)] : [updateItem(b)]);
 				} else {
 					updateDialog([updateItem(b)]);
 				}

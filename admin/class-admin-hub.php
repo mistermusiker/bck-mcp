@@ -222,11 +222,13 @@ class Admin_Hub {
 			. ( 'first' === $ev['code'] ? ' data-first="1"' : '' )
 			. ( $ev['can_start'] ? '' : ' aria-disabled="true" data-why="' . esc_attr( $ev['why'] ) . '" title="' . esc_attr( $ev['why'] ) . '"' ) . '>' . esc_html__( 'Back up now', 'bck-mcp' ) . '</button>';
 		// Always there, so it is clear that bck-mcp can be updated from here; greyed when there is
-		// no newer version or it is not possible, with the reason on a click.
+		// no newer version or it is not possible, with the reason on a click. A site that only
+		// waits for the hub is not greyed: its button updates the hub first, then the site.
 		$u      = $ev['update'];
-		$update = '<button type="button" class="button bck-hub-update' . ( $u['can'] ? '' : ' is-blocked' ) . '" data-hub-update="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '"'
+		$ready  = $u['can'] || ( $u['newer'] && $u['hub_first'] );
+		$update = '<button type="button" class="button bck-hub-update' . ( $ready ? '' : ' is-blocked' ) . '" data-hub-update="' . esc_attr( $id ) . '" data-label="' . esc_attr( $site['label'] ) . '"'
 			. ' data-from="' . esc_attr( $site['version'] ) . '" data-version="' . esc_attr( $u['version'] ) . '"' . ( $u['newer'] && $u['hub_first'] ? ' data-hub-first-update="1"' : '' )
-			. ( $u['can'] ? '' : ' aria-disabled="true" data-title="' . esc_attr( $u['title'] ) . '" data-why="' . esc_attr( $u['why'] ) . '" title="' . esc_attr( $u['why'] ) . '"' ) . '>'
+			. ( $ready ? '' : ' aria-disabled="true" data-title="' . esc_attr( $u['title'] ) . '" data-why="' . esc_attr( $u['why'] ) . '" title="' . esc_attr( $u['why'] ) . '"' ) . '>'
 			/* translators: %s: version, e.g. 0.9.14 */
 			. esc_html( $u['newer'] ? sprintf( __( 'Update to %s', 'bck-mcp' ), $u['version'] ) : _x( 'Update', 'button: update bck-mcp on a site', 'bck-mcp' ) ) . '</button>';
 		$toggle = '<button type="button" class="button bck-hub-toggle" data-hub-toggle aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="bck-hub-d-' . esc_attr( $id ) . '">' . esc_html__( 'Details', 'bck-mcp' ) . '<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>';
@@ -363,9 +365,12 @@ class Admin_Hub {
 		if ( ! $info ) {
 			return '<p class="bck-hint bck-hub-release">' . esc_html__( 'GitHub cannot be reached right now, or the newest version there has no valid signature. Which version is the newest is therefore unknown.', 'bck-mcp' ) . $again . '</p>';
 		}
-		$n = 0;
+		$n     = 0; // Sites with an older version.
+		$ready = 0; // Of these, the ones whose button works (the hub first where needed).
 		foreach ( $all as $x ) {
-			$n += $x['ev']['update']['newer'] ? 1 : 0;
+			$u      = $x['ev']['update'];
+			$n     += $u['newer'] ? 1 : 0;
+			$ready += $u['newer'] && ( $u['can'] || $u['hub_first'] ) ? 1 : 0;
 		}
 		$date = '';
 		if ( ! empty( $info['released'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $info['released'] ) ) {
@@ -376,9 +381,14 @@ class Admin_Hub {
 			? sprintf( __( 'Newest published version of bck-mcp on GitHub: %1$s from %2$s.', 'bck-mcp' ), $info['version'], $date )
 			/* translators: %s: version, e.g. 0.9.14 */
 			: sprintf( __( 'Newest published version of bck-mcp on GitHub: %s.', 'bck-mcp' ), $info['version'] );
-		if ( $n ) {
-			/* translators: 1: number of sites, 2: version, e.g. 0.9.14 */
-			$text .= ' ' . sprintf( _n( '%1$s site runs an older version; its row has the button “Update to %2$s”.', '%1$s sites run an older version; their rows have the button “Update to %2$s”.', $n, 'bck-mcp' ), number_format_i18n( $n ), $info['version'] );
+		if ( $n && $ready === $n ) {
+			/* translators: %s: number of sites */
+			$text .= ' ' . sprintf( _n( '%s site runs an older version.', '%s sites run an older version.', $n, 'bck-mcp' ), number_format_i18n( $n ) );
+		} elseif ( $n ) {
+			/* translators: 1: number of sites with an older version, 2: number of them that can be updated from here */
+			$text .= ' ' . sprintf( _n( '%1$s site runs an older version.', '%1$s sites run an older version.', $n, 'bck-mcp' ), number_format_i18n( $n ) )
+				/* translators: %s: number of sites */
+				. ' ' . sprintf( _n( '%s of them can be updated from here; for the others the greyed button says why.', '%s of them can be updated from here; for the others the greyed button says why.', $ready, 'bck-mcp' ), number_format_i18n( $ready ) );
 		} else {
 			$text .= ' ' . __( 'No site runs an older version, so there is nothing to update here.', 'bck-mcp' );
 		}
