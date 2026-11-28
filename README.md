@@ -18,9 +18,15 @@ The plugin speaks English and German. It follows the language of your WordPress 
 - **Copes with shared hosting.** Work runs in steps of at most 12 seconds, survives processes the host kills, and resumes interrupted uploads. No cron job in the hosting panel is required; an external cron call makes the nightly start punctual.
 - **Speaks up only when something is wrong.** You get a mail when a night fails, when uploads fail three times in a row, or when no backup has reached Google Drive for 26 hours.
 
+## Putting a backup back
+
+The page "Restore" lists every backup of the site. Choose one, decide what to put back (everything, only the database or only the files) and enter the key line. The plugin fetches the backup from Google Drive where needed and unpacks it next to the website; the key line is used once and not stored. "Put the backup in" then swaps the files and tables; visitors see a maintenance notice for a few seconds. The state from before stays until you delete it, and "Undo" brings it back.
+
+After the plugin was deleted and installed again, or on a fresh WordPress at the same address, "Check backups in Google Drive" reads the backups of the site back into the list.
+
 ## In an emergency: the rescue page
 
-When a site no longer runs, its backups can still be opened. The rescue page is a single HTML file (`bck-mcp-rescue.html`, in German `bck-mcp-rettung.html`) that ships with the plugin and is attached to every release. Download the week folder from Google Drive, open the rescue page in a current browser, drag the files in, enter the key line and save the day you need as a TAR file with `database.sql` and the folder `files`. The page works offline: it has no network access, and the key line never leaves your computer. The page "Restore" in the plugin offers the rescue page and a printable emergency sheet that says where the Google account, the key line and the rescue page are kept. The sheet can carry the key line for a printout to keep in a safe: when a key is created, or by inserting the line you keep. The line is checked in the browser and never sent or saved.
+When a site no longer runs, its backups can still be opened. The rescue page is a single HTML file (`bck-mcp-rescue.html`, in German `bck-mcp-rettung.html`) that ships with the plugin and is attached to every release. Download the week folder from Google Drive, open the rescue page in a current browser, drag the files in, enter the key line and save the day you need as a TAR file with `database.sql` and the folder `files`. The page works offline: it has no network access, and the key line never leaves your computer. The page "Emergency" in the plugin shows whether these three things are at hand (the Google account, the key line and the rescue page), and offers the rescue page and a printable emergency sheet that says where they are kept. The sheet can carry the key line for a printout to keep in a safe: when a key is created, or by inserting the line you keep. The line is checked in the browser and never sent or saved.
 
 ## Several sites: the hub
 
