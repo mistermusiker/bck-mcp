@@ -218,13 +218,8 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-link-button:focus-visible { outline: 2px solid var(--bck-dialog-blue); outline-offset: 2px; border-radius: 4px; }
 .bck-places .bck-chip { margin-left: 4px; }
 
-/* Window "On the server": path and files */
+/* Window "On the server": path */
 .bck-dialog-path { display: block; padding: 6px 10px; border-radius: 4px; background: #f1f5f9; color: #1e293b; font-family: Monaco, Menlo, "Ubuntu Mono", Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
-.bck-dialog-files { width: 100%; margin: 4px 0 14px; border-collapse: collapse; font-size: 13px; }
-.bck-dialog-files th { padding: 6px 10px; border-bottom: 2px solid #e2e8f0; background: #f1f5f9; font-size: 12px; font-weight: 600; text-align: left; color: #475569; }
-.bck-dialog-files td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
-.bck-dialog-files code { padding: 0; background: none; font-family: Monaco, Menlo, "Ubuntu Mono", Consolas, monospace; font-size: 12px; }
-.bck-dialog-files .bck-dialog-size { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bck-dialog-html p.bck-dialog-note { margin: 0; font-size: 13px; color: #475569; }
 .bck-warn { margin-top: 4px; font-size: 12px; color: var(--bck-ink-soft); }
 .bck-warn summary { cursor: pointer; }

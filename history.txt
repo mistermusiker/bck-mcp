@@ -10,6 +10,10 @@ Newest entries first. The detailed list of changes for users is in CHANGELOG.md.
 VERSIONS
 --------
 
+0.9.20 - 2026-11-29
+Location "Server" of a backup: one sentence on the files instead of a list of every part.
+Windows never grow taller than the screen; only their middle scrolls.
+
 0.9.19 - 2026-11-28 (released on GitHub)
 Updates as one choice: "When does this site install a new version?" Without a hub: automatic
 3 days after release, automatic at once, or by hand; on a site of a hub: with the hub, or by

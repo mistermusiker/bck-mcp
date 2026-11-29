@@ -817,21 +817,16 @@
 
 	/*
 	 * Location "Server": the folder on the server has no address in the browser, so the
-	 * link opens its path and the files in it.
+	 * link opens its path and one sentence on the files in it.
 	 */
-	function filesDialog(button) {
-		var files = [];
-		try { files = JSON.parse(button.getAttribute('data-files') || '[]'); } catch (err) { files = []; }
-		var rows = files.map(function (f) {
-			return '<tr><td><code>' + esc(f[0]) + '</code></td><td class="bck-dialog-size">' + esc(f[1]) + '</td></tr>';
-		}).join('');
+	function serverDialog(button) {
 		window.bckDialog({
 			title: __('On the server', 'bck-mcp'),
 			wide: true,
 			html:
-				'<p>' + esc(__('The backup is in the folder', 'bck-mcp')) + '</p>' +
-				'<p><code class="bck-dialog-path">' + esc(button.getAttribute('data-path') || '').replace(/\//g, '/<wbr>') + '</code></p>' +
-				'<table class="bck-dialog-files"><thead><tr><th>' + esc(_x('File', 'column', 'bck-mcp')) + '</th><th class="bck-dialog-size">' + esc(_x('Size', 'column', 'bck-mcp')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+				'<p>' + esc(__('The backup is in this folder:', 'bck-mcp')) + '</p>' +
+				'<p><code class="bck-dialog-path">' + esc(button.getAttribute('data-server') || '').replace(/\//g, '/<wbr>') + '</code></p>' +
+				'<p>' + esc(button.getAttribute('data-summary') || '') + '</p>' +
 				'<p class="bck-dialog-note">' + esc(__('The folder is locked from outside and can only be reached through the file manager or FTP of your host. You can put a backup in on the page Restore. “Download” gives it to you decrypted on your computer. For both you need your key line.', 'bck-mcp')) + '</p>',
 			buttons: [{ text: __('Close', 'bck-mcp'), kind: 'primary' }]
 		});
@@ -927,9 +922,9 @@
 			downloadDialog(dl);
 			return;
 		}
-		var place = t.closest('[data-files]');
+		var place = t.closest('[data-server]');
 		if (place) {
-			filesDialog(place);
+			serverDialog(place);
 			return;
 		}
 		var del = t.closest('[data-delete]');

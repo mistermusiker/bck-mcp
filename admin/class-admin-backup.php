@@ -735,29 +735,73 @@ class Admin_Backup {
 	}
 
 	/**
-	 * Server: a link-styled button that opens the folder path and the file list. A folder on
-	 * the server has no address in the browser (it is locked from outside), so this is the
-	 * closest thing to a link.
+	 * Server: a link-styled button that opens the folder path and one sentence on what is in it.
+	 * A folder on the server has no address in the browser (it is locked from outside), so this
+	 * is the closest thing to a link.
 	 *
 	 * @param array $b Local backup.
 	 * @return string
 	 */
 	private static function server_place( $b ) {
-		$files = array();
-		$names = scandir( $b['dir'] );
+		$path = Workdir::label() . '/backups/' . basename( $b['dir'] );
+		return '<button type="button" class="bck-place bck-link-button" data-server="' . esc_attr( $path ) . '" data-summary="' . esc_attr( self::server_summary( $b['dir'] ) ) . '">' . esc_html__( 'Server', 'bck-mcp' ) . '</button>';
+	}
+
+	/**
+	 * What lies in the folder of a backup: the encrypted files with their size together and what
+	 * they are, then the files bck-mcp keeps beside them to manage the backup.
+	 *
+	 * @param string $dir Folder of the backup.
+	 * @return string
+	 */
+	private static function server_summary( $dir ) {
+		$count = array(
+			'database' => 0,
+			'manifest' => 0,
+			'parts'    => 0,
+			'other'    => 0,
+		);
+		$bytes = 0;
+		$names = scandir( $dir );
 		foreach ( is_array( $names ) ? $names : array() as $f ) {
-			if ( is_string( $f ) && '' !== $f && '.' !== $f[0] && is_file( $b['dir'] . '/' . $f ) ) {
-				$files[] = array( $f, Selftest::size( (int) filesize( $b['dir'] . '/' . $f ) ) );
+			if ( ! is_string( $f ) || '' === $f || '.' === $f[0] || ! is_file( $dir . '/' . $f ) ) {
+				continue;
+			}
+			if ( '.bck' !== substr( $f, -4 ) ) {
+				++$count['other'];
+				continue;
+			}
+			$bytes += (int) filesize( $dir . '/' . $f );
+			if ( Backup_Job::FILES['database'] === $f ) {
+				++$count['database'];
+			} elseif ( Backup_Job::FILES['manifest'] === $f ) {
+				++$count['manifest'];
+			} else {
+				++$count['parts'];
 			}
 		}
-		usort(
-			$files,
-			function ( $x, $y ) {
-				return strnatcasecmp( $x[0], $y[0] );
-			}
-		);
-		$path = Workdir::label() . '/backups/' . basename( $b['dir'] );
-		return '<button type="button" class="bck-place bck-link-button" data-files="' . esc_attr( (string) wp_json_encode( $files ) ) . '" data-path="' . esc_attr( $path ) . '">' . esc_html__( 'Server', 'bck-mcp' ) . '</button>';
+		$n = $count['database'] + $count['manifest'] + $count['parts'];
+		if ( 0 === $n ) {
+			return __( 'There are no encrypted files in it yet.', 'bck-mcp' );
+		}
+		$items = array();
+		if ( $count['database'] ) {
+			$items[] = __( 'the database', 'bck-mcp' );
+		}
+		if ( $count['manifest'] ) {
+			$items[] = __( 'a table of contents', 'bck-mcp' );
+		}
+		if ( $count['parts'] ) {
+			/* translators: %s: number of parts */
+			$items[] = sprintf( _n( '%s part with the files of the website', '%s parts with the files of the website', $count['parts'], 'bck-mcp' ), number_format_i18n( $count['parts'] ) );
+		}
+		/* translators: 1: number of encrypted files, 2: their size together, e.g. "2.11 GB", 3: what they are, as a list */
+		$text = sprintf( _n( 'It consists of %1$s encrypted file, together %2$s: %3$s.', 'It consists of %1$s encrypted files, together %2$s: %3$s.', $n, 'bck-mcp' ), number_format_i18n( $n ), Selftest::size( $bytes ), wp_sprintf( '%l', $items ) );
+		if ( $count['other'] ) {
+			/* translators: %s: number of files */
+			$text .= ' ' . sprintf( _n( 'Next to them is %s file that bck-mcp uses to manage the backup.', 'Next to them are %s files that bck-mcp uses to manage the backup.', $count['other'], 'bck-mcp' ), number_format_i18n( $count['other'] ) );
+		}
+		return $text;
 	}
 
 	/**

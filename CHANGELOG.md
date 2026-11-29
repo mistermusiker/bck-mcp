@@ -2,6 +2,11 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.20 - 2026-11-29
+
+- Backups, location "Server": the window shows the folder and one sentence on what is in it (how many encrypted files, their size together, and that they are the database, a table of contents and the parts with the files of the website) instead of a line for every file.
+- No window of bck-mcp grows taller than the screen any more: with a lot of content only its middle scrolls, the title, the × and the buttons stay visible.
+
 ## 0.9.19 - 2026-11-28
 
 - Settings, Updates: one question, "When does this site install a new version of bck-mcp?", with one choice. Without a hub: "Automatic, 3 days after release" (recommended), "Automatic, at once" or "By hand". On a site of a hub: "With the hub" (recommended), which installs a version once it runs on the hub, or "By hand". The row says the choice and what happens next. The waiting time of 7 days and the long notes are gone.
