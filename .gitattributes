@@ -1,0 +1,3 @@
+# The rescue pages are built by tools/build-rescue.js and hold their libraries inline.
+# Leave them out of the language statistics on GitHub.
+rescue/*.html linguist-generated=true
