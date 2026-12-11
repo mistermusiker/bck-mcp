@@ -10,6 +10,9 @@ Newest entries first. The detailed list of changes for users is in CHANGELOG.md.
 VERSIONS
 --------
 
+0.9.22 - 2026-12-11
+The note that the hub has been quiet: amber box with a border all around instead of a side stripe.
+
 0.9.21 - 2026-12-11
 Moving a site to another address: the site notices it (stored address differs, or the hub has
 been quiet for 26 hours), reports the new address to the hub, signed with the link secret; the

@@ -339,7 +339,7 @@ a.bck-place .dashicons { width: 14px; height: 14px; margin-left: 3px; font-size:
 .bck-hub-panel ul { margin: 0 0 0 20px; padding: 0; list-style: disc; }
 .bck-hub-panel ul li { margin: 0 0 4px; }
 .bck-wrap .bck-linked { margin: 0; font-size: 13.5px; color: var(--bck-ink-soft); }
-.bck-wrap .bck-linked.is-warn { padding-left: 10px; border-left: 3px solid var(--bck-amber); color: var(--bck-ink); }
+.bck-wrap .bck-linked.is-warn { padding: 10px 14px; border: 1px solid var(--bck-amber); border-radius: 8px; background: var(--bck-amber-tint); color: var(--bck-amber-ink); }
 .bck-table tr.bck-backup-row > td { vertical-align: middle; }
 .bck-detail-toggle { font-size: 13px; font-weight: 400; }
 .bck-detail-toggle[aria-expanded="true"] { color: var(--bck-ink); }

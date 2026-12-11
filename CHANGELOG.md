@@ -2,6 +2,10 @@
 
 Notable changes to bck-mcp. Each version is also published as a [GitHub release](https://github.com/mistermusiker/bck-mcp/releases).
 
+## 0.9.22 - 2026-12-11
+
+- Page Backups: the line that the hub has been quiet for more than 26 hours sits in a light amber box with a border all around, like the other notes, instead of next to a stripe on the left.
+
 ## 0.9.21 - 2026-12-11
 
 - Moving a site to another address, for example from a staging address to its live domain: the site notices the move, because the address it stored differs from its address now or because its hub has not asked for more than 26 hours. It then reports its new address to the hub, signed with the secret of the link. The hub finds the site by that secret, asks it at the new address and only then takes the new address over. On the page "All sites" the row then shows the new address, and its details name the earlier one.
