@@ -12,7 +12,7 @@
  * @wordpress-plugin
  * Plugin Name:       bck-mcp
  * Description:       Encrypted nightly backups to Google Drive, with failure mails and a read-only MCP server.
- * Version:           0.9.20
+ * Version:           0.9.21
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Roger Kirchhoff
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION        = '0.9.20'; // Keep in sync with the Version header above.
+const VERSION        = '0.9.21'; // Keep in sync with the Version header above.
 const OPTION_RESULTS = 'bck_mcp_selftest_results';
 const OPTION_WORKDIR = 'bck_mcp_workdir';
 const OPTION_TICKS   = 'bck_mcp_ticks';
@@ -63,6 +63,7 @@ require_once BCK_MCP_DIR . 'includes/class-schedule.php';
 require_once BCK_MCP_DIR . 'includes/class-mcp.php';
 require_once BCK_MCP_DIR . 'includes/class-hub-link.php';
 require_once BCK_MCP_DIR . 'includes/class-hub.php';
+require_once BCK_MCP_DIR . 'includes/class-address.php';
 require_once BCK_MCP_DIR . 'includes/class-updater.php';
 require_once BCK_MCP_DIR . 'includes/class-upgrade.php';
 require_once BCK_MCP_DIR . 'admin/class-ui.php';
@@ -88,6 +89,7 @@ Schedule::init();
 Mcp::init();
 Hub_Link::init();
 Hub::init();
+Address::init();
 Updater::init();
 
 add_action( 'init', __NAMESPACE__ . '\\load_textdomain' );

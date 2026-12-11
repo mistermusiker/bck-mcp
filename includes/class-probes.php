@@ -110,6 +110,7 @@ class Probes {
 				Schedule::tick();
 				Hub::tick();
 				Hub::wake();
+				Address::check();
 			} catch ( \Throwable $e ) {
 				/* translators: %s: error message */
 				Runs::note_error( sprintf( __( 'Cron job: %s', 'bck-mcp' ), $e->getMessage() ) );

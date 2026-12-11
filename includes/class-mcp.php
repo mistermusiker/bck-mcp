@@ -852,6 +852,8 @@ class Mcp {
 		$from = time() - $days * DAY_IN_SECONDS;
 		$out  = array();
 		$idx  = Upload_Job::index();
+		$g    = Google::settings();
+		$dir  = Google::ROOT_NAME . '/' . ( '' !== (string) $g['folder_name'] ? (string) $g['folder_name'] : Google::default_folder_name() );
 		foreach ( array_reverse( $idx, true ) as $id => $rec ) {
 			if ( (int) $rec['time'] < $from ) {
 				continue;
@@ -872,7 +874,7 @@ class Mcp {
 				'base_id'     => $rec['base_id'],
 				'created'     => $rec['created'],
 				'in_drive'    => true,
-				'path'        => Google::ROOT_NAME . '/' . Google::default_folder_name() . '/' . $rec['path'],
+				'path'        => $dir . '/' . $rec['path'],
 				'uploaded'    => self::iso( $rec['uploaded'] ),
 				'bytes'       => (int) $rec['bytes'],
 				'fingerprint' => isset( $rec['fingerprint'] ) ? $rec['fingerprint'] : '',

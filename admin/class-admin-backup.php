@@ -366,18 +366,25 @@ class Admin_Backup {
 	}
 
 	/**
-	 * On a site that belongs to a hub: one line below the sentence that names the hub.
+	 * Lines below the state sentence: after a move, what changed (14 days); on a site that
+	 * belongs to a hub, the hub, or that it has been quiet for more than 26 hours.
 	 *
-	 * @return string HTML, '' when the site does not belong to a hub.
+	 * @return string HTML, '' when there is nothing to say.
 	 */
 	private static function link_line() {
+		$move = Address::move_text();
+		$h    = '' !== $move ? '<p class="bck-linked">' . esc_html( $move ) . '</p>' : '';
 		$link = Hub_Link::get();
 		if ( ! $link ) {
-			return '';
+			return $h;
+		}
+		$quiet = Address::quiet_text( $link );
+		$more  = ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Hub connection', 'bck-mcp' ) . '</a></p>';
+		if ( '' !== $quiet ) {
+			return $h . '<p class="bck-linked is-warn">' . esc_html( $quiet ) . $more;
 		}
 		/* translators: %s: address of the hub, e.g. my-site.com */
-		return '<p class="bck-linked">' . sprintf( esc_html__( 'Connected to the hub %s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>' )
-			. ' <a href="' . esc_url( Admin::url( Admin_Settings::SLUG, 'bck-hub' ) ) . '">' . esc_html__( 'Hub connection', 'bck-mcp' ) . '</a></p>';
+		return $h . '<p class="bck-linked">' . sprintf( esc_html__( 'Connected to the hub %s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>' ) . $more;
 	}
 
 	/**

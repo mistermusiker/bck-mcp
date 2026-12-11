@@ -193,7 +193,17 @@ class Google {
 	 * @return string
 	 */
 	public static function site_label() {
-		$parts = wp_parse_url( home_url() );
+		return self::label_for( home_url() );
+	}
+
+	/**
+	 * Short label of an address, as the folder of a site in Google Drive is named.
+	 *
+	 * @param string $url Home address, e.g. https://example.com/blog.
+	 * @return string E.g. example.com-blog.
+	 */
+	public static function label_for( $url ) {
+		$parts = wp_parse_url( (string) $url );
 		$label = isset( $parts['host'] ) ? $parts['host'] : 'website';
 		if ( ! empty( $parts['path'] ) && '/' !== $parts['path'] ) {
 			$label .= '-' . str_replace( '/', '-', trim( $parts['path'], '/' ) );
@@ -775,6 +785,28 @@ class Google {
 			)
 		);
 		return $site;
+	}
+
+	/**
+	 * After a move: give the folder of this site the name of the new address, so a fresh
+	 * installation under that address finds its backups again. Only a folder that still bears
+	 * the name of the old address is renamed; a name chosen by hand stays. The folder is found by
+	 * its id, so renaming changes nothing else.
+	 *
+	 * @param string $from Old home address.
+	 * @return string New name, '' when nothing was renamed.
+	 * @throws \RuntimeException On failure.
+	 */
+	public static function rename_after_move( $from ) {
+		$s   = self::settings();
+		$old = self::label_for( $from );
+		$new = self::site_label();
+		if ( ! self::is_connected() || '' === (string) $s['folder_id'] || $old === $new || (string) $s['folder_name'] !== $old ) {
+			return '';
+		}
+		self::api( 'PATCH', self::API . '/files/' . rawurlencode( (string) $s['folder_id'] ) . '?fields=id,name', array( 'name' => $new ) );
+		self::save( array( 'folder_name' => $new ) );
+		return $new;
 	}
 
 	/**

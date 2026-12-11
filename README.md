@@ -34,6 +34,8 @@ One installation can be the hub for your other sites. It shows all backups on on
 
 The hub's rights are deliberately narrow. It may start a backup (at most three a day), switch a site's schedule on or change its time, and update bck-mcp to the newest signed release. It can never switch a schedule off, delete or restore anything, change other settings, install other software or see the private key. Each site decides what the hub may do when it is linked and can change it later.
 
+A site that moves to another address, for example from a staging address to its live domain, keeps its backups and its link. When the hub has not reached it for a day, the site reports its new address to the hub itself; the hub checks the site there before it takes the address over. The site's folder in Google Drive gets the new name as well.
+
 ## MCP server
 
 The built-in MCP server lets Claude or another MCP client check your backups, for example every morning. It is read-only: `backup_status`, `list_backups`, `get_run_log`, `check_drive`, and `hub_overview` on the hub. It returns dates, sizes, checksums and errors, never content, and it cannot start, change or delete anything. Access uses named tokens that you create and revoke on the plugin's MCP page, with a main switch and an access log.

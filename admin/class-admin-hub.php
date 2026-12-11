@@ -484,8 +484,16 @@ class Admin_Hub {
 			}
 			/* translators: 1: address of the hub, e.g. my-site.com, 2: date */
 			$html = sprintf( esc_html__( 'Connected to the hub %1$s since %2$s.', 'bck-mcp' ), '<strong>' . esc_html( $link['hub_label'] ) . '</strong>', esc_html( wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $link['since'] ) ) )
-				. '<span class="bck-sub">' . esc_html( $seen ) . '</span>'
-				. '<span class="bck-sub bck-hub-rights-head">' . esc_html__( 'What the hub may do here', 'bck-mcp' ) . '</span>'
+				. '<span class="bck-sub">' . esc_html( $seen ) . '</span>';
+			$quiet = Address::quiet_text( $link );
+			if ( '' !== $quiet ) {
+				$html .= '<p class="bck-alert">' . esc_html( $quiet ) . '</p>';
+			}
+			$move = Address::move_text();
+			if ( '' !== $move ) {
+				$html .= '<span class="bck-sub">' . esc_html( $move ) . '</span>';
+			}
+			$html .= '<span class="bck-sub bck-hub-rights-head">' . esc_html__( 'What the hub may do here', 'bck-mcp' ) . '</span>'
 				. self::rights_list( self::link_rights( $link ) );
 			if ( is_array( $link['offer'] ) ) {
 				// The button itself sits in the row "Key" above.

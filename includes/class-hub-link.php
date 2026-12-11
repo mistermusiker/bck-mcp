@@ -44,6 +44,7 @@ class Hub_Link {
 	const MIN_PEER  = '0.7.0';
 	const PROTOCOL  = 2; // Version of the signed request envelope ("v").
 	const UPDATE_SINCE = '0.9.13'; // First version that understands the action "update".
+	const MOVED_SINCE  = '0.9.21'; // First hub that takes a new address of a site over.
 
 	/**
 	 * Hooks.
@@ -429,7 +430,7 @@ class Hub_Link {
 	 * @param string $nonce Nonce.
 	 * @return bool
 	 */
-	private static function fresh_nonce( $nonce ) {
+	public static function fresh_nonce( $nonce ) {
 		if ( ! preg_match( '/^[a-f0-9]{16,64}$/', $nonce ) ) {
 			return false;
 		}
@@ -738,6 +739,80 @@ class Hub_Link {
 			throw new \RuntimeException( __( 'The address of the hub in the link is not valid. Please choose “Add site” in the hub again.', 'bck-mcp' ) );
 		}
 		return untrailingslashit( $hub );
+	}
+
+	/**
+	 * Report the address of this site to the hub, for example after a move from a staging
+	 * address to the live address. The hub may know this site only under the old address and
+	 * cannot reach it there. The request is signed with the secret of the link, so the hub finds
+	 * this site among its sites by the secret, whatever address it knows. Before it takes a new
+	 * address over, the hub asks this site there.
+	 *
+	 * @return array old (address the hub knew), moved (the hub took a new address over).
+	 * @throws \RuntimeException On failure, with a message that says why.
+	 */
+	public static function report_address() {
+		$link = self::get();
+		if ( ! $link ) {
+			throw new \RuntimeException( __( 'This site is not connected to a hub.', 'bck-mcp' ) );
+		}
+		$secret = Secrets::decrypt( (string) $link['secret'] );
+		if ( '' === $secret ) {
+			throw new \RuntimeException( __( 'The stored access data for the hub can no longer be read, for example after new keys in wp-config.php. Please disconnect from the hub here and add the site in the hub again.', 'bck-mcp' ) );
+		}
+		$body = (string) wp_json_encode(
+			array(
+				'v'           => self::PROTOCOL,
+				'ts'          => time(),
+				'nonce'       => bin2hex( random_bytes( 12 ) ),
+				'site'        => home_url(),
+				'endpoint'    => rest_url( self::NS . '/hub' ),
+				'backups_url' => admin_url( 'admin.php?page=' . Admin_Backup::SLUG ),
+			)
+		);
+		$res  = wp_remote_post(
+			self::rest_at( self::hub_url( $link['hub_home'] ), '/' . self::NS . '/hub/moved' ),
+			array(
+				'timeout'     => 45,
+				'redirection' => 0,
+				'headers'     => array(
+					'Content-Type'    => 'application/json',
+					'X-BCK-Signature' => hash_hmac( 'sha256', $body, $secret ),
+				),
+				'body'        => $body,
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			/* translators: %s: error message of the connection */
+			throw new \RuntimeException( sprintf( __( 'The hub cannot be reached: %s', 'bck-mcp' ), $res->get_error_message() ) );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( ! is_array( $data ) ) {
+			/* translators: 1: HTTP status code, e.g. 404, 2: version number, e.g. 0.7.0 */
+			throw new \RuntimeException( sprintf( __( 'The hub does not answer as expected (HTTP %1$s). Does it run bck-mcp %2$s or newer?', 'bck-mcp' ), $code, self::MOVED_SINCE ) );
+		}
+		if ( isset( $data['code'] ) && 'rest_no_route' === $data['code'] ) {
+			/* translators: %s: version number, e.g. 0.9.21 */
+			throw new \RuntimeException( sprintf( __( 'The hub runs an older bck-mcp. It takes the new address of a site over from version %s on.', 'bck-mcp' ), self::MOVED_SINCE ) );
+		}
+		if ( empty( $data['ok'] ) ) {
+			if ( isset( $data['message'] ) ) {
+				throw new \RuntimeException( (string) $data['message'] );
+			}
+			/* translators: %s: HTTP status code, e.g. 403 */
+			throw new \RuntimeException( sprintf( __( 'The hub refused (HTTP %s).', 'bck-mcp' ), $code ) );
+		}
+		// The hub asked this site in between; read the link again to keep what that request noted.
+		$fresh = self::get();
+		if ( $fresh && isset( $data['hub'] ) && is_array( $data['hub'] ) ) {
+			self::note_hub( $fresh, $data['hub'] );
+			self::put( $fresh );
+		}
+		return array(
+			'old'   => isset( $data['old'] ) ? esc_url_raw( (string) $data['old'] ) : '',
+			'moved' => ! empty( $data['moved'] ),
+		);
 	}
 
 	/**

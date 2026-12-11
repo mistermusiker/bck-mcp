@@ -258,6 +258,8 @@ class Hub {
 			'drive'       => array(),
 			'days'        => array(),
 			'mails'       => array(),
+			'moved_from'  => '',
+			'moved_at'    => 0,
 		);
 	}
 
@@ -399,7 +401,7 @@ class Hub {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Pairing route.
+	 * Routes: pairing, and the new address of a site after a move.
 	 */
 	public static function routes() {
 		register_rest_route(
@@ -408,6 +410,15 @@ class Hub {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'rest_pair' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			Hub_Link::NS,
+			'/hub/moved',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'rest_moved' ),
 				'permission_callback' => '__return_true',
 			)
 		);
@@ -473,20 +484,47 @@ class Hub {
 	 * @throws \RuntimeException With a message that says what to do.
 	 */
 	private static function hello( $url ) {
-		$res = wp_remote_get(
-			Hub_Link::rest_at( $url, '/' . Hub_Link::NS . '/hub/hello' ),
-			array(
-				'timeout'     => 15,
-				'redirection' => 3,
-			)
-		);
-		if ( is_wp_error( $res ) ) {
-			/* translators: 1: site address, 2: error message of the connection */
-			throw new \RuntimeException( sprintf( __( 'No site answers at %1$s (%2$s). Please check the address.', 'bck-mcp' ), $url, $res->get_error_message() ) );
+		// First the pretty address /wp-json/...: plugins for a maintenance or coming soon mode
+		// let it through more often. Then ?rest_route=, which also works without pretty permalinks.
+		$route = '/' . Hub_Link::NS . '/hub/hello';
+		$tries = array( untrailingslashit( $url ) . '/wp-json' . $route, Hub_Link::rest_at( $url, $route ) );
+		$code  = 0;
+		$data  = null;
+		$page  = false;
+		foreach ( $tries as $try ) {
+			$res = wp_remote_get(
+				$try,
+				array(
+					'timeout'     => 15,
+					'redirection' => 3,
+				)
+			);
+			if ( is_wp_error( $res ) ) {
+				if ( null === $data && ! $page ) {
+					/* translators: 1: site address, 2: error message of the connection */
+					throw new \RuntimeException( sprintf( __( 'No site answers at %1$s (%2$s). Please check the address.', 'bck-mcp' ), $url, $res->get_error_message() ) );
+				}
+				break;
+			}
+			$c = (int) wp_remote_retrieve_response_code( $res );
+			$d = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+			if ( is_array( $d ) ) {
+				if ( ! is_array( $data ) || isset( $d['plugin'] ) ) {
+					$code = $c;
+					$data = $d;
+				}
+				if ( isset( $d['plugin'] ) ) {
+					break;
+				}
+			} elseif ( 200 === $c ) {
+				$page = true;
+			}
 		}
-		$code = (int) wp_remote_retrieve_response_code( $res );
-		$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 		if ( ! is_array( $data ) ) {
+			if ( $page ) {
+				/* translators: %s: site address */
+				throw new \RuntimeException( sprintf( __( '%s shows visitors from outside a web page instead of the answer of bck-mcp, for example because a maintenance or coming soon mode is on. Please switch that mode off and try again.', 'bck-mcp' ), $url ) );
+			}
 			/* translators: %s: site address */
 			throw new \RuntimeException( sprintf( __( 'No WordPress site answers at %s. Please check the address, for example for typos or a /wp-admin at the end.', 'bck-mcp' ), $url ) );
 		}
@@ -734,6 +772,126 @@ class Hub {
 			'hub' => self::hub_public(),
 			'key' => $key,
 		);
+	}
+
+	/**
+	 * Route for a site that reports its address, for example after a move from a staging
+	 * address to its live address. The hub knows the site only under the old address and can no
+	 * longer reach it there. The request is signed with the secret of the link: the hub finds the
+	 * site by the secret that fits, asks it at the new address and only then takes the new
+	 * address over. The answer names the address the hub knew.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_REST_Response
+	 */
+	public static function rest_moved( $request ) {
+		if ( ! self::enabled() ) {
+			return Hub_Link::deny( 'off', __( 'This site is not (or no longer) a hub.', 'bck-mcp' ), 403 );
+		}
+		$body = (string) $request->get_body();
+		$sig  = strtolower( trim( (string) $request->get_header( 'x_bck_signature' ) ) );
+		$site = null;
+		foreach ( '' !== $sig ? self::ids() : array() as $id ) {
+			$s      = self::SELF !== $id ? self::site( $id ) : null;
+			$secret = $s ? Secrets::decrypt( (string) $s['secret'] ) : '';
+			if ( '' !== $secret && hash_equals( hash_hmac( 'sha256', $body, $secret ), $sig ) ) {
+				$site = $s;
+				break;
+			}
+		}
+		if ( ! $site ) {
+			return Hub_Link::deny( 'not_linked', __( 'This hub does not list the site (any more). To get it back into the overview, choose “Add site” in the hub.', 'bck-mcp' ), 403 );
+		}
+		$p = json_decode( $body, true );
+		if ( ! is_array( $p ) || ! isset( $p['v'], $p['ts'], $p['nonce'], $p['site'], $p['endpoint'] ) || Hub_Link::PROTOCOL !== (int) $p['v'] ) {
+			return Hub_Link::deny( 'bad_request', __( 'The request is incomplete.', 'bck-mcp' ), 400 );
+		}
+		if ( abs( time() - (int) $p['ts'] ) > Hub_Link::MAX_SKEW ) {
+			return Hub_Link::deny( 'stale', __( 'The request is older than 5 minutes. Are the clocks of both servers right?', 'bck-mcp' ), 403 );
+		}
+		if ( ! Hub_Link::fresh_nonce( (string) $p['nonce'] ) ) {
+			return Hub_Link::deny( 'replay', __( 'This request was already received once.', 'bck-mcp' ), 403 );
+		}
+		$home     = untrailingslashit( esc_url_raw( (string) $p['site'] ) );
+		$endpoint = esc_url_raw( (string) $p['endpoint'] );
+		$host     = strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) );
+		if ( 0 !== stripos( $home, 'https://' ) || '' === $host || 0 !== stripos( $endpoint, 'https://' ) || strtolower( (string) wp_parse_url( $endpoint, PHP_URL_HOST ) ) !== $host ) {
+			return Hub_Link::deny( 'bad_request', __( 'The site reports an address that does not belong to it.', 'bck-mcp' ), 400 );
+		}
+		$old    = (string) $site['home'];
+		$answer = array(
+			'ok'    => true,
+			'moved' => false,
+			'old'   => $old,
+			'hub'   => self::hub_public(),
+		);
+		if ( Hub_Link::same( $old, $home ) && (string) $site['endpoint'] === $endpoint ) {
+			return $answer;
+		}
+		$id = self::site_id( $home );
+		if ( $id !== $site['id'] && self::site( $id ) ) {
+			/* translators: 1: new address of the site, 2: old address of the site */
+			return Hub_Link::deny( 'conflict', sprintf( __( 'The hub already lists %1$s. Remove one of the two entries %1$s and %2$s in the hub; the site reports its address again within 6 hours.', 'bck-mcp' ), Hub_Link::plain( $home ), $site['label'] ), 409 );
+		}
+		// Ask the site at the new address before taking it over. Only the site with the secret
+		// can answer, so nobody can bend the entry to an address of their own.
+		$probe             = $site;
+		$probe['endpoint'] = $endpoint;
+		try {
+			$status = self::call( $probe, 'status', array(), 15 );
+		} catch ( \Throwable $e ) {
+			/* translators: %s: error message */
+			return Hub_Link::deny( 'unverified', sprintf( __( 'The hub could not reach the site at its new address: %s', 'bck-mcp' ), $e->getMessage() ), 409 );
+		}
+		$st = isset( $status['status'] ) && is_array( $status['status'] ) ? $status['status'] : null;
+		if ( ! $st || ! isset( $st['site']['home'] ) || ! Hub_Link::same( (string) $st['site']['home'], $home ) ) {
+			return Hub_Link::deny( 'unverified', __( 'The site at the new address answered with another address.', 'bck-mcp' ), 409 );
+		}
+		$backups = isset( $p['backups_url'] ) ? esc_url_raw( (string) $p['backups_url'] ) : '';
+		if ( strtolower( (string) wp_parse_url( $backups, PHP_URL_HOST ) ) !== $host ) {
+			$backups = trailingslashit( $home ) . 'wp-admin/admin.php?page=' . Admin_Backup::SLUG;
+		}
+		$w     = (array) $st['site'];
+		$moved = ! Hub_Link::same( $old, $home );
+		$new   = array_merge(
+			$site,
+			array(
+				'id'          => $id,
+				'home'        => $home,
+				'endpoint'    => $endpoint,
+				'backups_url' => $backups,
+				'label'       => isset( $w['label'] ) && '' !== (string) $w['label'] ? sanitize_text_field( (string) $w['label'] ) : Hub_Link::plain( $home ),
+				'name'        => isset( $w['name'] ) ? sanitize_text_field( (string) $w['name'] ) : (string) $site['name'],
+				'version'     => isset( $w['version'] ) ? sanitize_text_field( (string) $w['version'] ) : (string) $site['version'],
+				'start'       => ! empty( $st['rights']['start'] ) ? 1 : 0,
+				'schedule'    => ! empty( $st['rights']['schedule'] ) ? 1 : 0,
+				'update'      => ! empty( $st['rights']['update'] ) ? 1 : 0,
+				'status'      => $st,
+				'last_ok'     => time(),
+				'last_try'    => time(),
+				'error'       => '',
+				'error_code'  => '',
+				'fail_since'  => 0,
+			)
+		);
+		if ( $moved ) {
+			$new['moved_from'] = (string) $site['label'];
+			$new['moved_at']   = time();
+		}
+		self::save_site( $new );
+		if ( $id !== $site['id'] ) {
+			delete_option( self::SITE . $site['id'] );
+			$ids = self::ids();
+			$at  = array_search( $site['id'], $ids, true );
+			if ( false !== $at ) {
+				$ids[ $at ] = $id;
+			} else {
+				$ids[] = $id;
+			}
+			self::store_ids( $ids );
+		}
+		$answer['moved'] = $moved;
+		return $answer;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -1611,7 +1769,7 @@ class Hub {
 			);
 			$ev['say']   = sprintf( $say[ $where ], $since_text, $when_new );
 			$ev['what']  = sprintf( $what[ $where ], $label, $since_text, $site['error'], $when_new );
-			$ev['todo']  = array( $open, $host, __( 'If it loads, it was usually a short disruption. Click “Ask again”.', 'bck-mcp' ) );
+			$ev['todo']  = array( $open, $host, __( 'If it loads, it was usually a short disruption. Click “Ask again”.', 'bck-mcp' ), __( 'Has the site moved to another address? From bck-mcp 0.9.21 on it reports the new address to the hub itself within a day. With an older version: “Remove site” here, then “Add site” with the new address.', 'bck-mcp' ) );
 		} else {
 			$tries     = (int) $st['schedule']['attempt'];
 			$today_run = (string) $st['schedule']['slot'] === wp_date( 'Y-m-d' );
@@ -1919,6 +2077,13 @@ class Hub {
 				'label' => __( 'Last answer', 'bck-mcp' ),
 				'text'  => $site['last_ok'] ? self::when( (int) $site['last_ok'] ) : _x( 'none yet', 'last answer of a site', 'bck-mcp' ),
 			);
+			if ( '' !== (string) $site['moved_from'] ) {
+				$facts[] = array(
+					'label' => __( 'Earlier address', 'bck-mcp' ),
+					/* translators: 1: old address of the site, e.g. staging.example.com, 2: date of the move */
+					'text'  => sprintf( __( '%1$s, until %2$s', 'bck-mcp' ), $site['moved_from'], wp_date( _x( 'Y-m-d', 'date format', 'bck-mcp' ), (int) $site['moved_at'] ) ),
+				);
+			}
 			// Every right with whether the site allows it; the page shows ✓ or ✗ before each.
 			$start  = ! empty( $site['start'] );
 			$old    = '' !== (string) $site['version'] && version_compare( (string) $site['version'], Hub_Link::UPDATE_SINCE, '<' );
@@ -2051,8 +2216,12 @@ class Hub {
 			if ( '' === (string) $site['home'] || 'not_linked' === (string) $site['error_code'] ) {
 				continue;
 			}
+			// The tick route next to the endpoint the site reported (…/wp-json/bck-mcp/v1/tick or
+			// ?rest_route=/bck-mcp/v1/tick), the address the hub already reaches.
+			$tick = (string) $site['endpoint'];
+			$tick = '/hub' === substr( $tick, -4 ) ? substr( $tick, 0, -4 ) . '/tick' : Hub_Link::rest_at( (string) $site['home'], '/bck-mcp/v1/tick' );
 			wp_remote_get(
-				Hub_Link::rest_at( (string) $site['home'], '/bck-mcp/v1/tick' ) . '&via=hub',
+				add_query_arg( 'via', 'hub', $tick ),
 				array(
 					'timeout'     => 3,
 					'blocking'    => false,

@@ -10,7 +10,13 @@ Newest entries first. The detailed list of changes for users is in CHANGELOG.md.
 VERSIONS
 --------
 
-0.9.20 - 2026-11-29
+0.9.21 - 2026-12-11
+Moving a site to another address: the site notices it (stored address differs, or the hub has
+been quiet for 26 hours), reports the new address to the hub, signed with the link secret; the
+hub checks the site there and takes the address over. The Drive folder gets the new name.
+"Add site" tries /wp-json/ first and names a maintenance or coming soon mode as a likely cause.
+
+0.9.20 - 2026-11-29 (released on GitHub)
 Location "Server" of a backup: one sentence on the files instead of a list of every part.
 Windows never grow taller than the screen; only their middle scrolls.
 
